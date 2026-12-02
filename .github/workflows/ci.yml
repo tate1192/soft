@@ -93,7 +93,7 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install -r odoo-src/requirements.txt
-          python3 -m pip install qrcode xlsxwriter freezegun "paramiko>=5.0,<6.0" cryptography pyOpenSSL
+          python3 -m pip install qrcode xlsxwriter freezegun plutoprint "paramiko>=5.0,<6.0" cryptography pyOpenSSL
       - name: Testler (20 modul)
         shell: bash
         run: |
