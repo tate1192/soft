@@ -95,17 +95,27 @@ jobs:
           python3 -m pip install -r odoo-src/requirements.txt
           python3 -m pip install qrcode xlsxwriter freezegun "paramiko>=5.0,<6.0" cryptography pyOpenSSL
       - name: Testler (20 modul)
+        shell: bash
         run: |
+          set -o pipefail
           cd odoo-src
           python3 odoo-bin \
-            --addons-path="$GITHUB_WORKSPACE/addons,addons,odoo/addons" \
+            --addons-path="$GITHUB_WORKSPACE/addons/soft,addons,odoo/addons" \
             --db_host=localhost --db_port=5432 --db_user=odoo --db_password=odoo \
-            --data-dir="$RUNNER_TEMP/odoo-data" --no-http --without-demo=all \
+            --data-dir="$RUNNER_TEMP/odoo-data" --no-http --without-demo=True \
             --log-level=test \
             -d ci \
             -i "$MODULES" \
             --test-tags "/$MODULES" \
-            --stop-after-init
+            --stop-after-init 2>&1 | tee "$RUNNER_TEMP/odoo-test.log"
+      - name: Test sayisi kontrolu
+        if: always()
+        shell: bash
+        run: |
+          line=$(grep -E "of [0-9]+ tests when loading" "$RUNNER_TEMP/odoo-test.log" 2>/dev/null | tail -1)
+          echo "${line:-test sonucu satiri bulunamadi}"
+          echo "$line" | grep -qE "of [1-9][0-9]* tests" || { echo "::error::Hic test kosmadi - addons-path veya test-tags hatali"; exit 1; }
+
       - name: Hata gunlugu
         if: failure()
         run: |
