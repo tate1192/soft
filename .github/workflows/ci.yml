@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [19.0]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ruff kur
+        run: python3 -m pip install --quiet ruff==0.13.0
+      - name: Degisen dosyalarda lint (bloklayici)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          git fetch --no-tags --quiet origin "+refs/heads/*:refs/remotes/origin/*" || true
+          if ! git rev-parse --verify --quiet "$base" >/dev/null; then
+            echo "karsilastirma tabani bulunamadi ($base) - tam repo taranacak"
+            files=$(git ls-files '*.py')
+          else
+            files=$(git diff --name-only --diff-filter=ACMR "$base"...HEAD -- '*.py' || true)
+          fi
+          if [ -z "$files" ]; then
+            echo "python degisikligi yok"
+            exit 0
+          fi
+          echo "$files"
+          echo "$files" | xargs ruff check --no-fix
+      - name: Tum repoda lint (bilgi amacli, bloklamaz)
+        continue-on-error: true
+        run: ruff check --no-fix .
+      - name: Format kontrolu (bilgi amacli, bloklamaz)
+        continue-on-error: true
+        run: ruff format --check .
+
+  tests:
+    name: Odoo 19 testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
+    steps:
+      - name: Sistem bagimliliklari
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libldap2-dev libsasl2-dev libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libffi-dev libssl-dev libevent-dev
+          # soft_report_generator manifestosu 'soffice' ikili dosyasini sart kosuyor
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Bu repo
+        uses: actions/checkout@v4
+        with:
+          path: addons/soft
+      - name: Odoo 19 kaynagi
+        run: git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git odoo-src
+      - name: Python bagimliliklari
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r odoo-src/requirements.txt
+          python3 -m pip install qrcode xlsxwriter freezegun "paramiko>=5.0,<6.0" cryptography pyOpenSSL
+      - name: Testler (20 modul)
+        run: |
+          cd odoo-src
+          python3 odoo-bin \
+            --addons-path="$GITHUB_WORKSPACE/addons,addons,odoo/addons" \
+            --db_host=localhost --db_port=5432 --db_user=odoo --db_password=odoo \
+            --data-dir="$RUNNER_TEMP/odoo-data" --no-http --without-demo=all \
+            --log-level=test \
+            -d ci \
+            -i "$MODULES" \
+            --test-tags "/$MODULES" \
+            --stop-after-init
+      - name: Hata gunlugu
+        if: failure()
+        run: |
+          echo "Testler basarisiz. Yeniden uretmek icin:"
+          echo "  MODULES=$MODULES"
