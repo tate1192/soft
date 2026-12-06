@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="order_follow_search_view" model="ir.ui.view">
+        <field name="name">order follow search</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <search string="Order Follow">
+                <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="user_ids" filter_domain="[('user_ids.name', 'ilike', self),]"/>
+                <field name="partner_id"/>
+                <field name="tag_ids"/>
+                <field name="lot_serial_id"/>
+                <field name="order_status"/>
+                <field name="description"/>
+                <separator/>
+                <filter string="My Follow" name="my_follow" domain="[('user_ids', 'in', uid)]"/>
+                <filter string="Free" name="is_free" domain="[('order_status', '=', 'free')]"/>
+                <filter string="Reserve" name="is_reserve" domain="[('order_status', '=', 'reserve')]"/>
+                <filter string="Sold" name="is_sold" domain="[('order_status', '=', 'sold')]"/>
+                <group>
+                    <filter string="Assignees" name="user" context="{'group_by': 'user_ids'}"/>
+                    <filter string="Customer" name="customer" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Invoice Type" name="invoice_type" context="{'group_by': 'invoice_type_id'}"/>
+                    <filter string="Stock Type" name="stock_type" context="{'group_by': 'stock_type_id'}"/>
+                </group>
+                <searchpanel>
+                    <field name="status" icon="fa-globe" color="#875A7B" enable_counters="1" select="multi"/>
+                    <field name="order_status" icon="fa-retweet" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="order_follow_list_view" model="ir.ui.view">
+        <field name="name">order follow list</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <list string="Order Follow" multi_edit="1" sample="1" decoration-muted="order_status == 'free'">
+                <field name="name" optional="show"/>
+                <field name="subject" optional="hide"/>
+                <field name="order_status" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="user_ids" optional="show" widget="many2many_avatar_user"
+                       domain="[('share', '=', False), ('active', '=', True)]"/>
+                <field name="product_id" optional="show"/>
+                <field name="stock_type_id" optional="hide"/>
+                <field name="invoice_type_id" optional="hide"/>
+                <field name="lot_serial_id" optional="hide"/>
+                <field name="estimated_date"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide"/>
+                <field name="company_id" invisible="1"/>
+                <field name="status" optional="show"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="entrepot_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="order_follow_form_view" model="ir.ui.view">
+        <field name="name">order follow form</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <form string="Order Follow">
+                <header>
+                    <button type="object" name="action_under" string="Under Construction" class="btn btn-primary"
+                            invisible="status != 'new'"/>
+                    <button type="object" name="action_on_way" string="On the Way" class="btn btn-primary"
+                            invisible="status != 'under'"/>
+                    <button type="object" name="action_entrepot" string="Entrepot" class="btn btn-primary"
+                            invisible="status != 'on_way'"/>
+                    <button type="object" name="action_transfer" string="Transfer" class="btn btn-primary"
+                            invisible="status != 'entrepot'"/>
+                    <button type="object" name="action_customs" string="Customs" class="btn btn-primary"
+                            invisible="status not in ('entrepot', 'transfer')"/>
+                    <button type="object" name="action_service" string="Service" class="btn btn-primary"
+                            invisible="status != 'customs'"/>
+                    <button type="object" name="action_done" string="Done" class="btn btn-primary"
+                            invisible="status != 'service'"/>
+                    <button type="object" name="action_new" string="New" class="btn btn-secondary"
+                            invisible="status not in ('done', 'cancel')"/>
+                    <button type="object" name="action_cancel" string="Cancel" class="btn btn-danger"
+                            invisible="status == 'cancel'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="new,under,on_way,entrepot,customs,service,done"
+                           readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                    <div class="oe_title pe-0">
+                        <h2 class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex w-100">
+                                <field name="subject" class="o_task_name text-truncate w-100 w-md-75 pe-2"
+                                       placeholder="Order subject..."/>
+                                <field name="name" class="w-25" readonly="1"/>
+                            </div>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="partner_id" widget="res_partner_many2one" options="{'no_create': True}"/>
+                            <field name="supplier_id" options="{'no_create': True}"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="lot_serial_id" options="{'no_create': True}"/>
+                            <field name="model_year_id" options="{'no_create': True}"/>
+                            <field name="entrepot_id" options="{'no_create': True}"/>
+                            <field name="invoice_type_id" options="{'no_create': True}"/>
+                            <field name="stock_type_id" options="{'no_create': True}"/>
+                            <field name="tag_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color','no_open': True, 'no_create': True, 'limit': 5}"/>
+                        </group>
+                        <group>
+                            <field name="follower_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="order_status" required="1"/>
+                            <field name="departure_date"/>
+                            <field name="arrival_date"/>
+                             <field name="estimated_date"/>
+                            <label for="freight_price"/>
+                            <div name="freight_amount_div" class="o_row">
+                                <field name="freight_price"/>
+                                <field name="freight_currency_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                            <label for="warehouse_price"/>
+                            <div name="warehouse_amount_div" class="o_row">
+                                <field name="warehouse_price"/>
+                                <field name="warehouse_currency_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                            <label for="port_price"/>
+                            <div name="port_amount_div" class="o_row">
+                                <field name="port_price"/>
+                                <field name="port_currency_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+
+                    </group>
+                    <notebook>
+                        <page name="followers" string="Followers">
+                            <field name="user_ids" class="o_task_user_field"
+                                   options="{'no_open': True, 'no_create': True}" widget="many2many_avatar_user"
+                                   domain="[('share', '=', False), ('active', '=', True)]"/>
+                        </page>
+                        <page name="description" string="Description">
+                            <field name="description" type="html" options="{'resizable': false}"
+                                   placeholder="Order follow description..."/>
+                        </page>
+                        <page string="Customs Declaration">
+                            <group>
+                                <group>
+                                    <field name="declaration_no"/>
+                                    <field name="kap_number"/>
+                                </group>
+                                <group>
+                                    <field name="gross_weight"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_order_follow_status_kanban" model="ir.ui.view">
+        <field name="name">order follow kanban</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1" quick_create="false">
+                <templates>
+                    <t t-name="card" class=" ">
+                        <div class="mb-1">
+                            <field name="product_id"/>
+                        </div>
+                        <div class="row">
+                            <div class="mb-1">
+                                <span class="text-success">Departure:
+                                    <field name="departure_date"/>
+                                </span>
+                                <span></span>
+                                <span class="text-danger float-end text-end">Estimated Arrival:
+                                    <field name="estimated_date"/>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-success"> <field name="name"/> </span>
+                                <span></span>
+                                <span class="text-danger float-end text-end">
+                                    <field name="lot_serial_id"/>
+                                </span>
+
+                        </div>
+                        <div class="mt-auto">
+                        </div>
+                        <div class="row">
+                            <div>
+                                <field name="tag_ids" widget="many2many_tags"
+                                       options="{'color_field': 'color'}"/>
+                            </div>
+                            <div class="mt-auto text-end"/>
+                        </div>
+
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="order_follow_view_activity" model="ir.ui.view">
+        <field name="name">order.follow</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <activity string="Order Follow">
+                <field name="id"/>
+                <templates>
+                    <div t-name="activity-box">
+                        <div>
+                            <field name="name" display="full"/>
+                            <field name="partner_id" muted="1" display="full"/>
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+
+    <record id="order_follow_view_pivot" model="ir.ui.view">
+        <field name="name">order.follow.pivot</field>
+        <field name="model">order.follow</field>
+        <field name="arch" type="xml">
+            <pivot string="Order Follow" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="partner_id" type="col"/>
+                <field name="color" invisible="1"/>
+                <field name="sequence" invisible="1"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- action -->
+    <record id="action_order_follow_all" model="ir.actions.act_window">
+        <field name="name">Order Follow</field>
+        <field name="res_model">order.follow</field>
+        <field name="view_mode">kanban,list,form,pivot,activity</field>
+        <field name="search_view_id" ref="order_follow_search_view"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Order Follow found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+</odoo>

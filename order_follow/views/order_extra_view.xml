@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- order.invoice.stock.type -->
+    <record id="view_order_invoice_type_search" model="ir.ui.view">
+        <field name="name">order follow invoice type search</field>
+        <field name="model">order.invoice.stock.type</field>
+        <field name="arch" type="xml">
+            <search string="Stock Invoice Type Search">
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <separator/>
+                <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_order_invoice_type_form" model="ir.ui.view">
+        <field name="name">order follow invoice type form</field>
+        <field name="model">order.invoice.stock.type</field>
+        <field name="arch" type="xml">
+            <form string="Stock Invoice Type">
+                <header>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" required="1"/>
+                        </h1>
+                    </div>
+                    <group name="main">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_order_invoice_type_list" model="ir.ui.view">
+        <field name="name">order follow invoice type list</field>
+        <field name="model">order.invoice.stock.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="order_invoice_stock_type_action" model="ir.actions.act_window">
+        <field name="name">Stock Invoice Type</field>
+        <field name="res_model">order.invoice.stock.type</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Stock Type found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+    <!-- order.stock.entrepot -->
+    <record id="view_order_stock_entrepot_search" model="ir.ui.view">
+        <field name="name">order follow entrepot search</field>
+        <field name="model">order.stock.entrepot</field>
+        <field name="arch" type="xml">
+            <search string="Entrepot Search">
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <separator/>
+                <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_order_stock_entrepot_form" model="ir.ui.view">
+        <field name="name">order follow entrepot form</field>
+        <field name="model">order.stock.entrepot</field>
+        <field name="arch" type="xml">
+            <form string="Entrepot">
+                <header>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" required="1"/>
+                        </h1>
+                    </div>
+                    <group name="main">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_order_stock_entrepot_list" model="ir.ui.view">
+        <field name="name">order follow entrepot list</field>
+        <field name="model">order.stock.entrepot</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="order_stock_entrepot_action" model="ir.actions.act_window">
+        <field name="name">Entrepot</field>
+        <field name="res_model">order.stock.entrepot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No entrepot found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+    <!-- order.model.year -->
+    <record id="view_order_model_year_form" model="ir.ui.view">
+        <field name="name">order model year form</field>
+        <field name="model">order.model.year</field>
+        <field name="arch" type="xml">
+            <form string="Model Year">
+                <header>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" required="1"/>
+                        </h1>
+                    </div>
+                    <group name="main">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_order_model_year_list" model="ir.ui.view">
+        <field name="name">order model year list</field>
+        <field name="model">order.model.year</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="order_model_year_action" model="ir.actions.act_window">
+        <field name="name">Model Year</field>
+        <field name="res_model">order.model.year</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Model Year found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_order_follow_root" name="Order Follow"
+              groups="order_follow.group_user_follow"
+              web_icon="order_follow,static/description/icon.png">
+        <menuitem id="menu_order_follows" name="Order Follows" sequence="1">
+            <menuitem id="menu_order_follow_all" name="Order Follows" action="action_order_follow_all" sequence="2"/>
+        </menuitem>
+        <menuitem id="menu_order_follow_settings" name="Settings" groups="order_follow.group_manager_follow" sequence="2">
+            <menuitem id="menu_follow_user_action" name="Order Follow Teams" action="follow_user_action" sequence="2"/>
+            <menuitem id="menu_order_follow_tags" name="Order Tags" action="order_follow_tags_action" sequence="4"/>
+            <menuitem id="menu_order_invoice_type_action" name="Stock Invoice Type"
+                      action="order_invoice_stock_type_action" sequence="5"/>
+            <menuitem id="menu_order_stock_entrepot" name="Order Entrepots" action="order_stock_entrepot_action"
+                      sequence="13"/>
+            <menuitem id="menu_order_model_year" name="Model Year" action="order_model_year_action" sequence="15"/>
+        </menuitem>
+    </menuitem>
+</odoo>

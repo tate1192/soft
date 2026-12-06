@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="follow_production_lot_view_tree" model="ir.ui.view">
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="order_follow_id" string="Order Follow" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="follow_production_lot_view_form" model="ir.ui.view">
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="before">
+                <field name="order_follow_id" string="Order Follow"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="follow_picking_view_form" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="before">
+                <field name="order_follow_id" string="Order Follow"/>
+            </field>
+        </field>
+    </record>
+</odoo>

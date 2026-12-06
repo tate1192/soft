@@ -115,7 +115,7 @@ jobs:
           --health-timeout 5s
           --health-retries 30
     env:
-      MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
+      MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,order_follow,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
     steps:
       - name: Sistem bagimliliklari
         run: |
