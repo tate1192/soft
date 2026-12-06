@@ -29,6 +29,24 @@ class OrderFollow(models.Model):
                     _("The sales line must belong to the selected sales order.")
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            sale_id = vals.get('sale_id')
+            if sale_id and not vals.get('partner_id'):
+                sale = self.env['sale.order'].browse(sale_id)
+                vals['partner_id'] = sale.partner_id.id
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'sale_id' in vals and 'partner_id' not in vals:
+            sale_id = vals.get('sale_id')
+            if sale_id:
+                vals = dict(vals)
+                sale = self.env['sale.order'].browse(sale_id)
+                vals['partner_id'] = sale.partner_id.id
+        return super().write(vals)
+
     @api.onchange('sale_id')
     def _onchange_sale_id(self):
         for record in self:

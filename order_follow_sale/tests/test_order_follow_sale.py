@@ -90,3 +90,29 @@ class TestOrderFollowSale(TransactionCase):
                 'sale_id': self.sale.id,
                 'sale_line_id': other_line.id,
             })
+
+    def test_partner_sync_on_create(self):
+        follow = self.env['order.follow'].create({
+            'subject': 'RPC follow',
+            'sale_id': self.sale.id,
+        })
+        self.assertEqual(follow.partner_id, self.partner)
+
+    def test_partner_sync_on_write(self):
+        follow = self.env['order.follow'].create({'subject': 'RPC follow'})
+        follow.sale_id = self.sale
+        self.assertEqual(follow.partner_id, self.partner)
+
+    def test_partner_sync_preserves_manual_partner(self):
+        other_partner = self.env['res.partner'].create({'name': 'Other'})
+        follow = self.env['order.follow'].create({
+            'subject': 'Manual partner',
+            'sale_id': self.sale.id,
+            'partner_id': other_partner.id,
+        })
+        self.assertEqual(follow.partner_id, other_partner)
+        follow.write({
+            'sale_id': self.sale.id,
+            'partner_id': other_partner.id,
+        })
+        self.assertEqual(follow.partner_id, other_partner)
