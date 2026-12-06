@@ -102,6 +102,15 @@ class TestOrderFollow(TransactionCase):
             )
         )
 
+    def test_creation_subtype(self):
+        order = self._create()
+        subtype = self.env.ref('order_follow.mt_order_new')
+        self.assertTrue(
+            order.message_ids.filtered(
+                lambda message: message.subtype_id == subtype
+            )
+        )
+
     def test_unique_lot(self):
         self._create(lot_serial_id=self.lot.id)
         with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
@@ -125,6 +134,20 @@ class TestOrderFollow(TransactionCase):
                 product_id=self.product.id,
                 lot_serial_id=other_lot.id,
             )
+
+    def test_lot_company_mismatch(self):
+        company = self.env['res.company'].create({'name': 'Other Company'})
+        product = self.env['product.product'].create({
+            'name': 'Other Company Machine',
+            'company_id': company.id,
+        })
+        lot = self.env['stock.lot'].create({
+            'name': 'SN-OTHER',
+            'product_id': product.id,
+        })
+        order = self._create()
+        with self.assertRaises(ValidationError):
+            lot.sudo().order_follow_id = order
 
     def test_onchange_follower_id(self):
         # uid 1 (env.user) is inactive, use an active user for the M2M

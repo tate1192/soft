@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:50+0000\n"
-"PO-Revision-Date: 2026-12-06 17:50+0000\n"
+"POT-Creation-Date: 2026-12-06 18:05+0000\n"
+"PO-Revision-Date: 2026-12-06 18:05+0000\n"
 "Last-Translator: Softteknik\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -743,6 +743,12 @@ msgstr "Ekip Lideri"
 #: model:ir.model.fields,field_description:order_follow.field_order_follow_user__name
 msgid "Team Name"
 msgstr "Ekip Adı"
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/stock_lot.py:0
+msgid "The order follow belongs to another company."
+msgstr "Sipariş takibi başka bir şirkete ait."
 
 #. module: order_follow
 #: model:ir.model.constraint,message:order_follow.constraint_order_follow_lot_uniq

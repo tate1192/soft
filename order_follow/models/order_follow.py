@@ -12,7 +12,7 @@ class OrderFollow(models.Model):
     _check_company_auto = True
 
     def _default_date_deadline(self):
-        return fields.Date.today() + relativedelta(months=3)
+        return fields.Date.context_today(self) + relativedelta(months=3)
 
     name = fields.Char(
         'Reference', copy=False, index='trigram', readonly=True,
@@ -181,9 +181,9 @@ class OrderFollow(models.Model):
         res = super().write(vals)
         if 'lot_serial_id' in vals:
             if old_lots:
-                still_linked = self.sudo().search(
-                    [('lot_serial_id', 'in', old_lots.ids)]
-                )
+                still_linked = self.sudo().with_context(
+                    active_test=False,
+                ).search([('lot_serial_id', 'in', old_lots.ids)])
                 (old_lots - still_linked.mapped('lot_serial_id')).sudo().write(
                     {'order_follow_id': False}
                 )
@@ -203,6 +203,9 @@ class OrderFollow(models.Model):
                 lot = rec.lot_serial_id.sudo()
                 if lot.order_follow_id != rec:
                     lot.order_follow_id = rec.id
+
+    def _creation_subtype(self):
+        return self.env.ref('order_follow.mt_order_new')
 
     def _track_subtype(self, init_values):
         self.ensure_one()
