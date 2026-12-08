@@ -10,6 +10,9 @@ class ProductTemplate(models.Model):
     proforma_name = fields.Char(string='Proforma Name')
     product_model = fields.Char(string='Product Model')
     product_parts = fields.Char(string='Product Parts')
+    product_brand = fields.Char(string='Product Brand')
+    product_year = fields.Char(string='Product Model/Year')
+   
     # insurance = fields.Char(string='Insurance')
     # expenses = fields.Char(string='Expenses')
     # delays = fields.Char(string='Delays')

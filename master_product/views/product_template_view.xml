@@ -29,13 +29,19 @@
                             <field name="product_kind"/>
                             <field name="product_model"/>
                             <field name="proforma_name"/>
+                            <field name="product_parts"/>
                         </group>
                         <group>
                             <field name="gtip_code"/>
                             <field name="origin_id"/>
+                            <field name="product_brand"/>
+                            <field name="product_year"/>
                         </group>
                     </group>
-                    <group string="Standard Features">>
+                    <group string="Featured Features">
+                        <field name="featured_features" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Standard Features">
                         <field name="standard_features" nolabel="1" colspan="2"/>
                     </group>
                     <group string="Capacity Information">
