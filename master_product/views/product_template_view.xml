@@ -38,9 +38,6 @@
                             <field name="product_year"/>
                         </group>
                     </group>
-                    <group string="Featured Features">
-                        <field name="featured_features" nolabel="1" colspan="2"/>
-                    </group>
                     <group string="Standard Features">
                         <field name="standard_features" nolabel="1" colspan="2"/>
                     </group>
