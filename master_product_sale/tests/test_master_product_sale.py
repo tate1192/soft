@@ -8,7 +8,9 @@ class TestMasterProductSale(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.partner = cls.env["res.partner"].create({"name": "Master Product Sale Customer"})
+        cls.partner = cls.env["res.partner"].create(
+            {"name": "Master Product Sale Customer"}
+        )
 
     def test_01_sale_extensions_are_registered(self):
         order_fields = self.env["sale.order"]._fields
@@ -16,6 +18,7 @@ class TestMasterProductSale(TransactionCase):
             "master_product_id",
             "sale_bank_id",
             "master_order_delivery",
+            "master_payment_method",
             "product_standard_features",
             "product_capacity_information",
         ):

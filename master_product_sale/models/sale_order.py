@@ -23,6 +23,7 @@ class SaleOrder(models.Model):
         default=_default_sale_bank_id,
     )
     master_order_delivery = fields.Char(string="Delivery Time")
+    master_payment_method = fields.Char(string="Payment Method")
     product_standard_features = fields.Html(
         string="Standard Features", translate=True, sanitize=True
     )
@@ -57,7 +58,7 @@ class SaleOrder(models.Model):
                 continue
 
             master_product = products.filtered(
-                lambda product: product.product_tmpl_id == target_template
+                lambda product, tmpl=target_template: product.product_tmpl_id == tmpl
             )
             if master_product:
                 order.master_product_id = master_product[0].id

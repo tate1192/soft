@@ -118,11 +118,15 @@ jobs:
       MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,order_follow,order_follow_sale,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
     steps:
       - name: Sistem bagimliliklari
+        # apt bazen IPv6/mirror yuzunden sonsuza kadar asili kaliyor; her adimda
+        # hem acquire timeout hem de sert bir ust sinir var.
+        timeout-minutes: 15
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libldap2-dev libsasl2-dev libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libffi-dev libssl-dev libevent-dev
+          APT="sudo apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=3"
+          timeout -k 10 420 $APT update -qq
+          timeout -k 10 600 $APT install -y -qq libldap2-dev libsasl2-dev libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libffi-dev libssl-dev libevent-dev
           # soft_report_generator manifestosu 'soffice' ikili dosyasini sart kosuyor
-          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer-nogui
+          timeout -k 10 900 $APT install -y -qq --no-install-recommends libreoffice-writer-nogui
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

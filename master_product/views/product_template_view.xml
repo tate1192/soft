@@ -38,14 +38,14 @@
                             <field name="product_year"/>
                         </group>
                     </group>
-                    <group string="Featured Features">
-                        <field name="featured_features" nolabel="1" colspan="2"/>
-                    </group>
                     <group string="Standard Features">
                         <field name="standard_features" nolabel="1" colspan="2"/>
                     </group>
                     <group string="Capacity Information">
                         <field name="capacity_information" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Featured Features">
+                        <field name="featured_features" nolabel="1" colspan="2"/>
                     </group>
                     <group string="Installation Info">
                         <field name="installation_info" nolabel="1" colspan="2"/>

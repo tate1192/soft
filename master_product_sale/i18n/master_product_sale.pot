@@ -166,6 +166,11 @@ msgid "Master Product"
 msgstr ""
 
 #. module: master_product_sale
+#: model:ir.model.fields,field_description:master_product_sale.field_sale_order__master_payment_method
+msgid "Payment Method"
+msgstr ""
+
+#. module: master_product_sale
 #: model:ir.model.fields,field_description:master_product_sale.field_sale_bank_template__priority
 msgid "Priority"
 msgstr ""
