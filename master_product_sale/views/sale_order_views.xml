@@ -34,6 +34,7 @@
                 <field name="master_order_delivery"/>
             </xpath>
             <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="master_payment_method"/>
                 <field name="incoterm"/>
                 <field name="sale_bank_id"/>
             </xpath>
