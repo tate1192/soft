@@ -35,7 +35,6 @@
             </xpath>
             <xpath expr="//field[@name='payment_term_id']" position="after">
                 <field name="master_payment_method"/>
-                <field name="incoterm"/>
                 <field name="sale_bank_id"/>
             </xpath>
             <xpath expr="//page[last()]" position="after">
