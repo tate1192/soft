@@ -4,8 +4,10 @@ Softteknik Bilişim'in Odoo 19 eklentileri (soft modülleri).
 
 ## Dal düzeni
 
-- `19.0` — Odoo 19 serisi (aktif geliştirme)
-- `main` — varsayılan dal; `19.0` ile senkron tutulur
+- `19.0` — Odoo 19 serisi; tek dal, varsayılan dal ve aktif geliştirme
+- `arsiv-main-2026-12-08` — eski `main` dalının dondurulmuş hâli (yalnız geçmiş erişimi için; üzerine commit atılmaz)
+
+`main` dalı 2026-12-08'de kaldırıldı: içeriği `19.0` ile aynıydı, ayrı tutmak yalnızca senkron PR'ı üretiyordu.
 
 ## Notlar
 
