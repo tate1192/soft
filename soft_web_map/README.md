@@ -15,6 +15,7 @@ Key Features:
 - Geolocation support (coordinates can be entered manually; install `base_geolocalize` for the
   Geolocate button)
 - Contact address visualization
+- Records without coordinates are excluded from loading, counting and paging
 
 ## Installation
 
@@ -43,6 +44,18 @@ and review the provider's usage policy.
 Scroll-wheel zoom is disabled so the map does not capture page scrolling; use
 the Leaflet +/- controls or the keyboard.
 
+The "Open in Google Maps" link uses the Google Maps URLs (`api=1`) endpoint,
+which accepts at most three waypoints in addition to the destination. Only the
+first four located records are included, so the generated URL stays short and
+valid.
+
+Production tile servers must be credited correctly: keep the attribution set
+by `soft_web_map.copyright`, send a valid `Referer`/`User-Agent`, and respect
+the provider's caching and rate-limit policy. Do not use the public OSM tile
+server for bulk or high-traffic usage; use a dedicated provider or your own
+tile server instead. If you add address geocoding through Nominatim, respect
+its absolute maximum of one request per second.
+
 ## View architecture
 
 ```xml
@@ -66,11 +79,13 @@ the Leaflet +/- controls or the keyboard.
 | `latitude`, `longitude` | Coordinate fields. Defaults: `partner_latitude` / `partner_longitude`. |
 | `limit` | Maximum records on the map (1-1000, default 80). |
 | `zoom` | Initial zoom, used when there are no markers to fit. |
-| `map_height` | Explicit CSS height (minimum 400px). Omit to fill the view. |
+| `select_zoom` | Zoom used when a sidebar record is selected (1-18, default 15). |
+| `fit_max_zoom` | Maximum zoom used when fitting the map to markers (1-18, default 15). |
+| `map_height` | Plain CSS length (e.g. `500px`, `60vh`). The stylesheet enforces a 400px minimum; omit to fill the view. |
 | `hide_title` | Hide the sidebar title. |
 | `hide_name` | Hide the record name in the sidebar and popup. |
 | `hide_address` | Hide the address in the popup. |
-| `clustering` | Enable marker clustering (also enabled automatically above 100 records). |
+| `clustering` | Enable marker clustering (also enabled automatically when more than 100 markers are loaded). |
 | `clustering_radius` | Cluster radius in pixels (default 50). |
 | `show_controls` | Show or hide the Leaflet zoom control. |
 | `default_order` | Default `search_read` order, for example `name asc`. |
@@ -79,10 +94,44 @@ the Leaflet +/- controls or the keyboard.
 
 `<field name="..."/>` adds a field to the `search_read` field list. The popup
 shows the name, address, email and phone when those fields are available. If the
-record has a `display_address` field (for example `field.operation`), that value
-is used as the popup address instead of the individual street/city components.
-`<options>` supports `<tile_layer url="..."/>` and
-`<clustering enabled="1" radius="80"/>`.
+model has a `display_address` field (for example `field.operation`), it is
+fetched automatically and that value is used as the popup address instead of the
+individual street/zip/city/state/country components. `<options>` supports
+`<tile_layer url="..."/>` and `<clustering enabled="1" radius="80"/>`.
+
+## Record selection and coordinates
+
+The view extends the action domain so records with no coordinates at all are
+not loaded; `limit` therefore applies to records that have a usable geolocation,
+and the pager and the "located / total" statistics reflect them.
+
+Odoo 19 gives each field a *falsy value*: `0` for Float/Integer/Monetary,
+`''` for Char/Text. In a domain, `False` is compared against it:
+
+- On a Float field, `('field', '!=', False)` becomes `NOT IN (0)` — **not**
+  `IS NOT NULL`. It excludes both zero and NULL rows. The domain therefore
+  uses only `["|", [lat, '!=', 0], [lng, '!=', 0]]`, i.e.
+  `NOT (lat = 0 AND lng = 0)`: it drops Odoo's `(0, 0)` "unlocated" default
+  while **keeping single-zero coordinates** such as `(0, 29)` or `(41, 0)`.
+- On a Char field, `('field', '!=', False)` is `NOT IN ('')`, a real null
+  check that keeps `'0'` values. Text coordinate fields additionally get
+  these null-check leaves.
+
+When a coordinate field is not stored, not searchable, or has a type the
+module cannot reason about, the domain filter is skipped entirely. The
+renderer's `getCoordinates()` is always the final authority: a coordinate is
+used only when both axes are finite numbers within -90..90 / -180..180, a
+missing axis is never treated as `0`, and `(0, 0)` is rejected.
+
+Known Odoo 19 limitation: on numeric fields `0` and NULL share the same falsy
+value, so a record with only one axis set (for example `lat=39.9`,
+`lng=NULL`) can still be returned by the domain and consume a `limit` slot.
+Such a record is loaded but not drawn.
+
+If the current action has no form view, the popup's "View Details" button opens
+a standalone form action instead of switching views. If the Leaflet asset
+bundle cannot be loaded, the map shows an error message instead of failing the
+whole action.
 
 ## Credits
 

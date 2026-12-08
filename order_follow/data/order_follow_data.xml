@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mt_order_new" model="mail.message.subtype">
+        <field name="name">Order Created</field>
+        <field name="res_model">order.follow</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+        <field name="description">Order Created</field>
+    </record>
+    <record id="mt_order_stage" model="mail.message.subtype">
+        <field name="name">Stage Changed</field>
+        <field name="res_model">order.follow</field>
+        <field name="default" eval="False"/>
+        <field name="description">Stage changed</field>
+    </record>
+
+    <!-- Sequence -->
+    <record id="seq_order_follow" model="ir.sequence">
+        <field name="name">Order Follow Sequence</field>
+        <field name="code">order.follow</field>
+        <field name="prefix">OFS-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

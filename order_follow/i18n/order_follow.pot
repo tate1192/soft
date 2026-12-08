@@ -1,0 +1,800 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* order_follow
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 18:03+0000\n"
+"PO-Revision-Date: 2026-12-06 18:03+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__active
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__active
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__active
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__active
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__active
+msgid "Active"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_all_follow
+msgid "All Data"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_search
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_model_year_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_search
+msgid "Archived"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__arrival_date
+msgid "Arrival Date"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__user_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Assignees"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Avatar"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Cancel"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__cancel
+msgid "Cancelled"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__color
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__color
+msgid "Color"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__color
+msgid "Color Index"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__company_id
+msgid "Company"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.follow_user_action
+msgid "Create a New Team"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__partner_id
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Customer"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__customs
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Customs"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Customs Declaration"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__declaration_no
+msgid "Customs Declaration No"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__departure_date
+msgid "Departure Date"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_follow_status_kanban
+msgid "Departure:"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__description
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Description"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__description
+msgid "Description to provide more information"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__display_name
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__done
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Done"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_stock_entrepot_action
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__entrepot
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_form
+msgid "Entrepot"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_search
+msgid "Entrepot Search"
+msgstr ""
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "Error: Product Serial No is missing."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__estimated_date
+msgid "Estimated Arrival"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_follow_status_kanban
+msgid "Estimated Arrival:"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__follower_id
+msgid "Follow Team"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_follower_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Followers"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__free
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Free"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__freight_currency_id
+msgid "Freight Currency"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__freight_price
+msgid "Freight Price"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__gross_weight
+msgid "Gross Weight"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__priority__1
+msgid "High"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__id
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__id
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__id
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__id
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__id
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__id
+msgid "ID"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_error
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "Invalid status transition: %(src)s -> %(dst)s"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Invoice Type"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__invoice_type_id
+msgid "Invoicing Type"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__kap_number
+msgid "Kap Number"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_stock_lot
+msgid "Lot/Serial"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__priority__0
+msgid "Low"
+msgstr ""
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_manager_follow
+msgid "Manager"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__member_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Members"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_model_year_action
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__model_year_id
+#: model:ir.ui.menu,name:order_follow.menu_order_model_year
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_model_year_form
+msgid "Model Year"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "My Follow"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__name
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__name
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__name
+msgid "Name"
+msgstr ""
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__new
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "New"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_model_year_action
+msgid "No Model Year found. Let's create one!"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.action_order_follow_all
+msgid "No Order Follow found. Let's create one!"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_invoice_stock_type_action
+msgid "No Stock Type found. Let's create one!"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_stock_entrepot_action
+msgid "No entrepot found. Let's create one!"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_follow_tags_action
+msgid "No tags found. Let's create one!"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__on_way
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "On the Way"
+msgstr ""
+
+#. module: order_follow
+#: model:mail.message.subtype,description:order_follow.mt_order_new
+#: model:mail.message.subtype,name:order_follow.mt_order_new
+msgid "Order Created"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_stock_entrepot
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__entrepot_id
+msgid "Order Entrepot"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_stock_entrepot
+msgid "Order Entrepots"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.action_order_follow_all
+#: model:ir.model,name:order_follow.model_order_follow
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__order_follow_id
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__order_follow_id
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_root
+#: model:res.groups.privilege,name:order_follow.order_follow_privilege
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_picking_view_form
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_production_lot_view_form
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_production_lot_view_tree
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_list_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_view_activity
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_view_pivot
+msgid "Order Follow"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_follow_tags
+msgid "Order Follow Tags"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.follow_user_action
+#: model:ir.model,name:order_follow.model_order_follow_user
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Order Follow Team"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_follow_user_action
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_list_view
+msgid "Order Follow Teams"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_all
+#: model:ir.ui.menu,name:order_follow.menu_order_follows
+msgid "Order Follows"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_invoice_stock_type
+msgid "Order Invoice/Stock Type"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_model_year
+msgid "Order Model Year"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__order_status
+msgid "Order Status"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_tags
+msgid "Order Tags"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Order follow description..."
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Order subject..."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__user_id
+msgid "Owner"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__port_currency_id
+msgid "Port Currency"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__port_price
+msgid "Port Price"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__priority
+msgid "Priority"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__product_id
+msgid "Product"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__name
+msgid "Reference"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__reserve
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Reserve"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__lot_serial_id
+msgid "Serial No"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__service
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Service"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_settings
+msgid "Settings"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__sold
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Sold"
+msgstr ""
+
+#. module: order_follow
+#: model:mail.message.subtype,name:order_follow.mt_order_stage
+msgid "Stage Changed"
+msgstr ""
+
+#. module: order_follow
+#: model:mail.message.subtype,description:order_follow.mt_order_stage
+msgid "Stage changed"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__status
+msgid "Status"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_invoice_stock_type_action
+#: model:ir.ui.menu,name:order_follow.menu_order_invoice_type_action
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_form
+msgid "Stock Invoice Type"
+msgstr ""
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_search
+msgid "Stock Invoice Type Search"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__stock_type_id
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Stock Type"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__subject
+msgid "Subject"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__supplier_id
+msgid "Supplier"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__name
+msgid "Tag Name"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.constraint,message:order_follow.constraint_order_follow_tags_name_uniq
+msgid "Tag name already exists!"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_follow_tags_action
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__tag_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_list_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_search_view
+msgid "Tags"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__head_id
+msgid "Team Lead"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__name
+msgid "Team Name"
+msgstr ""
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/stock_lot.py:0
+msgid "The order follow belongs to another company."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.constraint,message:order_follow.constraint_order_follow_lot_uniq
+msgid "The related Serial number of the equipment must be unique!"
+msgstr ""
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "The serial number must belong to the selected product."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_stock_picking
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__transfer
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Transfer"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__under
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Under Construction"
+msgstr ""
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_user_follow
+msgid "User"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__warehouse_currency_id
+msgid "Warehouse Currency"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__warehouse_price
+msgid "Warehouse Price"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__website_message_ids
+msgid "Website communication history"
+msgstr ""

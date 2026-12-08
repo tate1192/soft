@@ -1,0 +1,805 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* order_follow
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 18:05+0000\n"
+"PO-Revision-Date: 2026-12-06 18:05+0000\n"
+"Last-Translator: Softteknik\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_needaction
+msgid "Action Needed"
+msgstr "İşlem Gerekli"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__active
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__active
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__active
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__active
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__active
+msgid "Active"
+msgstr "Aktif"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_ids
+msgid "Activities"
+msgstr "Faaliyetler"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Etkinlik İstisnası Dekorasyonu"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_state
+msgid "Activity State"
+msgstr "Aktivite Durumu"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Aktivite Türü Simgesi"
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_all_follow
+msgid "All Data"
+msgstr "Tüm Veriler"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_search
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_model_year_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_form
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_search
+msgid "Archived"
+msgstr "Arşivlendi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__arrival_date
+msgid "Arrival Date"
+msgstr "Varış Tarihi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__user_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Assignees"
+msgstr "Görevliler"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_attachment_count
+msgid "Attachment Count"
+msgstr "Ek Sayısı"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Avatar"
+msgstr "Avatar"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Cancel"
+msgstr "İptal"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__cancel
+msgid "Cancelled"
+msgstr "İptal Edildi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__color
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__color
+msgid "Color"
+msgstr "Renk"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__color
+msgid "Color Index"
+msgstr "Renk İndeksi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__company_id
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__company_id
+msgid "Company"
+msgstr "Şirket"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.follow_user_action
+msgid "Create a New Team"
+msgstr "Yeni Takım Oluşturun"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__create_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__create_uid
+msgid "Created by"
+msgstr "Oluşturan"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__create_date
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__create_date
+msgid "Created on"
+msgstr "Oluşturulma Tarihi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__partner_id
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Customer"
+msgstr "Müşteri"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__customs
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Customs"
+msgstr "Gümrük"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Customs Declaration"
+msgstr "Gümrük Beyanı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__declaration_no
+msgid "Customs Declaration No"
+msgstr "Gümrük Beyannamesi No"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__departure_date
+msgid "Departure Date"
+msgstr "Kalkış Tarihi"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_follow_status_kanban
+msgid "Departure:"
+msgstr "Kalkış:"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__description
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Description"
+msgstr "Açıklama"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__description
+msgid "Description to provide more information"
+msgstr "Daha fazla bilgi vermek için açıklama"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__display_name
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__display_name
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "Görünen Ad"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__done
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Done"
+msgstr "Tamamlandı"
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_stock_entrepot_action
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__entrepot
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_form
+msgid "Entrepot"
+msgstr "Antrepo"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_stock_entrepot_search
+msgid "Entrepot Search"
+msgstr "Antrepo Ara"
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "Error: Product Serial No is missing."
+msgstr "Hata: Ürün seri numarası eksik."
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__estimated_date
+msgid "Estimated Arrival"
+msgstr "Tahmini Varış"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_follow_status_kanban
+msgid "Estimated Arrival:"
+msgstr "Tahmini Varış:"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__follower_id
+msgid "Follow Team"
+msgstr "Takip Ekibi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_follower_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Followers"
+msgstr "Takipçiler"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Takipçiler (İş Ortakları)"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font Awesome simgesi, örn. fa-tasks"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__free
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Free"
+msgstr "Boşta"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__freight_currency_id
+msgid "Freight Currency"
+msgstr "Navlun Para Birimi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__freight_price
+msgid "Freight Price"
+msgstr "Navlun Fiyatı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__gross_weight
+msgid "Gross Weight"
+msgstr "Brüt Ağırlık"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__has_message
+msgid "Has Message"
+msgstr "Mesajı Var"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__priority__1
+msgid "High"
+msgstr "Yüksek"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__id
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__id
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__id
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__id
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__id
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__id
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_exception_icon
+msgid "Icon"
+msgstr "Simge"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "İstisna aktivitesini belirten simge."
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "İşaretlenirse yeni mesajlar dikkatinizi gerektirir."
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_error
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "İşaretlenirse bazı mesajlarda teslimat hatası vardır."
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "Invalid status transition: %(src)s -> %(dst)s"
+msgstr "Geçersiz durum geçişi: %(src)s -> %(dst)s"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Invoice Type"
+msgstr "Fatura Türü"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__invoice_type_id
+msgid "Invoicing Type"
+msgstr "Faturalama Türü"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_is_follower
+msgid "Is Follower"
+msgstr "Takipçi mi?"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__kap_number
+msgid "Kap Number"
+msgstr "Kap Numarası"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__write_uid
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__write_uid
+msgid "Last Updated by"
+msgstr "Son Güncelleyen"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__write_date
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__write_date
+msgid "Last Updated on"
+msgstr "Son Güncelleme Tarihi"
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_stock_lot
+msgid "Lot/Serial"
+msgstr "Lot/Seri"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__priority__0
+msgid "Low"
+msgstr "Düşük"
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_manager_follow
+msgid "Manager"
+msgstr "Yönetici"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__member_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Members"
+msgstr "Üyeler"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_error
+msgid "Message Delivery error"
+msgstr "Mesaj Teslimat Hatası"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_ids
+msgid "Messages"
+msgstr "Mesajlar"
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_model_year_action
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__model_year_id
+#: model:ir.ui.menu,name:order_follow.menu_order_model_year
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_model_year_form
+msgid "Model Year"
+msgstr "Model Yılı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Aktivite Son Tarihim"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "My Follow"
+msgstr "Takip Ettiklerim"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__name
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__name
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__name
+msgid "Name"
+msgstr "Ad"
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__new
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "New"
+msgstr "Yeni"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Sonraki Aktivite Son Tarihi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_summary
+msgid "Next Activity Summary"
+msgstr "Sonraki Aktivite Özeti"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_type_id
+msgid "Next Activity Type"
+msgstr "Sonraki Aktivite Türü"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_model_year_action
+msgid "No Model Year found. Let's create one!"
+msgstr "Model yılı bulunamadı. Hemen bir tane oluşturun!"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.action_order_follow_all
+msgid "No Order Follow found. Let's create one!"
+msgstr "Sipariş takibi bulunamadı. Hemen bir tane oluşturun!"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_invoice_stock_type_action
+msgid "No Stock Type found. Let's create one!"
+msgstr "Stok türü bulunamadı. Hemen bir tane oluşturun!"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_stock_entrepot_action
+msgid "No entrepot found. Let's create one!"
+msgstr "Antrepo bulunamadı. Hemen bir tane oluşturun!"
+
+#. module: order_follow
+#: model_terms:ir.actions.act_window,help:order_follow.order_follow_tags_action
+msgid "No tags found. Let's create one!"
+msgstr "Etiket bulunamadı. Hemen bir tane oluşturun!"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_needaction_counter
+msgid "Number of Actions"
+msgstr "İşlem Sayısı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_error_counter
+msgid "Number of errors"
+msgstr "Hata Sayısı"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "İşlem gerektiren mesaj sayısı"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Teslimat hatası olan mesaj sayısı"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__on_way
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "On the Way"
+msgstr "Yolda"
+
+#. module: order_follow
+#: model:mail.message.subtype,description:order_follow.mt_order_new
+#: model:mail.message.subtype,name:order_follow.mt_order_new
+msgid "Order Created"
+msgstr "Sipariş Takibi Oluşturuldu"
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_stock_entrepot
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__entrepot_id
+msgid "Order Entrepot"
+msgstr "Sipariş Antreposu"
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_stock_entrepot
+msgid "Order Entrepots"
+msgstr "Sipariş Antrepoları"
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.action_order_follow_all
+#: model:ir.model,name:order_follow.model_order_follow
+#: model:ir.model.fields,field_description:order_follow.field_stock_lot__order_follow_id
+#: model:ir.model.fields,field_description:order_follow.field_stock_picking__order_follow_id
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_root
+#: model:res.groups.privilege,name:order_follow.order_follow_privilege
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_picking_view_form
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_production_lot_view_form
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_production_lot_view_tree
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_list_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_view_activity
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_view_pivot
+msgid "Order Follow"
+msgstr "Sipariş Takibi"
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_follow_tags
+msgid "Order Follow Tags"
+msgstr "Sipariş Takip Etiketleri"
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.follow_user_action
+#: model:ir.model,name:order_follow.model_order_follow_user
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_form_view
+msgid "Order Follow Team"
+msgstr "Sipariş Takip Ekibi"
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_follow_user_action
+#: model_terms:ir.ui.view,arch_db:order_follow.follow_user_list_view
+msgid "Order Follow Teams"
+msgstr "Sipariş Takip Ekipleri"
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_all
+#: model:ir.ui.menu,name:order_follow.menu_order_follows
+msgid "Order Follows"
+msgstr "Sipariş Takipleri"
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_invoice_stock_type
+msgid "Order Invoice/Stock Type"
+msgstr "Sipariş Fatura/Stok Türü"
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_order_model_year
+msgid "Order Model Year"
+msgstr "Sipariş Model Yılı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__order_status
+msgid "Order Status"
+msgstr "Sipariş Durumu"
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_tags
+msgid "Order Tags"
+msgstr "Sipariş Etiketleri"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Order follow description..."
+msgstr "Sipariş takibi açıklaması..."
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Order subject..."
+msgstr "Sipariş konusu..."
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__user_id
+msgid "Owner"
+msgstr "Sorumlu"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__port_currency_id
+msgid "Port Currency"
+msgstr "Liman Para Birimi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__port_price
+msgid "Port Price"
+msgstr "Liman Ücreti"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__priority
+msgid "Priority"
+msgstr "Öncelik"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__product_id
+msgid "Product"
+msgstr "Ürün"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__name
+msgid "Reference"
+msgstr "Referans"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__reserve
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Reserve"
+msgstr "Rezerve"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__activity_user_id
+msgid "Responsible User"
+msgstr "Sorumlu Kullanıcı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS Teslimat Hatası"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_invoice_stock_type__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_model_year__sequence
+#: model:ir.model.fields,field_description:order_follow.field_order_stock_entrepot__sequence
+msgid "Sequence"
+msgstr "Sıra"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__lot_serial_id
+msgid "Serial No"
+msgstr "Seri No"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__service
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Service"
+msgstr "Servis"
+
+#. module: order_follow
+#: model:ir.ui.menu,name:order_follow.menu_order_follow_settings
+msgid "Settings"
+msgstr "Ayarlar"
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__order_status__sold
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Sold"
+msgstr "Satıldı"
+
+#. module: order_follow
+#: model:mail.message.subtype,name:order_follow.mt_order_stage
+msgid "Stage Changed"
+msgstr "Aşama Değişti"
+
+#. module: order_follow
+#: model:mail.message.subtype,description:order_follow.mt_order_stage
+msgid "Stage changed"
+msgstr "Aşama değişti"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__status
+msgid "Status"
+msgstr "Durum"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Aktivitelere göre durum\n"
+"Gecikmiş: Son tarih geçti\n"
+"Bugün: Aktivite tarihi bugün\n"
+"Planlanan: Gelecek aktiviteler."
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_invoice_stock_type_action
+#: model:ir.ui.menu,name:order_follow.menu_order_invoice_type_action
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_form
+msgid "Stock Invoice Type"
+msgstr "Stok Fatura Türü"
+
+#. module: order_follow
+#: model_terms:ir.ui.view,arch_db:order_follow.view_order_invoice_type_search
+msgid "Stock Invoice Type Search"
+msgstr "Stok Fatura Türü Ara"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__stock_type_id
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_search_view
+msgid "Stock Type"
+msgstr "Stok Türü"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__subject
+msgid "Subject"
+msgstr "Konu"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__supplier_id
+msgid "Supplier"
+msgstr "Tedarikçi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_tags__name
+msgid "Tag Name"
+msgstr "Etiket Adı"
+
+#. module: order_follow
+#: model:ir.model.constraint,message:order_follow.constraint_order_follow_tags_name_uniq
+msgid "Tag name already exists!"
+msgstr "Etiket adı zaten mevcut!"
+
+#. module: order_follow
+#: model:ir.actions.act_window,name:order_follow.order_follow_tags_action
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__tag_ids
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_form_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_list_view
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_tags_search_view
+msgid "Tags"
+msgstr "Etiketler"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__head_id
+msgid "Team Lead"
+msgstr "Ekip Lideri"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow_user__name
+msgid "Team Name"
+msgstr "Ekip Adı"
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/stock_lot.py:0
+msgid "The order follow belongs to another company."
+msgstr "Sipariş takibi başka bir şirkete ait."
+
+#. module: order_follow
+#: model:ir.model.constraint,message:order_follow.constraint_order_follow_lot_uniq
+msgid "The related Serial number of the equipment must be unique!"
+msgstr "Ekipmana bağlı seri numarası benzersiz olmalıdır!"
+
+#. module: order_follow
+#. odoo-python
+#: code:addons/order_follow/models/order_follow.py:0
+msgid "The serial number must belong to the selected product."
+msgstr "Seri numarası seçilen ürüne ait olmalıdır."
+
+#. module: order_follow
+#: model:ir.model,name:order_follow.model_stock_picking
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__transfer
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Transfer"
+msgstr "Transfer"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Kayıttaki istisna aktivitesinin türü."
+
+#. module: order_follow
+#: model:ir.model.fields.selection,name:order_follow.selection__order_follow__status__under
+#: model_terms:ir.ui.view,arch_db:order_follow.order_follow_form_view
+msgid "Under Construction"
+msgstr "Üretimde"
+
+#. module: order_follow
+#: model:res.groups,name:order_follow.group_user_follow
+msgid "User"
+msgstr "Kullanıcı"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__warehouse_currency_id
+msgid "Warehouse Currency"
+msgstr "Depo Para Birimi"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__warehouse_price
+msgid "Warehouse Price"
+msgstr "Depolama Ücreti"
+
+#. module: order_follow
+#: model:ir.model.fields,field_description:order_follow.field_order_follow__website_message_ids
+msgid "Website Messages"
+msgstr "Web Sitesi Mesajları"
+
+#. module: order_follow
+#: model:ir.model.fields,help:order_follow.field_order_follow__website_message_ids
+msgid "Website communication history"
+msgstr "Web sitesi iletişim geçmişi"

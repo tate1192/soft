@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="follow_user_form_view" model="ir.ui.view">
+        <field name="name">order.follow.user.form.view</field>
+        <field name="model">order.follow.user</field>
+        <field name="arch" type="xml">
+            <form string="Order Follow Team">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="head_id" domain="[('share', '=', False)]"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="members" string="Members">
+                            <field name="member_ids" mode="kanban" class="w-100"
+                                   domain="[('share', '=', False)]">
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card" class="flex-row">
+                                            <aside>
+                                                <field name="avatar_128" widget="image" class="o_image_64_cover" alt="Avatar"/>
+                                            </aside>
+                                            <main class="ms-3">
+                                                <field name="name" class="fw-bold fs-5"/>
+                                                <div class="d-flex align-items-baseline text-break">
+                                                    <i class="fa fa-envelope me-1" role="img" aria-label="Email" title="Email" t-translation="off"/><field name="email"/>
+                                                </div>
+                                            </main>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="follow_user_list_view" model="ir.ui.view">
+        <field name="name">order.follow.user.tree.view</field>
+        <field name="model">order.follow.user</field>
+        <field name="arch" type="xml">
+            <list string="Order Follow Teams">
+                <field name="name"/>
+                <field name="head_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="follow_user_action" model="ir.actions.act_window">
+        <field name="name">Order Follow Team</field>
+        <field name="res_model">order.follow.user</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_create">Create a New Team</p>
+        </field>
+    </record>
+
+</odoo>

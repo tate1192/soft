@@ -4,7 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
 import { MapArchParser } from "./map_arch_parser";
-import { MapController } from "./map_controller";
+import { MAP_STATE_KEYS, MapController } from "./map_controller";
 import { MapModel } from "./map_model";
 import { MapRenderer } from "./map_renderer";
 
@@ -13,19 +13,18 @@ const DEFAULT_LIMIT = 80;
 /**
  * Build the parameters passed to the map model.
  *
- * When the view is restored, Odoo provides a `state` object containing the
- * previously exported model metadata; in that case it is reused as-is.
+ * When the view is restored, Odoo provides a `state` object with the
+ * transient search state exported by the controller. Only those keys are
+ * merged over the freshly parsed configuration; reusing the whole model
+ * metadata used to store field definitions and helper functions in the
+ * action state.
  */
-function getModelParams(genericProps, view, config) {
-    if (genericProps.state) {
-        return genericProps.state;
-    }
-
+export function getModelParams(genericProps, view, config) {
     const { arch, resModel, fields, context, limit } = genericProps;
     const archInfo = new view.ArchParser().parse(arch, fields);
     const availableViewTypes = (config.views || []).map(([, viewType]) => viewType);
 
-    return {
+    const modelParams = {
         ...archInfo,
         context,
         fields,
@@ -36,6 +35,15 @@ function getModelParams(genericProps, view, config) {
             archInfo.panelTitle || config.getDisplayName?.() || _t("Items"),
         resModel,
     };
+
+    if (genericProps.state) {
+        for (const key of MAP_STATE_KEYS) {
+            if (key in genericProps.state) {
+                modelParams[key] = genericProps.state[key];
+            }
+        }
+    }
+    return modelParams;
 }
 
 export const mapView = {

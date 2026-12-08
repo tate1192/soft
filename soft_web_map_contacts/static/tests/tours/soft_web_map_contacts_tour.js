@@ -20,6 +20,11 @@ registry.category("web_tour.tours").add("soft_web_map_contacts_tour", {
             run: "click",
         },
         {
+            // The popup renders the address from the fetched fields (the tour
+            // partner has a city), so the address line must be present.
+            trigger: ".o_swm_popup .o_swm_popup_address",
+        },
+        {
             trigger: ".o_swm_popup .o_swm_open_record",
             run: "click",
         },

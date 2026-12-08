@@ -19,6 +19,8 @@
                     <attribute name="clustering_radius"/>
                     <attribute name="show_controls"/>
                     <attribute name="default_order"/>
+                    <attribute name="select_zoom"/>
+                    <attribute name="fit_max_zoom"/>
                     <attribute name="map_height"/>
                     <attribute name="tile_url"/>
                 </choice>

@@ -1,7 +1,7 @@
 {
     "name": "Soft Web Map (Leaflet / OpenStreetMap)",
-    "summary": "Enhance your Odoo 19 experience with a custom 'Leaflet Map' view. Display markers "
-               "using the powerful Leaflet.js library.",
+    "summary": "Enhance your Odoo 19 experience with a custom 'Leaflet Map' view. "
+    "Display markers using the powerful Leaflet.js library.",
     "version": "19.0.1.0.0",
     "author": "Softteknik Bilişim",
     "website": "https://softteknik.com",
@@ -20,6 +20,8 @@
     "assets": {
         "web.assets_backend": [
             # 1. Core View Components
+            "soft_web_map/static/src/js/map_utils.js",
+            "soft_web_map/static/src/js/map_route.js",
             "soft_web_map/static/src/js/map_arch_parser.js",
             "soft_web_map/static/src/js/map_model.js",
             "soft_web_map/static/src/js/map_renderer.js",
@@ -46,6 +48,10 @@
         # cookie is "dark" (see web/views/webclient_templates.xml).
         "web.assets_web_dark": [
             "soft_web_map/static/src/scss/map_renderer.dark.scss",
+        ],
+        # Hoot unit tests, loaded only by the /web/tests runner.
+        "web.assets_unit_tests": [
+            "soft_web_map/static/tests/**/*",
         ],
     },
     "installable": True,

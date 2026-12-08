@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Privilege (modern v19 pattern, same as field_operation module) -->
+    <record id="order_follow_privilege" model="res.groups.privilege">
+        <field name="name">Order Follow</field>
+        <field name="sequence">24</field>
+    </record>
+
+    <record id="group_user_follow" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="order_follow_privilege"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_all_follow" model="res.groups">
+        <field name="name">All Data</field>
+        <field name="privilege_id" ref="order_follow_privilege"/>
+        <field name="implied_ids" eval="[(4, ref('group_user_follow'))]"/>
+    </record>
+
+    <record id="group_manager_follow" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="order_follow_privilege"/>
+        <field name="implied_ids" eval="[(4, ref('group_all_follow'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <record id="order_follow_user_rule" model="ir.rule">
+        <field name="name">Order Personal Data</field>
+        <field name="model_id" ref="model_order_follow"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('order_follow.group_user_follow'))]"/>
+    </record>
+
+    <record id="order_follow_all_rule" model="ir.rule">
+        <field name="name">Order All Data</field>
+        <field name="model_id" ref="model_order_follow"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('order_follow.group_all_follow'))]"/>
+    </record>
+
+    <record id="order_follow_manager_rule" model="ir.rule">
+        <field name="name">Order Manager</field>
+        <field name="model_id" ref="model_order_follow"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('order_follow.group_manager_follow'))]"/>
+    </record>
+
+    <record id="order_follow_company_rule" model="ir.rule">
+        <field name="name">Order Follow: multi-company</field>
+        <field name="model_id" ref="model_order_follow"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="order_invoice_stock_type_company_rule" model="ir.rule">
+        <field name="name">Order Invoice/Stock Type: multi-company</field>
+        <field name="model_id" ref="model_order_invoice_stock_type"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="order_model_year_company_rule" model="ir.rule">
+        <field name="name">Order Model Year: multi-company</field>
+        <field name="model_id" ref="model_order_model_year"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="order_stock_entrepot_company_rule" model="ir.rule">
+        <field name="name">Order Stock Entrepot: multi-company</field>
+        <field name="model_id" ref="model_order_stock_entrepot"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="order_follow_tags_company_rule" model="ir.rule">
+        <field name="name">Order Follow Tags: multi-company</field>
+        <field name="model_id" ref="model_order_follow_tags"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="order_follow_user_company_rule" model="ir.rule">
+        <field name="name">Order Follow Team: multi-company</field>
+        <field name="model_id" ref="model_order_follow_user"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

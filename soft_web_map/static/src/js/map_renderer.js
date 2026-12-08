@@ -6,6 +6,9 @@ import { session } from "@web/session";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
 
+import { buildDirectionsUrl } from "./map_route";
+import { getCoordinates } from "./map_utils";
+
 const DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const DEFAULT_ATTRIBUTION = "© OpenStreetMap contributors";
 const DEFAULT_CENTER = [39.0, 35.0];
@@ -119,16 +122,8 @@ export class MapRenderer extends Component {
     get googleDirectionsUrl() {
         const points = this.locatedRecords
             .map((record) => this.coordinates(record))
-            .filter(Boolean)
-            .map((coords) => `${coords.lat},${coords.lng}`);
-        const params = new URLSearchParams({ api: "1" });
-        if (points.length) {
-            if (points.length > 1) {
-                params.set("waypoints", points.slice(0, -1).join("|"));
-            }
-            params.set("destination", points.at(-1));
-        }
-        return `https://www.google.com/maps/dir/?${params.toString()}`;
+            .filter(Boolean);
+        return buildDirectionsUrl(points);
     }
 
     /**
@@ -136,24 +131,11 @@ export class MapRenderer extends Component {
      * usable geolocation.
      */
     coordinates(record) {
-        if (!record) {
-            return null;
-        }
-        const latField = this.metaData.latitudeField || "partner_latitude";
-        const lngField = this.metaData.longitudeField || "partner_longitude";
-        const lat = Number(record[latField]);
-        const lng = Number(record[lngField]);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-            return null;
-        }
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-            return null;
-        }
-        // (0, 0) is the default value of the Odoo geolocation fields.
-        if (lat === 0 && lng === 0) {
-            return null;
-        }
-        return { lat, lng };
+        return getCoordinates(
+            record,
+            this.metaData.latitudeField || "partner_latitude",
+            this.metaData.longitudeField || "partner_longitude"
+        );
     }
 
     hasCoordinates(record) {
@@ -187,13 +169,15 @@ export class MapRenderer extends Component {
 
     addressLabel(record) {
         // Models such as field.operation expose a ready-to-display address
-        // field; prefer it over the individual address components.
+        // field; prefer it over the individual address components. The arch
+        // parser fetches it automatically when the model defines it.
         if (record.display_address) {
             return String(record.display_address);
         }
         const parts = [
             record.street,
             record.street2,
+            record.zip,
             record.city,
             this.many2oneLabel(record.state_id),
             this.many2oneLabel(record.country_id),
@@ -252,7 +236,21 @@ export class MapRenderer extends Component {
             });
             this.tileLayer.addTo(this.map);
 
-            this.map.on("popupopen", (event) => this.bindPopupButton(event.popup));
+            // A single delegated listener handles the popup button. Leaflet
+            // recreates the popup content on every open, so binding a listener
+            // per "popupopen" would keep creating new handlers.
+            this.onMapClick = (event) => {
+                const button = event.target?.closest?.(".o_swm_open_record");
+                if (!button) {
+                    return;
+                }
+                event.preventDefault();
+                const recordId = Number(button.dataset.recordId);
+                if (Number.isInteger(recordId)) {
+                    this.props.onMarkerClick?.(recordId);
+                }
+            };
+            this.map.getContainer().addEventListener("click", this.onMapClick);
 
             if (typeof ResizeObserver !== "undefined") {
                 this.resizeObserver = new ResizeObserver(() => {
@@ -292,6 +290,10 @@ export class MapRenderer extends Component {
             this.tileLayer = null;
         }
         if (this.map) {
+            if (this.onMapClick) {
+                this.map.getContainer().removeEventListener("click", this.onMapClick);
+                this.onMapClick = null;
+            }
             this.map.off();
             this.map.remove();
             this.map = null;
@@ -335,8 +337,10 @@ export class MapRenderer extends Component {
             return;
         }
 
+        // Base the automatic threshold on the markers actually loaded, not on
+        // the total number of matching records (which can be much larger).
         const useClustering =
-            Boolean(this.metaData.clustering) || this.totalCount > CLUSTER_THRESHOLD;
+            Boolean(this.metaData.clustering) || this.locatedRecords.length > CLUSTER_THRESHOLD;
         if (useClustering && typeof L.markerClusterGroup === "function") {
             this.clusterLayer = L.markerClusterGroup({
                 maxClusterRadius: this.metaData.clusteringRadius || 50,
@@ -446,20 +450,6 @@ export class MapRenderer extends Component {
         `;
     }
 
-    bindPopupButton(popup) {
-        const button = popup?.getElement?.()?.querySelector?.(".o_swm_open_record");
-        if (!button) {
-            return;
-        }
-        button.addEventListener("click", (event) => {
-            event.preventDefault();
-            const recordId = Number(button.dataset.recordId);
-            if (Number.isInteger(recordId)) {
-                this.props.onMarkerClick?.(recordId);
-            }
-        });
-    }
-
     // ------------------------------------------------------------------
     // User interactions
     // ------------------------------------------------------------------
@@ -487,7 +477,7 @@ export class MapRenderer extends Component {
             this.state.panelOpen = false;
         }
         this.refreshMarkerIcons();
-        this.map.setView([coords.lat, coords.lng], 15);
+        this.map.setView([coords.lat, coords.lng], this.metaData.selectZoom || 15);
 
         const marker = this.markers.get(record.id);
         if (!marker) {
@@ -513,7 +503,10 @@ export class MapRenderer extends Component {
         }
 
         if (bounds?.isValid()) {
-            this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+            this.map.fitBounds(bounds, {
+                padding: [30, 30],
+                maxZoom: this.metaData.fitMaxZoom || 15,
+            });
         } else {
             this.map.setView(DEFAULT_CENTER, this.metaData.zoomLevel || DEFAULT_ZOOM);
         }

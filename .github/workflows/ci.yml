@@ -53,6 +53,49 @@ jobs:
         continue-on-error: true
         run: ruff format --check .
 
+  lint_js:
+    name: JS sozdizimi ve test baglantisi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: JS sozdizimi kontrolu (bloklayici)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          count=0
+          # Odoo modules are ES modules; copy each file to .mjs so that
+          # node --check parses it as ESM on every Node version.
+          while IFS= read -r file; do
+            cp "$file" "$tmp/check.mjs"
+            if ! node --check "$tmp/check.mjs"; then
+              echo "::error::JS syntax check failed for $file"
+              exit 1
+            fi
+            count=$((count + 1))
+          done < <(git ls-files '*.js')
+          echo "$count JS dosyasi kontrol edildi"
+      - name: Hoot test dosyalari manifeste bagli mi? (bloklayici)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import ast
+          import glob
+
+          manifest = ast.literal_eval(open("soft_web_map/__manifest__.py").read())
+          assets = manifest.get("assets", {}).get("web.assets_unit_tests", [])
+          tests = sorted(glob.glob("soft_web_map/static/tests/*.test.js"))
+          assert tests, "no Hoot test files found"
+          assert any("static/tests/**/*" in entry for entry in assets), (
+              "Hoot tests are not wired into web.assets_unit_tests"
+          )
+          print(f"{len(tests)} Hoot test files are wired into web.assets_unit_tests")
+          PY
+
   tests:
     name: Odoo 19 testleri
     runs-on: ubuntu-24.04
@@ -72,7 +115,7 @@ jobs:
           --health-timeout 5s
           --health-retries 30
     env:
-      MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
+      MODULES: "backup_versatile,ekap_tender,ekap_tender_tracking,master_product,master_product_pdf,master_product_sale,master_product_website,order_follow,order_follow_sale,pluto_pdf_engine,sale_agreement,sale_product_image,sale_proforma,sale_terms,soft_gantt,soft_partner,soft_report_generator,soft_report_generator_sale,soft_web_map,soft_web_map_contacts,update_restric_view,website_product_quote"
     steps:
       - name: Sistem bagimliliklari
         run: |
@@ -115,6 +158,50 @@ jobs:
           line=$(grep -E "of [0-9]+ tests when loading" "$RUNNER_TEMP/odoo-test.log" 2>/dev/null | tail -1)
           echo "${line:-test sonucu satiri bulunamadi}"
           echo "$line" | grep -qE "of [1-9][0-9]* tests" || { echo "::error::Hic test kosmadi - addons-path veya test-tags hatali"; exit 1; }
+
+      - name: Hoot birim testleri (bilgi amacli, bloklamaz)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! command -v google-chrome >/dev/null 2>&1 && \
+             ! command -v chromium >/dev/null 2>&1 && \
+             ! command -v chromium-browser >/dev/null 2>&1; then
+            echo "::notice::Chrome bulunamadi; HOOT testleri bu runner'da calismayabilir"
+          fi
+          # HOOT suite etiketleri test dosyasinin static/tests altindaki yoludur:
+          # soft_web_map/static/tests/map_utils.test.js -> @soft_web_map/map_utils
+          # Kaynak dosyalarin static/src yolu etiket DEGILDIR.
+          # Odoo'nun headless runner'i CDP/Chrome ister; runner'da garanti
+          # edilmedigi icin adim advisory kalir. Hard timeout olmadan
+          # browser_js Chrome'u dakikalarca bekleyebilir.
+          python3 -m pip install --quiet websocket-client
+          cd odoo-src
+          timeout 300s python3 odoo-bin \
+            --addons-path="$GITHUB_WORKSPACE/addons/soft,addons,odoo/addons" \
+            --db_host=localhost --db_port=5432 --db_user=odoo --db_password=odoo \
+            --data-dir="$RUNNER_TEMP/odoo-data-js" --no-http --without-demo=True \
+            --log-level=test \
+            -d ci_js -i soft_web_map \
+            --test-enable \
+            --test-tags "/web/tests/test_js.py:WebSuite.test_unit_desktop[@soft_web_map/map_utils,@soft_web_map/map_arch_parser,@soft_web_map/map_state,@soft_web_map/map_route]" \
+            --stop-after-init 2>&1 | tee "$RUNNER_TEMP/odoo-js-test.log"
+          log="$RUNNER_TEMP/odoo-js-test.log"
+          ran=$(grep -cE 'Running test.*@soft_web_map/' "$log" || true)
+          summary=$(grep -oE '\[HOOT\] (Passed|Failed) [0-9]+ tests' "$log" | tail -1 || true)
+          echo "HOOT: kosan soft_web_map testi = ${ran}; ozet = ${summary:-yok}"
+          if grep -qE 'no tests to run|Passed 0 tests' "$log"; then
+            echo "::error::HOOT hic test kosmadi - etiketler yanlis olabilir"
+            exit 1
+          fi
+          if [ "$ran" -eq 0 ]; then
+            echo "::error::HOOT testi kosmadi - etiketler veya Chrome/CDP kontrol edilmeli"
+            exit 1
+          fi
+          if [ -z "$summary" ]; then
+            echo "::warning::HOOT test ozeti log'da bulunamadi"
+            exit 1
+          fi
 
       - name: Hata gunlugu
         if: failure()

@@ -10,6 +10,11 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 18;
 const DEFAULT_CLUSTER_RADIUS = 50;
 const MAX_CLUSTER_RADIUS = 500;
+const DEFAULT_SELECT_ZOOM = 15;
+const DEFAULT_FIT_MAX_ZOOM = 15;
+// Only plain CSS lengths are accepted for map_height: the value is injected
+// into a style attribute by the renderer.
+const CSS_LENGTH = /^\d+(?:\.\d+)?(?:px|em|rem|vh|%)$/;
 
 /**
  * Parse the `<leaflet_map>` architecture.
@@ -40,6 +45,8 @@ export class MapArchParser {
             panelTitle: null,
             mapHeight: null,
             zoomLevel: DEFAULT_ZOOM,
+            selectZoom: DEFAULT_SELECT_ZOOM,
+            fitMaxZoom: DEFAULT_FIT_MAX_ZOOM,
             showControls: true,
             clustering: false,
             clusteringRadius: DEFAULT_CLUSTER_RADIUS,
@@ -86,6 +93,14 @@ export class MapArchParser {
         if (clusterRadius !== null) {
             config.clusteringRadius = clusterRadius;
         }
+        const selectZoom = integer("select_zoom");
+        if (selectZoom !== null) {
+            config.selectZoom = selectZoom;
+        }
+        const fitMaxZoom = integer("fit_max_zoom");
+        if (fitMaxZoom !== null) {
+            config.fitMaxZoom = fitMaxZoom;
+        }
 
         for (const name of [
             "hide_title",
@@ -117,7 +132,15 @@ export class MapArchParser {
             config.defaultOrder = stringToOrderBy(root.getAttribute("default_order") || null);
         }
         if (root.hasAttribute("map_height")) {
-            config.mapHeight = root.getAttribute("map_height");
+            const value = (root.getAttribute("map_height") || "").trim();
+            if (CSS_LENGTH.test(value)) {
+                config.mapHeight = value;
+            } else {
+                console.warn(
+                    `soft_web_map: ignoring invalid map_height "${value}"; ` +
+                        "use a plain CSS length such as 500px or 60vh."
+                );
+            }
         }
         if (root.hasAttribute("tile_url")) {
             config.customTileUrl = root.getAttribute("tile_url");
@@ -196,16 +219,16 @@ export class MapArchParser {
         add(config.longitudeField);
 
         if (!config.hideAddress) {
-            for (const name of ["street", "street2", "city", "state_id", "country_id", "zip"]) {
+            // Some models expose a ready-to-render address field; the renderer
+            // prefers it over the individual components, so fetch it too.
+            add("display_address");
+            for (const name of ["street", "street2", "zip", "city", "state_id", "country_id"]) {
                 add(name);
             }
         }
 
-        // The built-in popup knows how to resolve these many2one values.
-        for (const name of ["country_id", "state_id", "company_id"]) {
-            add(name);
-        }
-        for (const name of ["email", "phone", "mobile"]) {
+        // Fields used by the built-in popup and the record sidebar.
+        for (const name of ["email", "phone"]) {
             add(name);
         }
 
@@ -238,6 +261,13 @@ export class MapArchParser {
         } else if (config.clusteringRadius > MAX_CLUSTER_RADIUS) {
             config.clusteringRadius = MAX_CLUSTER_RADIUS;
         }
+
+        const clampZoom = (value, fallback) =>
+            Number.isFinite(value)
+                ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value))
+                : fallback;
+        config.selectZoom = clampZoom(config.selectZoom, DEFAULT_SELECT_ZOOM);
+        config.fitMaxZoom = clampZoom(config.fitMaxZoom, DEFAULT_FIT_MAX_ZOOM);
     }
 
     /**

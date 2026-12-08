@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- Tags -->
+    <record id="order_follow_tags_search_view" model="ir.ui.view">
+        <field name="name">Tags</field>
+        <field name="model">order.follow.tags</field>
+        <field name="arch" type="xml">
+            <search string="Tags">
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="order_follow_tags_form_view" model="ir.ui.view">
+        <field name="name">Tags</field>
+        <field name="model">order.follow.tags</field>
+        <field name="arch" type="xml">
+            <form string="Tags">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="color" widget="color_picker"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="order_follow_tags_list_view" model="ir.ui.view">
+        <field name="name">Tags</field>
+        <field name="model">order.follow.tags</field>
+        <field name="arch" type="xml">
+            <list string="Tags" editable="top" sample="1" multi_edit="1" default_order="name">
+                <field name="name"/>
+                <field name="color" widget="color_picker" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="order_follow_tags_action" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">order.follow.tags</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No tags found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+</odoo>
