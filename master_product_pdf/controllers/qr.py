@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Internal QR generator.
 
 ``/report/barcode`` depends on reportlab's PNG backend (rlPyCairo/pycairo),
@@ -19,8 +18,6 @@ from odoo.http import request
 class QrController(http.Controller):
 
     @http.route('/master_product_pdf/qr', type='http', auth='user', website=False)
-    # Backward-compatible alias for reports generated before the module rename.
-    @http.route('/master_pdf/qr', type='http', auth='user', website=False)
     def qr(self, value=None, size=None, **kw):
         if not value:
             return request.not_found()

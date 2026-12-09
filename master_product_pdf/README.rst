@@ -13,7 +13,7 @@ database still running ``master_pdf`` must be merged before this module is
 installed, otherwise its XML IDs, report actions and module dependencies stay
 under the old module name.
 
-The legacy ``/master_pdf/qr`` HTTP route remains as an alias; new reports use
+The legacy ``/master_pdf/qr`` HTTP alias has been removed; all reports use
 ``/master_product_pdf/qr``.
 
 The ``sale_terms``, ``sale_proforma`` and ``sale_agreement`` modules must be

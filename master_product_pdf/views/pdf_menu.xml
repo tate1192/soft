@@ -25,6 +25,18 @@
         <field name="binding_type">report</field>
     </record>
 
+    <record id="master_v3_menu" model="ir.actions.report">
+        <field name="name">Master v3 - Modern Teklif</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">master_product_pdf.master_v3_quotation</field>
+        <field name="report_file">master_product_pdf.master_v3_quotation</field>
+        <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
+        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Teklif_v3 - %s' % (object.name)) or 'Sipariş_v3 - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
     <record id="sale_agreement_menu" model="ir.actions.report">
         <field name="name">Satış Sözleşmesi</field>
         <field name="model">sale.order</field>
@@ -48,65 +60,5 @@
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
-
-    <record id="master_v3_menu" model="ir.actions.report">
-        <field name="name">Master v3 - Modern Teklif</field>
-        <field name="model">sale.order</field>
-        <field name="report_type">qweb-pdf</field>
-        <field name="report_name">master_product_pdf.master_v3_quotation</field>
-        <field name="report_file">master_product_pdf.master_v3_quotation</field>
-        <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Teklif_v3 - %s' % (object.name)) or 'Sipariş_v3 - %s' % (object.name)</field>
-        <field name="binding_model_id" ref="sale.model_sale_order"/>
-        <field name="binding_type">report</field>
-    </record>
-
-<!--    <record id="sale_service_qweb" model="ir.actions.report">-->
-<!--        <field name="name">Teknik Servis</field>-->
-<!--        <field name="model">sale.order</field>-->
-<!--        <field name="report_type">qweb-pdf</field>-->
-<!--        <field name="report_name">master_product_pdf.sale_order_servis_pdf</field>-->
-<!--        <field name="report_file">master_product_pdf.vat_satis_servis_pdf</field>-->
-<!--        <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>-->
-<!--        <field name="print_report_name">'Servis Teklif - %s' % (object.name)</field>-->
-<!--        <field name="binding_model_id" ref="sale.model_sale_order"/>-->
-<!--        <field name="binding_type">report</field>-->
-<!--    </record>-->
-
-    <!-- project.task -->
-<!--    <record id="kurulum_bilgilendirme_qweb" model="ir.actions.report">-->
-<!--        <field name="name">Kurulum Bilgilendirme</field>-->
-<!--        <field name="model">project.task</field>-->
-<!--        <field name="report_type">qweb-pdf</field>-->
-<!--        <field name="report_name">master_product_pdf.kurulum_bilgilendirme</field>-->
-<!--        <field name="report_file">master_product_pdf.template.kurulum_bilgilendirme</field>-->
-<!--         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>-->
-<!--         <field name="print_report_name">'Kurulum Bilgi- %s' % object.name</field>-->
-<!--        <field name="binding_model_id" ref="project.model_project_task"/>-->
-<!--        <field name="binding_type">report</field>-->
-<!--    </record>-->
-
-<!--    <record id="devreye_alma_qweb" model="ir.actions.report">-->
-<!--        <field name="name">Devreye Alma</field>-->
-<!--        <field name="model">project.task</field>-->
-<!--        <field name="report_type">qweb-pdf</field>-->
-<!--        <field name="report_name">master_product_pdf.devreye_alma</field>-->
-<!--        <field name="report_file">master_product_pdf.template.devreye_alma</field>-->
-<!--        <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>-->
-<!--        <field name="print_report_name">'DereyeAlma - %s' % object.name</field>-->
-<!--        <field name="binding_model_id" ref="project.model_project_task"/>-->
-<!--        <field name="binding_type">report</field>-->
-<!--    </record>-->
-
-<!--    <record id="action_kontrol_unitesi_form" model="ir.actions.report">-->
-<!--        <field name="name">Kontrol Unitesi Formu</field>-->
-<!--        <field name="model">project.task</field>-->
-<!--        <field name="report_type">qweb-pdf</field>-->
-<!--        <field name="report_name">master_product_pdf.kontrol_unitesi_form</field>-->
-<!--        <field name="report_file">master_product_pdf.template.kontrol_unitesi_form</field>-->
-<!--         <field name="print_report_name">'KontorlÜnitesi - %s' % object.name</field>-->
-<!--        <field name="binding_model_id" ref="project.model_project_task"/>-->
-<!--        <field name="binding_type">report</field>-->
-<!--    </record>-->
 
 </odoo>
