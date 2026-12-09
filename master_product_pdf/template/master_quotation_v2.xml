@@ -20,15 +20,15 @@
                         <p t-if="doc.partner_id.vat" class="mb-0">
                             <t t-if="doc.company_id.account_fiscal_country_id.vat_label"
                                t-out="doc.company_id.account_fiscal_country_id.vat_label"/>
-                            <t t-else="">VKN</t>:
+                            <t t-else="">Tax ID</t>:
                             <span t-field="doc.partner_id.vat"/>
                         </p>
                     </div>
                     <div class="col-5 text-end" style="font-size:22px; font-weight:700;">
                         <strong>
-                            <span t-if="is_proforma">Pro-Forma Fatura #</span>
-                            <span t-elif="doc.state in ['draft','sent']">Teklif #</span>
-                            <span t-else="">Sipariş #</span>
+                            <span t-if="is_proforma">Pro Forma Invoice #</span>
+                            <span t-elif="doc.state in ['draft','sent']">Quotation #</span>
+                            <span t-else="">Order #</span>
                             <span t-field="doc.name"/>
                         </strong>
                     </div>
@@ -36,7 +36,7 @@
 
                 <div class="mb-4">
                     <span class="text-dark">
-                        <strong>Sayın</strong>
+                        <strong>Dear</strong>
                         <t t-if="doc.partner_id.name">
                             <strong t-field="doc.partner_id.name"/>
                         </t>
@@ -53,32 +53,32 @@
 
                 <div class="row mb-4" id="informations">
                     <div t-if="doc.client_order_ref" class="col" name="informations_reference">
-                        <strong>Referansınız</strong>
+                        <strong>Your Reference</strong>
                         <div t-field="doc.client_order_ref"/>
                     </div>
                     <div t-if="doc.date_order" class="col" name="informations_date">
-                        <strong t-if="is_proforma">Düzenleme Tarihi</strong>
-                        <strong t-elif="doc.state in ['draft', 'sent']">Teklif Tarihi</strong>
-                        <strong t-else="">Sipariş Tarihi</strong>
+                        <strong t-if="is_proforma">Issue Date</strong>
+                        <strong t-elif="doc.state in ['draft', 'sent']">Quotation Date</strong>
+                        <strong t-else="">Order Date</strong>
                         <div t-field="doc.date_order" t-options='{"widget": "date"}'/>
                     </div>
                     <div t-if="doc.validity_date and doc.state in ['draft', 'sent']"
                          class="col" name="expiration_date">
-                        <strong>Geçerlilik</strong>
+                        <strong>Validity</strong>
                         <div t-field="doc.validity_date" t-options='{"widget": "date"}'/>
                     </div>
                     <div t-if="doc.commitment_date" class="col" name="delivery_date">
-                        <strong>Teslimat Tarihi</strong>
+                        <strong>Delivery Date</strong>
                         <div t-field="doc.commitment_date" t-options='{"widget": "date"}'/>
                     </div>
                     <div t-if="doc.user_id.name" class="col">
-                        <strong>Satış Temsilcisi</strong>
+                        <strong>Salesperson</strong>
                         <div t-field="doc.user_id"/>
                     </div>
                 </div>
 
                 <div class="row">
-                    <h2 class="text-warning" style="font-family: 'Helvetica-Bold', sans-serif;">Fiyat Teklifi</h2>
+                    <h2 class="text-warning" style="font-family: 'Helvetica-Bold', sans-serif;">Price Quotation</h2>
                 </div>
                 <div class="d-flex text-muted">
                     <t t-if="doc.master_product_id">
@@ -111,7 +111,7 @@
             <t t-if="doc.product_standard_features">
                 <div class="page-break"/>
                 <div class="page">
-                    <h5>STANDART ÖZELLİKLER</h5>
+                    <h5>STANDARD FEATURES</h5>
                     <span t-out="doc.product_standard_features"/>
                 </div>
             </t>
@@ -122,7 +122,7 @@
             <t t-if="doc.product_capacity_information">
                 <div class="page-break"/>
                 <div class="page">
-                    <h5>TEKNİK ÖZELLİKLER</h5>
+                    <h5>TECHNICAL FEATURES</h5>
                     <span t-out="doc.product_capacity_information"/>
                 </div>
             </t>
@@ -142,17 +142,17 @@
                 <table class="master-v2-table table o_main_table table-borderless">
                     <thead style="display: table-row-group">
                         <tr>
-                            <th name="th_description" class="text-start">Açıklama</th>
-                            <th name="th_quantity" class="text-end text-nowrap">Miktar</th>
-                            <th name="th_priceunit" class="text-end text-nowrap">Birim Fiyat</th>
+                            <th name="th_description" class="text-start">Description</th>
+                            <th name="th_quantity" class="text-end text-nowrap">Quantity</th>
+                            <th name="th_priceunit" class="text-end text-nowrap">Unit Price</th>
                             <th name="th_discount" t-if="display_discount" class="text-end">
-                                <span>İnd.%</span>
+                                <span>Disc.%</span>
                             </th>
                             <th name="th_taxes" t-if="display_taxes" class="text-end">
-                                <span>Vergi</span>
+                                <span>Taxes</span>
                             </th>
                             <th name="th_subtotal" class="text-end">
-                                <span>Tutar</span>
+                                <span>Amount</span>
                             </th>
                         </tr>
                     </thead>
@@ -287,7 +287,7 @@
                                         <span t-field="line.name"/>
                                     </td>
                                     <td name="td_section_group_quantity" class="text-end text-nowrap">
-                                        <span>1.00 Birim</span>
+                                        <span>1.00 Units</span>
                                     </td>
                                     <td name="td_section_group_priceunit" class="text-end text-nowrap">
                                         <span t-if="show_section_total"
@@ -331,7 +331,7 @@
                 <div t-if="doc.sale_terms_down">
                     <ul class="list-unstyled">
                         <li>
-                            <strong>Şartlar ve Koşullar</strong>
+                            <strong>Terms and Conditions</strong>
                         </li>
                         <li>
                             <span t-out="doc.sale_terms_down"/>
@@ -342,7 +342,7 @@
                 <div t-if="not doc.signature" class="oe_structure"/>
                 <div t-else="" class="mt-4 ml64 mr4" name="signature">
                     <div class="offset-8">
-                        <strong>İmza</strong>
+                        <strong>Signature</strong>
                     </div>
                     <div class="offset-8">
                         <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;"/>
@@ -362,7 +362,7 @@
                     <div class="oe_structure"/>
                     <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)"
                        id="fiscal_position_remark">
-                        <strong>Mali Pozisyon Notu:</strong>
+                        <strong>Fiscal Position Note:</strong>
                         <span t-field="doc.fiscal_position_id.sudo().note"/>
                     </p>
                 </div>
@@ -373,10 +373,10 @@
                    t-value="base_address + '/my/orders/' + str(doc.id) + '#portal_connect_software_modal_btn'"/>
                 <div t-if="any(u._is_portal() for u in doc.partner_id.user_ids) and doc._get_edi_builders()"
                      class="text-center">
-                    <a t-att-href="portal_url">Yazılıminiza bağlayın</a>
-                    ile
+                    <a t-att-href="portal_url">Connect your software</a>
+                    with
                     <t t-out="doc.company_id.name"/>
-                    otomatik teklif oluşturun.
+                    to create automatic quotations.
                 </div>
             </div>
         </t>

@@ -5,7 +5,8 @@
 
             <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
             <t t-set="layout_document_title">
-                <span class="text-dark">Teklif #</span>
+                <span t-if="doc.state in ('draft', 'sent')" class="text-dark">Quotation #</span>
+                <span t-else="" class="text-dark">Order #</span>
                 <span class="pl-2"/>
                 <span t-field="doc.name" class="text-end"/>
             </t>
@@ -40,22 +41,22 @@
                     </div>
                     <div class="col-5 ">
                         <div t-if="doc.write_date">
-                            <span class="text-dark">Tarihi::</span>
+                            <span class="text-dark">Date:</span>
                             <span class="pl-2"/>
                             <span t-field="doc.write_date" t-options='{"format": "dd-MM-yyyy"}' class="text-end "/>
                         </div>
                         <div t-if="doc.validity_date">
-                            <span class="text-dark">Geçerlik::</span>
+                            <span class="text-dark">Validity:</span>
                             <span class="pl-1"/>
                             <span t-field="doc.validity_date" class="text-end"/>
                         </div>
                         <div t-if="doc.user_id.name">
-                            <span class="text-dark">Temsilciniz::</span>
+                            <span class="text-dark">Your Representative:</span>
                             <span class="pl-1"/>
                             <span t-field="doc.user_id.name" class="text-end"/>
                         </div>
                         <div t-if="doc.user_id.phone">
-                            <span class="text-dark">Mobil Tel::</span>
+                            <span class="text-dark">Mobile:</span>
                             <span class="pl-1"/>
                             <span t-field="doc.user_id.phone" class="text-end"/>
                         </div>
@@ -65,7 +66,7 @@
 
                 <div class="align-items-start">
                     <span class="text-dark">
-                        <strong>Sayın</strong>
+                        <strong>Dear</strong>
                         <t t-if="doc.partner_id.name">
                             <strong t-field="doc.partner_id.name"/>
                         </t>
@@ -81,7 +82,7 @@
                 </div>
                 <br/>
                 <div class="d-flex">
-                    <h2 class="text-warning" style="font-family: 'Helvetica-Bold', sans-serif;">Fiyat Teklifi</h2>
+                    <h2 class="text-warning" style="font-family: 'Helvetica-Bold', sans-serif;">Price Quotation</h2>
                 </div>
                 <br/>
                 <div class="d-flex text-muted">
@@ -115,7 +116,7 @@
                 <t t-if="doc.product_standard_features">
                     <div class="page-break"/>
                     <div class="page">
-                        <h5>STANDART ÖZELLİKLER</h5>
+                        <h5>STANDARD FEATURES</h5>
                         <span t-out="doc.product_standard_features"/>
                     </div>
                 </t>
@@ -126,7 +127,7 @@
                 <t t-if="doc.product_capacity_information">
                     <div class="page-break"/>
                     <div class="page">
-                        <h5>TEKNİK ÖZELLİKLER</h5>
+                        <h5>TECHNICAL FEATURES</h5>
                         <span t-out="doc.product_capacity_information"/>
                     </div>
                 </t>
@@ -144,17 +145,17 @@
                 <table class="master-v2-table table o_main_table table-borderless">
                     <thead style="display: table-row-group">
                         <tr>
-                            <th name="th_description" class="text-start">Açıklama</th>
-                            <th name="th_quantity" class="text-end text-nowrap">Miktar</th>
-                            <th name="th_priceunit" class="text-end text-nowrap">Birim Fiyat</th>
+                            <th name="th_description" class="text-start">Description</th>
+                            <th name="th_quantity" class="text-end text-nowrap">Quantity</th>
+                            <th name="th_priceunit" class="text-end text-nowrap">Unit Price</th>
                             <th name="th_discount" t-if="display_discount" class="text-end">
-                                <span>İnd.%</span>
+                                <span>Disc.%</span>
                             </th>
                             <th name="th_taxes" t-if="display_taxes" class="text-end">
-                                <span>Vergi</span>
+                                <span>Taxes</span>
                             </th>
                             <th name="th_subtotal" class="text-end">
-                                <span>Tutar</span>
+                                <span>Amount</span>
                             </th>
                         </tr>
                     </thead>
@@ -289,7 +290,7 @@
                                         <span t-field="line.name"/>
                                     </td>
                                     <td name="td_section_group_quantity" class="text-end text-nowrap">
-                                        <span>1.00 Birim</span>
+                                        <span>1.00 Units</span>
                                     </td>
                                     <td name="td_section_group_priceunit" class="text-end text-nowrap">
                                         <span t-if="show_section_total"
@@ -334,7 +335,7 @@
                     <t t-if="doc.sale_terms_down">
                         <ul class="list-unstyled">
                             <li>
-                                <strong>Şartlar ve Koşullar</strong>
+                                <strong>Terms and Conditions</strong>
                             </li>
                             <li>
                                 <span t-out="doc.sale_terms_down"/>

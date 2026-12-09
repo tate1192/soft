@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='color']" position="after">
-                <field name="pdf_signature" string="PDF İmza" widget="image" class="oe_avatar"/>
+                <field name="pdf_signature" string="PDF Signature" widget="image" class="oe_avatar"/>
             </xpath>
         </field>
     </record>

@@ -40,18 +40,18 @@
                 <div class="row text-end mt-3">
                     <ul class="list-unstyled" style="font-size: 16px; ">
                         <li>
-                            <strong>Proforma No:</strong>
+                            <strong>Pro Forma No:</strong>
                             <span t-field="doc.name"/>
                         </li>
                         <li>
-                            <strong>Proforma Tarihi:</strong>
+                            <strong>Pro Forma Date:</strong>
                             <span t-field="doc.date_order" t-options='{"format": "dd/MM/yyyy"}'/>
                         </li>
                     </ul>
                 </div>
                 <br/>
                 <div class="align-items-start row mt-4">
-                    <strong class=" " style="font-size: 30px;">Proforma Fatura:</strong>
+                    <strong class=" " style="font-size: 30px;">Pro Forma Invoice:</strong>
                 </div>
                 <br/>
                 <div class="oe_structure"/>
@@ -65,11 +65,11 @@
                     </colgroup>
                     <thead style="display: table-row-group">
                         <tr>
-                            <th name="th_description" class="text-start" style="text-align:left;"><span>Ekipmanın Tanımı</span></th>
-                            <th name="th_quantity" class="text-center" style="text-align:center;"><span>Miktar</span></th>
-                            <th name="th_priceunit" class="text-end" style="text-align:right;"><span>Birim Fiyat</span></th>
-                            <th name="th_origin" class="text-center" style="text-align:center;"><span>Menşei</span></th>
-                            <th name="th_gtip" class="text-center" style="text-align:center;"><span>GTIP No</span></th>
+                            <th name="th_description" class="text-start" style="text-align:left;"><span>Equipment Description</span></th>
+                            <th name="th_quantity" class="text-center" style="text-align:center;"><span>Quantity</span></th>
+                            <th name="th_priceunit" class="text-end" style="text-align:right;"><span>Unit Price</span></th>
+                            <th name="th_origin" class="text-center" style="text-align:center;"><span>Origin</span></th>
+                            <th name="th_gtip" class="text-center" style="text-align:center;"><span>HS Code</span></th>
                         </tr>
                     </thead>
                     <tbody class="invoice_tbody" >
@@ -99,29 +99,29 @@
                     <t t-set="sellers" t-value="doc.master_product_id.seller_ids"/>
                     <ul class="list-unstyled">
                         <li>
-                            <strong>Toplam:</strong>
+                            <strong>Total:</strong>
                             <span t-field="doc.amount_untaxed" t-options='{"widget": "monetary"}'/>
                         </li>
                         <t t-foreach="sellers.filtered(lambda x: x.delay == 0)" t-as="s">
                             <li>
-                                <strong>Üretici Firma:</strong>
+                                <strong>Manufacturer:</strong>
                                 <span t-out="s.partner_id.name"/>
                             </li>
                         </t>
                         <li>
-                            <strong>Teslim Şekli:</strong>
+                            <strong>Delivery Method:</strong>
                             <span t-field="doc.incoterm.name"/>
                         </li>
                         <li>
-                            <strong>Tahmini Teslim Tarihi:</strong>
+                            <strong>Estimated Delivery Date:</strong>
                             <span t-field="doc.master_order_delivery"/>
                         </li>
                         <li>
-                            <strong>Ödeme Şekli:</strong>
+                            <strong>Payment Terms:</strong>
                             <span t-field="doc.payment_term_id.name"/>
                         </li>
                         <li>
-                            <strong>Ürün Model:</strong>
+                            <strong>Product Model:</strong>
                             <span t-field="doc.master_product_id.product_model"/>
                         </li>
                         <li t-if="doc.sale_proforma">
@@ -140,7 +140,7 @@
                         <!--                        <strong>Alıcı Firma Kaşe ve İmza</strong>-->
                     </div>
                     <div class="col-6">
-                        <strong>Satıcı Firma Kaşe ve İmza</strong>
+                        <strong>Seller Company Stamp and Signature</strong>
                         <div>
                             <img class=" " t-if="doc.company_id.pdf_signature"
                                  t-att-src="image_data_uri(doc.company_id.pdf_signature)" style="max-height:110px;"/>

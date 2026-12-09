@@ -30,8 +30,8 @@
                                 <span t-out="company.city"/> / <span t-out="company.state_id.name"/> / <span t-out="company.country_id.name"/>
                             </li>
                             <li t-if="forced_vat">
-                                <t t-esc="company.country_id.vat_label or 'Tax ID'"/>:
-                                <span t-esc="forced_vat"/>
+                                <t t-out="company.country_id.vat_label or 'Tax ID'"/>:
+                                <span t-out="forced_vat"/>
                             </li>
                         </ul>
                     </td>
@@ -56,7 +56,7 @@
                         <span t-field="company.website"/>
                     </td>
                     <td t-if="report_type == 'pdf'" class="master-v2-footer-right">
-                        Sayfa: <span class="page"/> / <span class="topage"/>
+                        Page: <span class="page"/> / <span class="topage"/>
                     </td>
                 </tr>
             </table>

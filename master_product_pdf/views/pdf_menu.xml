@@ -2,61 +2,61 @@
 <odoo>
     <!-- sale.order -->
     <record id="master_v1_menu" model="ir.actions.report">
-        <field name="name">Master v1 - Teklif</field>
+        <field name="name">Master v1 - Quotation</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.master_v1_quotation</field>
         <field name="report_file">master_product_pdf.master_v1_quotation</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Teklif - %s' % (object.name)) or 'Sipariş - %s' % (object.name)</field>
+        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Quotation - %s' % (object.name)) or 'Order - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
 
     <record id="master_v2_menu" model="ir.actions.report">
-        <field name="name">Master v2 - Teklif</field>
+        <field name="name">Master v2 - Quotation</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.master_v2_quotation</field>
         <field name="report_file">master_product_pdf.master_v2_quotation</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Teklif - %s' % (object.name)) or 'Sipariş - %s' % (object.name)</field>
+        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Quotation - %s' % (object.name)) or 'Order - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
 
     <record id="master_v3_menu" model="ir.actions.report">
-        <field name="name">Master v3 - Modern Teklif</field>
+        <field name="name">Master v3 - Modern Quotation</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.master_v3_quotation</field>
         <field name="report_file">master_product_pdf.master_v3_quotation</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Teklif_v3 - %s' % (object.name)) or 'Sipariş_v3 - %s' % (object.name)</field>
+        <field name="print_report_name">(object.state in ('draft', 'sent') and 'Quotation_v3 - %s' % (object.name)) or 'Order_v3 - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
 
     <record id="sale_agreement_menu" model="ir.actions.report">
-        <field name="name">Satış Sözleşmesi</field>
+        <field name="name">Sales Agreement</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.sale_agreement_layout</field>
         <field name="report_file">master_product_pdf.sale_agreement_layout</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">'Sözleşme - %s' % (object.name)</field>
+        <field name="print_report_name">'Agreement - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
 
     <record id="sale_proforma_menu" model="ir.actions.report">
-        <field name="name">Proforma Fatura</field>
+        <field name="name">Pro Forma Invoice</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.sale_proforma_pdf</field>
         <field name="report_file">master_product_pdf.sale_proforma_pdf</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">'Proforma - %s' % (object.name)</field>
+        <field name="print_report_name">'Pro Forma - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>

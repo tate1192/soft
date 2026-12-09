@@ -4,342 +4,571 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0+e-20250414\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-04-16 13:56+0000\n"
-"PO-Revision-Date: 2025-04-16 16:57+0300\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"POT-Creation-Date: 2026-12-09 10:55+0000\n"
+"PO-Revision-Date: 2026-12-09 10:55+0000\n"
+"Last-Translator: Softteknik\n"
+"Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.6\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: master_product_pdf
-#: model:ir.actions.report,print_report_name:master_product_pdf.sale_proforma_qweb
-msgid "'Proforma - %s' % (object.name)"
+#: model:ir.actions.report,print_report_name:master_product_pdf.sale_agreement_menu
+msgid "'Agreement - %s' % (object.name)"
+msgstr "'Sözleşme - %s' % (object.name)"
+
+#. module: master_product_pdf
+#: model:ir.actions.report,print_report_name:master_product_pdf.sale_proforma_menu
+msgid "'Pro Forma - %s' % (object.name)"
+msgstr "'Proforma - %s' % (object.name)"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "(document name)"
 msgstr ""
 
 #. module: master_product_pdf
-#: model:ir.actions.report,print_report_name:master_product_pdf.master_order_qweb
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "(hereinafter referred to as the \"BUYER\"), was signed on"
+msgstr "(Bundan böyle “ALICI” olarak anılacaktır) arasında"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
 msgid ""
+"(hereinafter referred to as the \"SELLER\"),\n"
+"                            and"
+msgstr "(Bundan böyle “SATICI” olarak anılacaktır) ile,"
+
+#. module: master_product_pdf
+#: model:ir.actions.report,print_report_name:master_product_pdf.master_v1_menu
+#: model:ir.actions.report,print_report_name:master_product_pdf.master_v2_menu
+msgid ""
+"(object.state in ('draft', 'sent') and 'Quotation - %s' % (object.name)) or "
+"'Order - %s' % (object.name)"
+msgstr ""
 "(object.state in ('draft', 'sent') and 'Teklif - %s' % (object.name)) or "
 "'Sipariş - %s' % (object.name)"
-msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "2023-12-31"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "27.00"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "31.05"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model:ir.actions.report,print_report_name:master_product_pdf.master_v3_menu
 msgid ""
-"<br/>\n"
-"\t\t\t\t   \n"
-"\t\t\t\t\t<strong>STANDART ÖZELLİKLER</strong>"
+"(object.state in ('draft', 'sent') and 'Quotation_v3 - %s' % (object.name)) "
+"or 'Order_v3 - %s' % (object.name)"
+msgstr ""
+"(object.state in ('draft', 'sent') and 'Teklif_v3 - %s' % (object.name)) or "
+"'Sipariş_v3 - %s' % (object.name)"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "* Representative image. May differ from the product in the quotation."
+msgstr "* Temsili görseldir. Teklifteki ürünle farklılık gösterebilir."
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+msgid "<span class=\"mx-1\">/</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
 msgid ""
-"<br/>\n"
-"\t\t\t\t   \n"
-"\t\t\t\t\t<strong>TEKNİK ÖZELLİKLER</strong>"
+"<span class=\"text-dark\">Date:</span>\n"
+"                            <span class=\"pl-2\"/>"
 msgstr ""
+"<span class=\"text-dark\">Tarihi::</span>\n"
+"                            <span class=\"pl-2\"/>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+msgid ""
+"<span class=\"text-dark\">Mobile:</span>\n"
+"                            <span class=\"pl-1\"/>"
+msgstr ""
+"<span class=\"text-dark\">Mobil Tel::</span>\n"
+"                            <span class=\"pl-1\"/>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+msgid ""
+"<span class=\"text-dark\">Validity:</span>\n"
+"                            <span class=\"pl-1\"/>"
+msgstr ""
+"<span class=\"text-dark\">Geçerlik::</span>\n"
+"                            <span class=\"pl-1\"/>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+msgid ""
+"<span class=\"text-dark\">Your Representative:</span>\n"
+"                            <span class=\"pl-1\"/>"
+msgstr ""
+"<span class=\"text-dark\">Temsilciniz::</span>\n"
+"                            <span class=\"pl-1\"/>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "<span>1.00 Units</span>"
+msgstr "<span>1.00 Birim</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "<span>Amount</span>"
-msgstr "<span>Miktar</span>"
+msgstr "<span>Tutar</span>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "<span>Disc.%</span>"
 msgstr "<span>İnd.%</span>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "<strong class=\"mr16\">Subtotal</strong>"
-msgstr "<strong class=\"mr16\">Ara Toplam</strong>"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<span>Equipment Description</span>"
+msgstr "<span>Ekipmanın Tanımı</span>"
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<span>HS Code</span>"
+msgstr "<span>GTIP No</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<span>Origin</span>"
+msgstr "<span>Menşei</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<span>Quantity</span>"
+msgstr "<span>Miktar</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "<span>Taxes</span>"
+msgstr "<span>Vergi</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<span>Unit Price</span>"
+msgstr "<span>Birim Fiyat</span>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<strong class=\" \" style=\"font-size: 30px;\">Pro Forma Invoice:</strong>"
+msgstr "<strong class=\" \" style=\"font-size: 30px;\">Proforma Fatura:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>ARTICLE 1 - PARTIES:</strong>"
+msgstr "<strong>MADDE 1-TARAFLAR:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>ARTICLE 2 - DESCRIPTION OF GOODS:</strong>"
+msgstr "<strong>MADDE 2 - MALIN TANIMI:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>ARTICLE 3 - DELIVERY METHOD:</strong>"
+msgstr "<strong>MADDE 3 - TESLİM ŞEKLİ:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Buyer Company Stamp and Signature</strong>"
+msgstr "<strong>Alıcı Firma Kaşe ve İmza</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "<strong>Company address block</strong>"
+msgstr ""
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "<strong>Company details block</strong>"
+msgstr ""
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "<strong>Dear</strong>"
+msgstr "<strong>Sayın</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "<strong>Delivery Date</strong>"
+msgstr "<strong>Teslimat Tarihi</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+msgid "<strong>Delivery Method:</strong>"
+msgstr "<strong>Teslim Şekli:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Delivery Terms:</strong>"
+msgstr "<strong>Teslimat Koşulları:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Estimated Delivery Date:</strong>"
+msgstr "<strong>Tahmini Teslim Tarihi:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "<strong>Fiscal Position Note:</strong>"
+msgstr "<strong>Mali Pozisyon Notu:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Grand Total:</strong>"
+msgstr "<strong>Genel Toplam:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Manufacturer:</strong>"
+msgstr "<strong>Üretici Firma:</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid ""
-"<strong class=\"mt-4\" style=\"font-size: 30px;\">Proforma Fatura:\n"
-"                    </strong>"
+"<strong>Online Approval</strong>\n"
+"                                Scan the QR code to open this quotation on your phone; you can view it and give pre-approval at any time."
 msgstr ""
+"<strong>Online Onay</strong>\n"
+"                                Bu teklifi telefonunuzda açmak için karekodu okutun; dilediğiniz an görüntüleyip ön onay verebilirsiniz."
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Adres:</strong>"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Payment Terms:</strong>"
+msgstr "<strong>Ödeme Şekli:</strong>"
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Alıcı:</strong>"
-msgstr ""
+msgid "<strong>Pro Forma Date:</strong>"
+msgstr "<strong>Proforma Tarihi:</strong>"
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid ""
-"<strong>Banka Bilgileri </strong>\n"
-"                        <br/>"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "<strong>Expiration</strong>"
-msgstr "<strong>Son kullanma Tarihi</strong>"
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "<strong>Fiscal Position Remark:</strong>"
-msgstr ""
+msgid "<strong>Pro Forma No:</strong>"
+msgstr "<strong>Proforma No:</strong>"
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Proforma No:</strong>"
-msgstr ""
+msgid "<strong>Product Model:</strong>"
+msgstr "<strong>Ürün Model:</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Proforma Tarihi:</strong>"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "<strong>Salesperson</strong>"
-msgstr ""
+msgstr "<strong>Satış Temsilcisi</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "<strong>Shipping Address</strong>"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "<strong>Seller Company Stamp and Signature</strong>"
+msgstr "<strong>Satıcı Firma Kaşe ve İmza</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "<strong>Signature</strong>"
-msgstr ""
+msgstr "<strong>İmza</strong>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "<strong>Terms and Conditions</strong>"
+msgstr "<strong>Şartlar ve Koşullar</strong>"
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Tahmini Teslim Tarihi:</strong>"
-msgstr ""
+msgid "<strong>Total:</strong>"
+msgstr "<strong>Toplam:</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Telefon:</strong>"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "<strong>Validity</strong>"
+msgstr "<strong>Geçerlilik</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Teslim Şekli:</strong>"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Toplam Ürün Bedeli:</strong>"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "<strong>Your Reference</strong>"
 msgstr "<strong>Referansınız</strong>"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Ödeme Şekli:</strong>"
+#: model:ir.model,name:master_product_pdf.model_res_company
+msgid "Companies"
+msgstr "Şirketler"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "Company tagline"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>Üretici Firma:</strong>"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "Connect your software"
+msgstr "Yazılıminiza bağlayın"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "Contains the company address."
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong>İl/İlçe:</strong>"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "Contains the company details."
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "A note, whose content usually applies to the section or product above."
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "Date"
+msgstr "Düzenleme"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "A section title"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Bacon Burger"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "Description"
 msgstr "Açıklama"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "EURO Hesabı :"
+#: model:ir.model.fields,field_description:master_product_pdf.field_res_company__display_name
+msgid "Display Name"
+msgstr "Görünen Ad"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "HS Code"
+msgstr "GTIP No"
+
+#. module: master_product_pdf
+#: model:ir.model.fields,field_description:master_product_pdf.field_res_company__id
+msgid "ID"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "Ekipmanın Tanımı"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "Issue Date"
+msgstr "Düzenleme Tarihi"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_ext
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "Logo"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "GTIP No"
-msgstr ""
+#: model:ir.actions.report,name:master_product_pdf.master_v1_menu
+msgid "Master v1 - Quotation"
+msgstr "Master v1 - Teklif"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Invoicing Address"
-msgstr ""
+#: model:ir.actions.report,name:master_product_pdf.master_v2_menu
+msgid "Master v2 - Quotation"
+msgstr "Master v2 - Teklif"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Invoicing and Shipping Address"
-msgstr ""
+#: model:ir.actions.report,name:master_product_pdf.master_v3_menu
+msgid "Master v3 - Modern Quotation"
+msgstr "Master v3 - Modern Teklif"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Issued Date"
-msgstr ""
-
-#. module: master_product_pdf
-#: model:ir.actions.report,name:master_product_pdf.master_order_qweb
-msgid "Master - Teklif"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "Menşei"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "Miktar"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Mitchell Admin"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "No further requirements for this payment"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "Order #"
-msgstr ""
+msgstr "Sipariş #"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "Order Date"
+msgstr "Sipariş Tarihi"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "Origin"
+msgstr "Menşei"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.view_company_signature_form
+msgid "PDF Signature"
+msgstr "PDF İmza"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_ext
+msgid "Page <span class=\"page\"/> / <span class=\"topage\"/>"
+msgstr "Sayfa <span class=\"page\"/> / <span class=\"topage\"/>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_ext
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "Page: <span class=\"page\"/> / <span class=\"topage\"/>"
+msgstr "Sayfa: <span class=\"page\"/> / <span class=\"topage\"/>"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "Price Quotation"
+msgstr "Fiyat Teklifi"
+
+#. module: master_product_pdf
+#: model:ir.actions.report,name:master_product_pdf.sale_proforma_menu
+msgid "Pro Forma Invoice"
+msgstr "Proforma Fatura"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "Pro Forma Invoice #"
+msgstr "Pro-Forma Fatura #"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "Products and Services"
+msgstr "Ürün ve Hizmetler"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "QR"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Oscar Morgan"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Pro-Forma Invoice #"
-msgstr ""
-
-#. module: master_product_pdf
-#: model:ir.actions.report,name:master_product_pdf.sale_proforma_qweb
-msgid "Proforma Fatura"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "Proforma No:"
-msgstr ""
-
-#. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
 msgid "Quantity"
-msgstr ""
+msgstr "Miktar"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "Quotation #"
-msgstr ""
+msgstr "Teklif #"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "Quotation Date"
-msgstr ""
+msgstr "Teklif Tarihi"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "SO0000"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "Quotation No"
+msgstr "Teklif No"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "Swift Kodu :"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "STANDARD FEATURES"
+msgstr "STANDART ÖZELLİKLER"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "TL Hesabı :"
-msgstr ""
+#: model:ir.actions.report,name:master_product_pdf.sale_agreement_menu
+msgid "Sales Agreement"
+msgstr "Satış Sözleşmesi"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Tax 15%"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "Sales Agreement /"
+msgstr "Satış Sözleşmesi /"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model:ir.model.fields,field_description:master_product_pdf.field_res_company__pdf_signature
+msgid "Signature"
+msgstr "İmza"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "Standard Features"
+msgstr "Standart Özellikler"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "TECHNICAL FEATURES"
+msgstr "TEKNİK ÖZELLİKLER"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 msgid "Tax ID"
-msgstr ""
+msgstr "VKN"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "Taxes"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "Technical Features"
+msgstr "Teknik Özellikler"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "The payment should also be transmitted with love"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "Terms and Conditions"
+msgstr "Şartlar ve Koşullar"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "USD Hesabı :"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid "This agreement, between"
+msgstr "İş bu sözleşme"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "This document was generated digitally."
+msgstr "İş bu belge dijital ortamda oluşturulmuştur."
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "Unit Price"
-msgstr ""
+msgstr "Birim Fiyat"
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_document
-msgid "units"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_ext
+msgid "Validity"
+msgstr "Geçerlilik"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "to create automatic quotations."
+msgstr "otomatik teklif oluşturun."
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+msgid "with"
+msgstr "ile"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+msgid ""
+"with full agreement on all its terms.\n"
+"                            In this agreement, the \"SELLER\" and the \"BUYER\" are each referred to individually as a \"Party\" and\n"
+"                            jointly as the \"Parties\".\n"
+"                            Upon signature by the Parties, this agreement supersedes all prior\n"
+"                            Sales Agreements and Quotations for the product concerned, and the \"BUYER\" may claim no rights or\n"
+"                            receivables from the \"SELLER\"."
+msgstr ""
+"tarihinde tüm şartlarında anlaşılmak sureti ile mutabık kalınarak "
+"imzalanmıştır. İş bu sözleşmede “SATICI” ile “ALICI” nın her biri ayrı ayrı "
+"anıldığında “Taraf”, müştereken anıldıklarında ise “Taraflar” olarak "
+"zikrolunacaktır. İş bu sözleşme, Taraflar arasında imzalandıktan sonra, söz "
+"konusu ürüne ait eski tarihli Satış Sözleşmeleri ve Teklifleri fesih olmuş "
+"sayılır ve “ALICI”, “SATICI” dan hiçbir hak ve alacak talep edemez"
+
+#. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
+msgid "x"
 msgstr ""

@@ -7,7 +7,7 @@
                 <div class="oe_structure"/>
                 <div class="text-end"
                      style="font-family:'Roboto-Bold'; font-size: 16px;color:#6F8490; padding-right:4px; ">
-                    <strong>Satış Sözleşmesi /
+                    <strong>Sales Agreement /
                         <span t-field="doc.name"/>
                     </strong>
                 </div>
@@ -17,28 +17,28 @@
                 <div class="align-items-start " style=" ">
                     <ul class="list-unstyled">
                         <li>
-                            <strong>MADDE 1-TARAFLAR:</strong>
+                            <strong>ARTICLE 1 - PARTIES:</strong>
                         </li>
-                        <p>İş bu sözleşme
+                        <p>This agreement, between
                             <strong t-field="doc.company_id"/>
-                            (Bundan böyle “SATICI” olarak
-                            anılacaktır) ile,
+                            (hereinafter referred to as the "SELLER"),
+                            and
                             <strong t-field="doc.partner_id.parent_id"/>
-                            (Bundan böyle “ALICI” olarak anılacaktır) arasında 
+                            (hereinafter referred to as the "BUYER"), was signed on 
                             <strong>
                                 <span t-field="doc.date_order" t-options='{"format": "dd/MM/yyyy"}'/>
                             </strong>
-                            tarihinde tüm şartlarında anlaşılmak sureti ile mutabık kalınarak imzalanmıştır.
-                            İş bu sözleşmede “SATICI” ile “ALICI” nın her biri ayrı ayrı anıldığında “Taraf”, müştereken
-                            anıldıklarında ise “Taraflar” olarak zikrolunacaktır.
-                            İş bu sözleşme, Taraflar arasında imzalandıktan sonra, söz konusu ürüne ait eski tarihli
-                            Satış Sözleşmeleri ve Teklifleri fesih olmuş sayılır ve “ALICI”, “SATICI” dan hiçbir hak ve
-                            alacak talep edemez
+                            with full agreement on all its terms.
+                            In this agreement, the "SELLER" and the "BUYER" are each referred to individually as a "Party" and
+                            jointly as the "Parties".
+                            Upon signature by the Parties, this agreement supersedes all prior
+                            Sales Agreements and Quotations for the product concerned, and the "BUYER" may claim no rights or
+                            receivables from the "SELLER".
                         </p>
                     </ul>
                 </div>
                 <div class="align-items-start " style=" ">
-                    <strong>MADDE 2 - MALIN TANIMI:</strong>
+                    <strong>ARTICLE 2 - DESCRIPTION OF GOODS:</strong>
                 </div>
                 <!-- Is there a discount on at least one line? -->
                 <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
@@ -46,10 +46,10 @@
                 <table class="o_main_table table-borderless">
                     <thead style="display: table-row-group">
                         <tr>
-                            <th width="50%" class="text-start">Ürün ve Hizmetler</th>
-                            <th width="10%" class="text-center">Miktar</th>
-                            <th width="10%" class="text-center">Menşei</th>
-                            <th width="15%" class="text-center">GTIP No</th>
+                            <th width="50%" class="text-start">Products and Services</th>
+                            <th width="10%" class="text-center">Quantity</th>
+                            <th width="10%" class="text-center">Origin</th>
+                            <th width="15%" class="text-center">HS Code</th>
                         </tr>
                     </thead>
                     <tbody class="sale_tbody">
@@ -69,7 +69,7 @@
                                         <span t-field="line.product_id.origin_id"/>
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="line.product_id.gtip_code"/>
+                                        <span t-out="line.product_id.gtip_code"/>
                                     </td>
                                 </t>
                                 <t t-if="line.display_type == 'line_section'">
@@ -92,32 +92,31 @@
                 <div class="align-items-start " style="">
                     <ul class="list-unstyled">
                         <li>
-                            <strong>Genel Toplam:</strong>
+                            <strong>Grand Total:</strong>
                             <span t-field="doc.amount_total"/>
                         </li>
                         <li>
-                            <strong>Teslimat Koşulları:</strong>
+                            <strong>Delivery Terms:</strong>
                             <span t-field="doc.incoterm.name"/>
                         </li>
                         <li>
-                            <strong>Tahmini Teslim Tarihi:</strong>
+                            <strong>Estimated Delivery Date:</strong>
                             <span t-field="doc.master_order_delivery"/>
                         </li>
                         <li t-if="doc.master_product_id.seller_ids">
-                            <strong>Üretici Firma:</strong>
+                            <strong>Manufacturer:</strong>
                             <span t-out="doc.master_product_id.seller_ids[0].partner_id.name"/>
                         </li>
                         <li>
-                            <strong>Ödeme Şekli:</strong>
+                            <strong>Payment Terms:</strong>
                             <span t-field="doc.payment_term_id.name"/>
                         </li>
                     </ul>
                 </div>
 
                 <div class="align-items-start " style=" ">
-                    <!-- <p><strong>MADDE 3 - TESLİM ŞEKLİ:</strong></p> -->
                     <t t-if="doc.sale_terms_down">
-                        <strong>MADDE 3 - TESLİM ŞEKLİ:</strong>
+                        <strong>ARTICLE 3 - DELIVERY METHOD:</strong>
                         <span t-field="doc.sale_terms_down"/>
                     </t>
                 </div>
@@ -132,14 +131,14 @@
                 <!-- İmza ve Notlar -->
                 <div class="row">
                     <div class="col-6">
-                        <strong>Satıcı Firma Kaşe ve İmza</strong>
+                        <strong>Seller Company Stamp and Signature</strong>
                         <div class=" ">
                             <img class=" " t-if="doc.company_id.pdf_signature"
                                  t-att-src="image_data_uri(doc.company_id.pdf_signature)" style="max-height:110px;"/>
                         </div>
                     </div>
                     <div class="col-6">
-                        <strong>Alıcı Firma Kaşe ve İmza</strong>
+                        <strong>Buyer Company Stamp and Signature</strong>
                     </div>
                 </div>
                 <br/>

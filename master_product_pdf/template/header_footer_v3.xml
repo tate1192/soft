@@ -24,38 +24,38 @@
         <t t-set="pc" t-value="company.primary_color or '#007aff'"/>
         <t t-set="sc" t-value="company.secondary_color or '#2c3e50'"/>
         <style type="text/css">
-            .o_company_<t t-esc="company.id"/>_layout .mv3-header {
-                border-top-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-header {
+                border-top-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-address-block {
-                border-left-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-address-block {
+                border-left-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-table thead th {
-                border-bottom-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-table thead th {
+                border-bottom-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-contact-icon {
-                color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-contact-icon {
+                color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-totals .mv3-totals-grand td {
-                border-top-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-totals .mv3-totals-grand td {
+                border-top-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-title {
-                color: <t t-esc="sc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-title {
+                color: <t t-out="sc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-company-name {
-                color: <t t-esc="sc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-company-name {
+                color: <t t-out="sc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-features {
-                border-left-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-features {
+                border-left-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-info-value {
-                color: <t t-esc="sc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-info-value {
+                color: <t t-out="sc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-portal {
-                border-left-color: <t t-esc="pc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-portal {
+                border-left-color: <t t-out="pc"/> !important;
             }
-            .o_company_<t t-esc="company.id"/>_layout .mv3-portal-text strong {
-                color: <t t-esc="sc"/> !important;
+            .o_company_<t t-out="company.id"/>_layout .mv3-portal-text strong {
+                color: <t t-out="sc"/> !important;
             }
         </style>
 
@@ -130,15 +130,15 @@
             <table class="mv3-info-bar">
                 <tr>
                     <td class="mv3-info-item">
-                        <div class="mv3-info-label">Teklif No</div>
+                        <div class="mv3-info-label">Quotation No</div>
                         <div class="mv3-info-value" t-out="o.name or '—'"/>
                     </td>
                     <td class="mv3-info-item">
-                        <div class="mv3-info-label">Düzenleme</div>
+                        <div class="mv3-info-label">Date</div>
                         <div class="mv3-info-value" t-out="o.date_order and o.date_order.strftime('%d/%m/%Y') or '—'"/>
                     </td>
                     <td class="mv3-info-item">
-                        <div class="mv3-info-label">Geçerlilik</div>
+                        <div class="mv3-info-label">Validity</div>
                         <div class="mv3-info-value" t-out="o.validity_date and o.validity_date.strftime('%d/%m/%Y') or '—'"/>
                     </td>
                 </tr>
@@ -157,10 +157,10 @@
             <table class="table table-borderless o_ignore_layout_styling mv3-footer-table">
                 <tr>
                     <td class="mv3-footer-left">
-                        İş bu belge dijital ortamda oluşturulmuştur.
+                        This document was generated digitally.
                     </td>
                     <td t-if="report_type == 'pdf'" class="mv3-footer-right">
-                        Sayfa: <span class="page"/> / <span class="topage"/>
+                        Page: <span class="page"/> / <span class="topage"/>
                     </td>
                 </tr>
             </table>
