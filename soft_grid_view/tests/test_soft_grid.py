@@ -1,0 +1,217 @@
+# Copyright 2026 Softteknik Bilisim
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+
+from datetime import date
+
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestSoftGrid(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.demo = cls.env["soft.grid.demo"]
+        cls.alice = cls.env["res.partner"].create({"name": "Alice Grid"})
+        cls.bob = cls.env["res.partner"].create({"name": "Bob Grid"})
+        # Week of Monday 2026-03-02.
+        cls.line_alice_monday = cls._line(cls.alice, "2026-03-02", 2.0, planned=8.0)
+        cls.line_alice_wednesday = cls._line(cls.alice, "2026-03-04", 1.0, planned=4.0)
+        cls.line_bob_wednesday = cls._line(cls.bob, "2026-03-04", 3.0)
+        # Outside of the tested week.
+        cls.line_bob_next_week = cls._line(cls.bob, "2026-03-10", 5.0)
+
+    @classmethod
+    def _line(cls, partner, day, hours, planned=0.0, category="development"):
+        return cls.demo.create(
+            {
+                "name": "Line",
+                "partner_id": partner.id,
+                "date": date.fromisoformat(day),
+                "hours": hours,
+                "planned_hours": planned,
+                "category": category,
+            },
+        )
+
+    def _read(self, **kwargs):
+        values = {
+            "domain": [],
+            "row_fields": ["partner_id"],
+            "col_field": "date",
+            "measure_field": "hours",
+            "start": "2026-03-02",
+            "span": "week",
+            "step": "day",
+        }
+        values.update(kwargs)
+        return self.demo.soft_grid_read(**values)
+
+    def test_week_matrix(self):
+        data = self._read()
+        self.assertEqual(
+            [column["key"] for column in data["columns"]],
+            [
+                "2026-03-02",
+                "2026-03-03",
+                "2026-03-04",
+                "2026-03-05",
+                "2026-03-06",
+                "2026-03-07",
+                "2026-03-08",
+            ],
+        )
+        self.assertEqual(data["range"]["label"], "W10 2026")
+        self.assertEqual(len(data["rows"]), 2, "Only rows with records are displayed")
+        self.assertEqual(
+            [row["label"] for row in data["rows"]], ["Alice Grid", "Bob Grid"]
+        )
+        alice, bob = data["rows"]
+        self.assertEqual(alice["cells"]["2026-03-02"]["value"], 2.0)
+        self.assertEqual(alice["cells"]["2026-03-04"]["value"], 1.0)
+        self.assertEqual(alice["cells"]["2026-03-03"]["value"], 0.0)
+        self.assertEqual(alice["total"], 3.0)
+        self.assertEqual(bob["cells"]["2026-03-04"]["value"], 3.0)
+        self.assertEqual(bob["total"], 3.0, "Records outside the period are ignored")
+        self.assertEqual(data["column_totals"]["2026-03-04"], 4.0)
+        self.assertEqual(data["column_totals"]["2026-03-03"], 0.0)
+        self.assertAlmostEqual(data["grand_total"], 6.0)
+        self.assertFalse(data["empty"])
+        self.assertTrue(data["columns"][0]["is_weekend"] is False)
+        self.assertTrue(data["columns"][5]["is_weekend"] is True)
+
+    def test_cell_domain_selects_the_cell_records(self):
+        data = self._read()
+        alice, __ = data["rows"]
+        cell = alice["cells"]["2026-03-04"]
+        records = self.demo.search(cell["domain"])
+        self.assertEqual(records, self.line_alice_wednesday)
+        self.assertEqual(cell["count"], 1)
+
+        empty_cell = alice["cells"]["2026-03-05"]
+        self.assertEqual(empty_cell["value"], 0.0)
+        self.assertFalse(self.demo.search(empty_cell["domain"]))
+
+    def test_total_matches_displayed_cells(self):
+        data = self._read()
+        total = sum(
+            cell["value"] for row in data["rows"] for cell in row["cells"].values()
+        )
+        self.assertAlmostEqual(total, data["grand_total"])
+        column_sum = sum(data["column_totals"].values())
+        self.assertAlmostEqual(column_sum, data["grand_total"])
+
+    def test_readonly_measure(self):
+        data = self._read(readonly_field="planned_hours")
+        alice = data["rows"][0]
+        self.assertEqual(alice["cells"]["2026-03-02"]["readonly"], 8.0)
+        self.assertEqual(alice["cells"]["2026-03-04"]["readonly"], 4.0)
+
+    def test_grid_update_cell_adds_the_difference(self):
+        data = self._read()
+        cell = data["rows"][0]["cells"]["2026-03-04"]
+        self.demo.grid_update_cell(cell["domain"], "hours", 2.0)
+        self.assertEqual(self.line_alice_wednesday.hours, 3.0)
+        updated = self._read()
+        self.assertEqual(updated["rows"][0]["cells"]["2026-03-04"]["value"], 3.0)
+        self.assertAlmostEqual(updated["grand_total"], 8.0)
+
+    def test_grid_update_cell_keeps_the_cell_total_when_several_records(self):
+        second = self._line(self.alice, "2026-03-04", 0.5)
+        data = self._read()
+        cell = data["rows"][0]["cells"]["2026-03-04"]
+        self.assertEqual(cell["value"], 1.5)
+        self.assertEqual(cell["count"], 2)
+        self.demo.grid_update_cell(cell["domain"], "hours", 1.0)
+        updated = self._read()
+        self.assertEqual(updated["rows"][0]["cells"]["2026-03-04"]["value"], 2.5)
+        hours = [self.line_alice_wednesday.hours, second.hours]
+        self.assertAlmostEqual(sum(hours), 2.5)
+        self.assertEqual(sorted(hours), [1.0, 1.5], "The whole diff goes to one record")
+
+    def test_grid_update_cell_without_record(self):
+        data = self._read()
+        empty_cell = data["rows"][0]["cells"]["2026-03-05"]
+        with self.assertRaises(UserError):
+            self.demo.grid_update_cell(empty_cell["domain"], "hours", 1.0)
+
+    def test_value_columns(self):
+        data = self._read(
+            col_field="category",
+            start=False,
+            span="week",
+            step="day",
+        )
+        self.assertFalse(data["range"]["temporal"])
+        self.assertEqual(
+            [column["label"] for column in data["columns"]], ["Development"]
+        )
+        alice = data["rows"][0]
+        self.assertEqual(alice["cells"]["development"]["value"], 3.0)
+        self.assertEqual(data["grand_total"], 11.0, "All records are aggregated")
+
+    def test_month_span(self):
+        data = self._read(start="2026-03-01", span="month", step="day")
+        self.assertEqual(len(data["columns"]), 31)
+        self.assertEqual(data["range"]["label"], "March 2026")
+        self.assertEqual(data["column_totals"]["2026-03-10"], 5.0)
+
+    def test_year_span_step_month(self):
+        data = self._read(start="2026-01-01", span="year", step="month")
+        self.assertEqual(len(data["columns"]), 12)
+        self.assertEqual(data["column_totals"]["2026-03-01"], 11.0)
+
+    def test_domain_filter(self):
+        data = self._read(domain=[("partner_id", "=", self.bob.id)])
+        self.assertEqual([row["label"] for row in data["rows"]], ["Bob Grid"])
+        self.assertEqual(data["grand_total"], 3.0)
+
+    def test_invalid_measure(self):
+        with self.assertRaises(UserError):
+            self._read(measure_field="name")
+
+    def test_missing_row_field(self):
+        with self.assertRaises(UserError):
+            self._read(row_fields=["unknown_field"])
+
+    def test_date_cannot_be_a_row(self):
+        with self.assertRaises(UserError):
+            self._read(row_fields=["date"])
+
+    def test_grid_view_is_valid(self):
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "test.grid",
+                "model": "soft.grid.demo",
+                "type": "grid",
+                "arch": """
+                    <grid editable="1">
+                        <field name="partner_id" type="row"/>
+                        <field name="date" type="col">
+                            <range name="week" string="Week" span="week"
+                                   step="day" default="1"/>
+                        </field>
+                        <field name="hours" type="measure"/>
+                    </grid>
+                """,
+            },
+        )
+        self.assertEqual(view.type, "grid")
+        self.assertEqual(self.demo.get_view(view.id, "grid")["arch"], view.arch)
+
+    def test_invalid_grid_view_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.env["ir.ui.view"].create(
+                {
+                    "name": "test.grid.invalid",
+                    "model": "soft.grid.demo",
+                    "type": "grid",
+                    "arch": """
+                        <grid>
+                            <field name="partner_id" type="row"/>
+                            <field name="date" type="col"/>
+                        </grid>
+                    """,
+                },
+            )

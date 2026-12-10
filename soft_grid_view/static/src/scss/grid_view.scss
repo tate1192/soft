@@ -1,0 +1,177 @@
+// Odoo 19 backend has no global --bs-* custom properties: use the SCSS
+// variables provided by the web assets pipeline instead.
+.o_soft_grid {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+
+    .o_soft_grid_toolbar {
+        align-items: center;
+        background: $body-bg;
+        border-bottom: 1px solid $border-color;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 0.5rem;
+        padding: 0.25rem 0.5rem;
+
+        .o_soft_grid_nav {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .o_soft_grid_nav_button {
+            width: 2.5rem;
+        }
+    }
+
+    .o_soft_grid_table_wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        position: relative;
+    }
+
+    .o_soft_grid_table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.9rem;
+        min-width: 100%;
+        width: max-content;
+
+        th,
+        td {
+            border-bottom: 1px solid $border-color;
+            padding: 0.25rem 0.5rem;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        thead th {
+            background: $o-gray-100;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .o_soft_grid_row_header {
+            background: $body-bg;
+            font-weight: 600;
+            left: 0;
+            max-width: 16rem;
+            overflow: hidden;
+            position: sticky;
+            text-align: left;
+            text-overflow: ellipsis;
+            z-index: 1;
+        }
+
+        thead .o_soft_grid_row_header {
+            z-index: 3;
+        }
+
+        .o_soft_grid_cell {
+            cursor: default;
+            min-width: 4.5rem;
+            outline: none;
+
+            &.o_soft_grid_cell_editable {
+                cursor: cell;
+
+                &:hover {
+                    background: rgba($o-brand-primary, 0.08);
+                }
+            }
+
+            &:focus {
+                box-shadow: inset 0 0 0 2px $o-brand-primary;
+            }
+        }
+
+        .o_soft_grid_value {
+            display: block;
+        }
+
+        .o_soft_grid_readonly {
+            color: $text-muted;
+            display: block;
+            font-size: 0.7rem;
+        }
+
+        .o_soft_grid_today {
+            background: rgba($o-brand-primary, 0.12);
+        }
+
+        .o_soft_grid_weekend {
+            background: $o-gray-100;
+        }
+
+        .o_soft_grid_column_header {
+            text-align: center;
+        }
+
+        .o_soft_grid_total_column {
+            background: $o-gray-100;
+            font-weight: 600;
+        }
+
+        tfoot td,
+        tfoot th {
+            background: $o-gray-100;
+            border-top: 1px solid $border-color;
+            bottom: 0;
+            font-weight: 600;
+            position: sticky;
+            z-index: 2;
+        }
+
+        tfoot th.o_soft_grid_row_header {
+            z-index: 3;
+        }
+
+        .o_soft_grid_input {
+            background: $body-bg;
+            border: 1px solid $o-brand-primary;
+            border-radius: 2px;
+            color: inherit;
+            padding: 0 0.25rem;
+            text-align: right;
+            width: 4rem;
+        }
+    }
+
+    .o_soft_grid_overlay {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.5);
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 4;
+    }
+
+    .o_soft_grid_spinner {
+        animation: o-soft-grid-spin 1s linear infinite;
+        border: 3px solid $border-color;
+        border-radius: 50%;
+        border-top-color: $o-brand-primary;
+        height: 2rem;
+        width: 2rem;
+    }
+
+    .o_soft_grid_empty {
+        color: $text-muted;
+        padding: 2rem;
+        text-align: center;
+    }
+}
+
+@keyframes o-soft-grid-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

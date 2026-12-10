@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+
+    <start>
+        <ref name="grid"/>
+    </start>
+
+    <define name="grid">
+        <element name="grid">
+            <optional><attribute name="string"/></optional>
+            <optional><attribute name="editable"/></optional>
+            <optional><attribute name="create_inline"/></optional>
+            <optional><attribute name="display_empty"/></optional>
+            <optional><attribute name="hide_line_total"/></optional>
+            <optional><attribute name="hide_column_total"/></optional>
+            <optional><attribute name="barchart_total"/></optional>
+            <optional><attribute name="action"/></optional>
+            <optional><attribute name="type"/></optional>
+            <optional><attribute name="form_view_id"/></optional>
+            <optional><attribute name="js_class"/></optional>
+            <optional><attribute name="sample"/></optional>
+            <optional><attribute name="class"/></optional>
+            <optional><attribute name="create"/></optional>
+            <optional><attribute name="edit"/></optional>
+            <optional><attribute name="delete"/></optional>
+            <optional><attribute name="row_field"/></optional>
+            <optional><attribute name="col_field"/></optional>
+            <optional><attribute name="value_field"/></optional>
+            <optional><attribute name="__validate__"/></optional>
+            <oneOrMore>
+                <ref name="field"/>
+            </oneOrMore>
+        </element>
+    </define>
+
+    <define name="field">
+        <element name="field">
+            <attribute name="name"/>
+            <optional><attribute name="type"/></optional>
+            <optional><attribute name="widget"/></optional>
+            <optional><attribute name="string"/></optional>
+            <optional><attribute name="options"/></optional>
+            <optional><attribute name="operator"/></optional>
+            <optional><attribute name="invisible"/></optional>
+            <optional><attribute name="readonly"/></optional>
+            <optional><attribute name="section"/></optional>
+            <optional><attribute name="modifiers"/></optional>
+            <optional><attribute name="can_create"/></optional>
+            <optional><attribute name="can_write"/></optional>
+            <optional><attribute name="position"/></optional>
+            <zeroOrMore>
+                <element name="range">
+                    <attribute name="name"/>
+                    <optional><attribute name="string"/></optional>
+                    <optional><attribute name="span"/></optional>
+                    <optional><attribute name="step"/></optional>
+                    <optional><attribute name="default"/></optional>
+                    <optional><attribute name="hotkey"/></optional>
+                </element>
+            </zeroOrMore>
+        </element>
+    </define>
+
+</grammar>

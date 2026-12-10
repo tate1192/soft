@@ -1,0 +1,474 @@
+# Copyright 2026 Softteknik Bilisim
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+"""Server side engine of the grid view.
+
+The grid view is a pure client side view: the browser needs an aggregated
+matrix (rows x columns) and, for every cell, the domain selecting the records
+behind that cell.  This module builds the matrix with a single
+``formatted_read_group`` call and writes a cell back through
+``grid_update_cell``.
+"""
+
+from datetime import datetime, timedelta
+
+import pytz
+from babel.dates import format_date
+from dateutil.relativedelta import relativedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import get_lang
+
+GRID_SPANS = ("day", "week", "month", "year")
+GRID_STEPS = ("day", "week", "month", "year")
+GRID_STEP_FORMAT = {
+    "day": "EEE d",
+    "week": "d MMM",
+    "month": "MMM yyyy",
+    "year": "yyyy",
+}
+SERVER_FMT = {"date": "%Y-%m-%d", "datetime": "%Y-%m-%d %H:%M:%S"}
+NUMERIC_TYPES = ("integer", "float", "monetary")
+COLUMN_TYPES = ("many2one", "many2many", "selection", "char", "boolean")
+
+
+def _grid_add(day, step, count=1):
+    """Add ``count`` units of ``step`` to the date ``day``."""
+    if step == "day":
+        return day + timedelta(days=count)
+    if step == "week":
+        return day + timedelta(days=7 * count)
+    if step == "month":
+        return day + relativedelta(months=count)
+    return day + relativedelta(years=count)
+
+
+def _grid_start_of_period(day, span):
+    """Return the first day of the ``span`` period containing ``day``."""
+    if span == "week":
+        return day - timedelta(days=day.weekday())
+    if span == "month":
+        return day.replace(day=1)
+    if span == "year":
+        return day.replace(month=1, day=1)
+    return day
+
+
+def _grid_parse_temporal(field, value):
+    """Parse a server side date/datetime string according to ``field.type``."""
+    if field.type == "datetime":
+        return fields.Datetime.to_datetime(value)
+    return fields.Date.to_date(value)
+
+
+def _grid_value(env, field, raw):
+    """Return ``(key, label)`` for a value returned by a formatted read_group."""
+    if field.type in ("many2one", "many2many", "date", "datetime"):
+        if not raw:
+            return False, _("None")
+        return raw[0], raw[1]
+    if field.type == "selection":
+        if not raw:
+            return False, _("None")
+        return raw, dict(field._description_selection(env)).get(raw, raw)
+    if field.type == "boolean":
+        return bool(raw), _("Yes") if raw else _("No")
+    if raw in (False, None, ""):
+        return False, _("None")
+    return raw, str(raw)
+
+
+def _grid_leaf(field, key):
+    """Return the domain leaf selecting the given key for ``field``."""
+    if field.type == "many2one":
+        return [(field.name, "=", key or False)]
+    if field.type == "many2many":
+        return [(field.name, "in", [key])] if key else [(field.name, "not any", [])]
+    return [(field.name, "=", key if key is not False else False)]
+
+
+def _grid_match_column(columns, field, raw):
+    """Return the key of the column containing the group value ``raw``."""
+    if not raw:
+        return None
+    value = raw[0]
+    for column in columns:
+        if column["start"] == value:
+            return column["key"]
+    # Fallback on bucket containment (misaligned week/month combinations).
+    moment = _grid_parse_temporal(field, value)
+    for column in columns:
+        if (
+            _grid_parse_temporal(field, column["start"])
+            <= moment
+            < _grid_parse_temporal(field, column["end"])
+        ):
+            return column["key"]
+    return None
+
+
+class Base(models.AbstractModel):
+    """Add grid view support to every model, like the other view types."""
+
+    _inherit = "base"
+
+    # ------------------------------------------------------------------
+    # Reading
+    # ------------------------------------------------------------------
+    @api.model
+    def soft_grid_read(
+        self,
+        domain,
+        row_fields,
+        col_field,
+        measure_field,
+        start=None,
+        span="week",
+        step="day",
+        readonly_field=None,
+    ):
+        """Return the aggregated matrix displayed by the grid view.
+
+        :param domain: search domain coming from the search view
+        :param list row_fields: groupby specs used as rows (``field`` or
+            ``field:granularity`` for non temporal fields)
+        :param str col_field: field used as columns; a date/datetime field
+            produces a navigable period, any other field produces one column
+            per value found in the domain
+        :param str measure_field: numeric field aggregated in the cells
+        :param str start: first day of the displayed period (ISO date), defaults
+            to the current period
+        :param str span: displayed period, one of ``day``, ``week``, ``month``,
+            ``year``
+        :param str step: width of a column, one of ``day``, ``week``,
+            ``month``, ``year``
+        :param str readonly_field: optional field aggregated next to the
+            measure and displayed as secondary information
+        """
+        prepared = self._grid_prepare(
+            row_fields, col_field, measure_field, readonly_field, span, step
+        )
+        start_day, columns, period_label, read_domain = self._grid_read_period(
+            domain, prepared, start, span, step
+        )
+        groups = self.formatted_read_group(
+            read_domain,
+            prepared["groupby"],
+            prepared["aggregates"],
+            order=", ".join(prepared["groupby"]),
+        )
+        if not prepared["temporal"]:
+            columns = self._grid_value_columns(prepared["col_field"], groups)
+        rows = self._grid_build_rows(prepared, columns, groups)
+        rows, column_totals, grand_total = self._grid_complete(rows, columns)
+        return {
+            "columns": columns,
+            "rows": rows,
+            "column_totals": column_totals,
+            "grand_total": grand_total,
+            "measure": self._grid_measure_info(prepared["measure"]),
+            "range": {
+                "start": start_day.strftime("%Y-%m-%d") if start_day else False,
+                "span": span,
+                "step": step,
+                "label": period_label,
+                "temporal": prepared["temporal"],
+            },
+            "empty": not groups,
+        }
+
+    def _grid_prepare(
+        self, row_fields, col_field, measure_field, readonly_field, span, step
+    ):
+        """Validate the request and return the aggregation parameters."""
+        row_specs = [spec for spec in (row_fields or []) if spec]
+        if not row_specs:
+            raise UserError(_("The grid view needs at least one field of type 'row'."))
+        if not col_field:
+            raise UserError(_("The grid view needs a field of type 'col'."))
+        if not measure_field:
+            raise UserError(_("The grid view needs a field of type 'measure'."))
+        if span not in GRID_SPANS or step not in GRID_STEPS:
+            raise UserError(_("Invalid grid range: span=%s, step=%s.", span, step))
+
+        col_name = col_field.split(":")[0]
+        row_specs = [spec for spec in row_specs if spec.split(":")[0] != col_name]
+        if not row_specs:
+            raise UserError(
+                _("The grid view needs a row field different from its column field.")
+            )
+
+        for spec in row_specs + [col_field, measure_field, readonly_field or ""]:
+            if spec and spec.split(":")[0] not in self._fields:
+                raise UserError(
+                    _(
+                        "Field %(field)s does not exist on model %(model)s.",
+                        field=spec.split(":")[0],
+                        model=self._name,
+                    )
+                )
+
+        for spec in row_specs:
+            row_field = self._fields[spec.split(":")[0]]
+            if row_field.type in ("date", "datetime"):
+                raise UserError(
+                    _(
+                        "The field %s cannot be used as a row field: only date and "
+                        "datetime fields can be used as column fields.",
+                        row_field.name,
+                    )
+                )
+
+        col_obj = self._fields[col_name]
+        is_temporal = col_obj.type in ("date", "datetime")
+        if not is_temporal and col_obj.type not in COLUMN_TYPES:
+            raise UserError(
+                _(
+                    "The field %s cannot be used as a column field: use a date, "
+                    "datetime, many2one, many2many, selection, char or boolean "
+                    "field.",
+                    col_name,
+                )
+            )
+
+        measure = self._fields[measure_field]
+        if measure.type not in NUMERIC_TYPES:
+            raise UserError(
+                _("The measure field %s must be a numeric field.", measure_field)
+            )
+        measure_spec = f"{measure_field}:{measure.aggregator or 'sum'}"
+        aggregates = [measure_spec, "__count"]
+        readonly_spec = None
+        if readonly_field:
+            readonly_obj = self._fields[readonly_field]
+            readonly_spec = f"{readonly_field}:{readonly_obj.aggregator or 'sum'}"
+            aggregates.append(readonly_spec)
+
+        return {
+            "row_specs": row_specs,
+            "col_name": col_name,
+            "col_field": col_obj,
+            "temporal": is_temporal,
+            "measure": measure,
+            "measure_spec": measure_spec,
+            "readonly_spec": readonly_spec,
+            "aggregates": aggregates,
+            "groupby": row_specs + [f"{col_name}:{step}" if is_temporal else col_name],
+        }
+
+    def _grid_read_period(self, domain, prepared, start, span, step):
+        """Return the displayed period, its columns and the restricted domain."""
+        read_domain = list(domain or [])
+        if not prepared["temporal"]:
+            return False, [], "", read_domain
+        start_day = (
+            fields.Date.to_date(start) if start else fields.Date.context_today(self)
+        )
+        start_day = _grid_start_of_period(start_day, span)
+        columns = self._grid_columns(prepared["col_field"], start_day, span, step)
+        read_domain += [
+            (prepared["col_name"], ">=", columns[0]["start"]),
+            (prepared["col_name"], "<", columns[-1]["end"]),
+        ]
+        return start_day, columns, self._grid_period_label(start_day, span), read_domain
+
+    def _grid_build_rows(self, prepared, columns, groups):
+        """Group the read_group result into rows of cells."""
+        rows = {}
+        for group in groups:
+            keys, labels, row_domain = [], [], []
+            for spec in prepared["row_specs"]:
+                row_field = self._fields[spec.split(":")[0]]
+                key, label = _grid_value(self.env, row_field, group[spec])
+                keys.append(str(key))
+                labels.append(label)
+                row_domain += _grid_leaf(row_field, key)
+            row_key = "|".join(keys)
+            row = rows.setdefault(
+                row_key,
+                {
+                    "key": row_key,
+                    "label": " / ".join(labels),
+                    "domain": row_domain,
+                    "cells": {},
+                    "total": 0.0,
+                },
+            )
+            column = self._grid_group_column(prepared, columns, group)
+            if column is None:
+                continue
+            cell = row["cells"].setdefault(
+                str(column["key"]),
+                {"value": 0.0, "count": 0, "domain": row_domain + column["domain"]},
+            )
+            value = group.get(prepared["measure_spec"]) or 0.0
+            cell["value"] = value
+            cell["count"] = group.get("__count") or 0
+            if prepared["readonly_spec"]:
+                cell["readonly"] = group.get(prepared["readonly_spec"])
+            row["total"] += value
+        return rows
+
+    def _grid_group_column(self, prepared, columns, group):
+        """Return the column a read_group row belongs to."""
+        if prepared["temporal"]:
+            key = _grid_match_column(
+                columns, prepared["col_field"], group[prepared["groupby"][-1]]
+            )
+        else:
+            key = _grid_value(
+                self.env, prepared["col_field"], group[prepared["col_name"]]
+            )[0]
+        return next((column for column in columns if column["key"] == key), None)
+
+    def _grid_complete(self, rows, columns):
+        """Add the missing cells and compute the row and column totals."""
+        column_totals = {str(column["key"]): 0.0 for column in columns}
+        grand_total = 0.0
+        for row in rows.values():
+            for column in columns:
+                key = str(column["key"])
+                if key not in row["cells"]:
+                    row["cells"][key] = {
+                        "value": 0.0,
+                        "count": 0,
+                        "domain": row["domain"] + column["domain"],
+                    }
+                column_totals[key] += row["cells"][key]["value"]
+            grand_total += row["total"]
+        return list(rows.values()), column_totals, grand_total
+
+    def _grid_measure_info(self, measure):
+        """Return the description of the measure used to format the cells."""
+        digits = measure.get_digits(self.env) or (16, 2)
+        return {
+            "name": measure.name,
+            "type": measure.type,
+            "digits": digits[1],
+            "currency_id": (
+                self.env.company.currency_id.id if measure.type == "monetary" else False
+            ),
+        }
+
+    def _grid_columns(self, field, start_day, span, step):
+        """Return the column descriptions of the period starting at ``start_day``."""
+        is_datetime = field.type == "datetime"
+        tz = pytz.timezone(self.env.context.get("tz") or "UTC")
+        fmt = SERVER_FMT[field.type]
+        locale = get_lang(self.env).code
+        today = fields.Date.context_today(self)
+        period_end = _grid_add(start_day, span)
+
+        def to_server(day):
+            if not is_datetime:
+                return day.strftime(fmt)
+            local = tz.localize(datetime.combine(day, datetime.min.time()))
+            return local.astimezone(pytz.utc).strftime(fmt)
+
+        columns = []
+        cursor = start_day
+        while cursor < period_end:
+            bucket_end = min(_grid_add(cursor, step), period_end)
+            start_str, end_str = to_server(cursor), to_server(bucket_end)
+            columns.append(
+                {
+                    "key": start_str,
+                    "label": format_date(
+                        cursor, format=GRID_STEP_FORMAT[step], locale=locale
+                    ),
+                    "start": start_str,
+                    "end": end_str,
+                    "is_today": cursor <= today < bucket_end,
+                    "is_weekend": step == "day" and cursor.weekday() >= 5,
+                    "domain": [
+                        (field.name, ">=", start_str),
+                        (field.name, "<", end_str),
+                    ],
+                }
+            )
+            cursor = bucket_end
+        return columns
+
+    def _grid_value_columns(self, field, groups):
+        """Return one column per distinct value found in ``groups``."""
+        columns = []
+        seen = set()
+        for group in groups:
+            key, label = _grid_value(self.env, field, group[field.name])
+            if key in seen:
+                continue
+            seen.add(key)
+            columns.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "start": False,
+                    "end": False,
+                    "is_today": False,
+                    "is_weekend": False,
+                    "domain": _grid_leaf(field, key),
+                }
+            )
+        return columns
+
+    def _grid_period_label(self, start_day, span):
+        locale = get_lang(self.env).code
+        if span == "week":
+            iso = start_day.isocalendar()
+            return f"W{iso[1]:02d} {iso[0]}"
+        if span == "month":
+            return format_date(start_day, format="MMMM yyyy", locale=locale)
+        if span == "day":
+            return format_date(start_day, format="d MMMM yyyy", locale=locale)
+        return str(start_day.year)
+
+    # ------------------------------------------------------------------
+    # Writing
+    # ------------------------------------------------------------------
+    @api.model
+    def grid_update_cell(self, domain, measure_field_name, diff):
+        """Add ``diff`` to the measure of the records matching ``domain``.
+
+        This default implementation adds the whole difference to the first
+        matching record, so that the aggregated value of the cell stays
+        consistent when the cell contains several records.  Models needing a
+        finer behaviour (creating a line, splitting the difference, ...) must
+        override this method.
+
+        :param list domain: domain selecting the records of the cell
+        :param str measure_field_name: name of the aggregated measure field
+        :param float diff: value to add to the cell
+        :return: ``False``, or an action to open on the client side
+        """
+        measure = self._fields.get(measure_field_name)
+        if measure is None:
+            raise UserError(
+                _(
+                    "Field %s does not exist on model %s.",
+                    measure_field_name,
+                    self._name,
+                )
+            )
+        if measure.type not in NUMERIC_TYPES:
+            raise UserError(
+                _(
+                    "The measure field %s is not a numeric field and cannot be "
+                    "written from a grid view.",
+                    measure_field_name,
+                )
+            )
+        records = self.search(domain)
+        if not records:
+            raise UserError(
+                _(
+                    "This cell does not contain any record of %(model)s yet. "
+                    "Override 'grid_update_cell' on the model to define how a new "
+                    "record must be created.",
+                    model=self._name,
+                )
+            )
+        record = records[0]
+        record.write(
+            {measure_field_name: (record[measure_field_name] or 0.0) + (diff or 0.0)}
+        )
+        return False

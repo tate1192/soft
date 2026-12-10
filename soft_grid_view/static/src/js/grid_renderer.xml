@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="soft_grid_view.Renderer">
+        <div class="o_soft_grid">
+            <div class="o_soft_grid_toolbar">
+                <div class="btn-group o_soft_grid_ranges" t-if="model.ranges.length > 1" role="toolbar">
+                    <button t-foreach="model.ranges" t-as="item" t-key="item.name"
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: item_index === model.state.rangeIndex }"
+                            t-on-click="() => this.onRangeClick(item_index)">
+                        <t t-out="item.string"/>
+                    </button>
+                </div>
+                <div class="o_soft_grid_nav" t-if="model.state.range.temporal">
+                    <button type="button" class="btn btn-secondary o_soft_grid_nav_button"
+                            title="Previous" t-on-click="() => this.onPrevious()">
+                        <i class="fa fa-chevron-left"/>
+                    </button>
+                    <button type="button" class="btn btn-secondary"
+                            t-on-click="() => this.onToday()">
+                        <t t-out="model.state.range.label"/>
+                    </button>
+                    <button type="button" class="btn btn-secondary o_soft_grid_nav_button"
+                            title="Next" t-on-click="() => this.onNext()">
+                        <i class="fa fa-chevron-right"/>
+                    </button>
+                </div>
+            </div>
+            <div class="o_soft_grid_table_wrapper">
+                <table class="o_soft_grid_table" t-ref="table">
+                    <thead>
+                        <tr>
+                            <th class="o_soft_grid_row_header"/>
+                            <th t-foreach="model.state.columns" t-as="column" t-key="column.key"
+                                class="o_soft_grid_column_header"
+                                t-att-class="{
+                                    'o_soft_grid_today': column.is_today,
+                                    'o_soft_grid_weekend': column.is_weekend,
+                                }">
+                                <span t-out="column.label"/>
+                            </th>
+                            <th t-if="!archInfo.hideLineTotal" class="o_soft_grid_total_column"
+                                t-out="_t('Total')"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="model.state.rows" t-as="row" t-key="row.key">
+                            <th class="o_soft_grid_row_header" t-out="row.label"/>
+                            <td t-foreach="model.state.columns" t-as="column" t-key="column.key"
+                                class="o_soft_grid_cell"
+                                t-att-class="{
+                                    'o_soft_grid_today': column.is_today,
+                                    'o_soft_grid_weekend': column.is_weekend,
+                                    'o_soft_grid_cell_editable': archInfo.editable,
+                                }"
+                                tabindex="0"
+                                t-on-click="() => this.onCellClick(row, column)"
+                                t-on-keydown="(ev) => this.onCellKeydown(ev, row, column)">
+                                <t t-if="isEditing(row, column)">
+                                    <input t-ref="cellInput"
+                                           type="text"
+                                           class="o_soft_grid_input"
+                                           t-model="state.draft"
+                                           t-on-blur="() => this.onCellBlur(row, column)"
+                                           t-on-keydown="(ev) => this.onInputKeydown(ev, row, column)"/>
+                                </t>
+                                <t t-else="">
+                                    <span class="o_soft_grid_value" t-out="formatCell(row, column)"/>
+                                    <span t-if="archInfo.readonlyField"
+                                          class="o_soft_grid_readonly"
+                                          t-out="formatReadonly(row, column)"/>
+                                </t>
+                            </td>
+                            <td t-if="!archInfo.hideLineTotal" class="o_soft_grid_total_column"
+                                t-out="format(row.total)"/>
+                        </tr>
+                    </tbody>
+                    <tfoot t-if="!archInfo.hideColumnTotal and model.state.rows.length">
+                        <tr>
+                            <th class="o_soft_grid_row_header" t-out="_t('Total')"/>
+                            <td t-foreach="model.state.columns" t-as="column" t-key="column.key"
+                                class="o_soft_grid_cell o_soft_grid_column_total"
+                                t-out="format(model.state.columnTotals[column.key])"/>
+                            <td t-if="!archInfo.hideLineTotal"
+                                class="o_soft_grid_total_column o_soft_grid_grand_total"
+                                t-out="format(model.state.grandTotal)"/>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div t-if="model.state.loading" class="o_soft_grid_overlay">
+                    <div class="o_soft_grid_spinner"/>
+                </div>
+                <div t-if="model.state.empty and !model.state.loading" class="o_soft_grid_empty">
+                    <p t-out="_t('No data to display.')"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

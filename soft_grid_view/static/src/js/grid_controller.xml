@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="soft_grid_view.Controller">
+        <div t-att-class="props.className" t-ref="root">
+            <Layout display="props.display">
+                <t t-set-slot="layout-actions">
+                    <SearchBar toggler="searchBarToggler"/>
+                </t>
+                <t t-set-slot="control-panel-additional-actions">
+                    <CogMenu/>
+                </t>
+                <t t-component="props.Renderer"
+                   model="model"
+                   archInfo="props.archInfo"
+                   fields="props.fields"/>
+            </Layout>
+        </div>
+    </t>
+
+</templates>

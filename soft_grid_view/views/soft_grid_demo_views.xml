@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_soft_grid_demo_grid" model="ir.ui.view">
+        <field name="name">soft.grid.demo.grid</field>
+        <field name="model">soft.grid.demo</field>
+        <field name="type">grid</field>
+        <field name="arch" type="xml">
+            <grid string="Hours" editable="1" display_empty="1">
+                <field name="partner_id" type="row"/>
+                <field name="date" type="col">
+                    <range name="week" string="Week" span="week" step="day" default="1"/>
+                    <range name="month" string="Month" span="month" step="day"/>
+                    <range name="year" string="Year" span="year" step="month"/>
+                </field>
+                <field name="hours" type="measure" widget="float_time"/>
+                <field name="planned_hours" type="readonly"/>
+            </grid>
+        </field>
+    </record>
+
+    <record id="view_soft_grid_demo_grid_category" model="ir.ui.view">
+        <field name="name">soft.grid.demo.grid.category</field>
+        <field name="model">soft.grid.demo</field>
+        <field name="type">grid</field>
+        <field name="arch" type="xml">
+            <grid string="Hours per category" hide_line_total="0">
+                <field name="partner_id" type="row"/>
+                <field name="category" type="col"/>
+                <field name="hours" type="measure" widget="float_time"/>
+            </grid>
+        </field>
+    </record>
+
+    <record id="view_soft_grid_demo_list" model="ir.ui.view">
+        <field name="name">soft.grid.demo.list</field>
+        <field name="model">soft.grid.demo</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="category"/>
+                <field name="hours" sum="Total Hours"/>
+                <field name="planned_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soft_grid_demo_form" model="ir.ui.view">
+        <field name="name">soft.grid.demo.form</field>
+        <field name="model">soft.grid.demo</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="category"/>
+                            <field name="hours"/>
+                            <field name="planned_hours"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_soft_grid_demo_search" model="ir.ui.view">
+        <field name="name">soft.grid.demo.search</field>
+        <field name="model">soft.grid.demo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="category"/>
+                <separator/>
+                <filter name="filter_this_month" string="This Month" date="date"
+                        default_period="month"/>
+                <filter name="filter_this_year" string="This Year" date="date"
+                        default_period="year"/>
+                <separator/>
+                <filter name="group_partner" string="Employee"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="group_category" string="Category"
+                        context="{'group_by': 'category'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_soft_grid_demo" model="ir.actions.act_window">
+        <field name="name">Grid Demo</field>
+        <field name="res_model">soft.grid.demo</field>
+        <field name="view_mode">grid,list,form</field>
+        <field name="search_view_id" ref="view_soft_grid_demo_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first grid line</p>
+            <p>Lines are aggregated per employee and per day, week or month.</p>
+        </field>
+    </record>
+
+    <record id="action_soft_grid_demo_category" model="ir.actions.act_window">
+        <field name="name">Grid Demo (by category)</field>
+        <field name="res_model">soft.grid.demo</field>
+        <field name="view_mode">grid,list,form</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'grid', 'view_id': ref('view_soft_grid_demo_grid_category')}),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('view_soft_grid_demo_list')}),
+                      (0, 0, {'view_mode': 'form', 'view_id': ref('view_soft_grid_demo_form')})]"/>
+        <field name="search_view_id" ref="view_soft_grid_demo_search"/>
+    </record>
+
+    <menuitem id="menu_soft_grid_demo"
+              name="Grid Demo"
+              parent="base.menu_custom"
+              action="action_soft_grid_demo"
+              sequence="100"
+              groups="base.group_no_one"/>
+
+    <menuitem id="menu_soft_grid_demo_category"
+              name="Grid Demo (categories)"
+              parent="base.menu_custom"
+              action="action_soft_grid_demo_category"
+              sequence="101"
+              groups="base.group_no_one"/>
+
+</odoo>

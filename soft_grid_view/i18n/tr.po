@@ -1,0 +1,334 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* soft_grid_view
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 07:17+0000\n"
+"PO-Revision-Date: 2026-12-10 07:17+0000\n"
+"Last-Translator: Softteknik Bilisim\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: soft_grid_view
+#: model:ir.model,name:soft_grid_view.model_ir_actions_act_window_view
+msgid "Action Window View"
+msgstr "Eylem Pencere Görünümü"
+
+#. module: soft_grid_view
+#: model:ir.model.fields.selection,name:soft_grid_view.selection__soft_grid_demo__category__analysis
+msgid "Analysis"
+msgstr "Analiz"
+
+#. module: soft_grid_view
+#: model:ir.model,name:soft_grid_view.model_base
+msgid "Base"
+msgstr "Temel"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__category
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
+msgid "Category"
+msgstr "Kategori"
+
+#. module: soft_grid_view
+#: model_terms:ir.actions.act_window,help:soft_grid_view.action_soft_grid_demo
+msgid "Create your first grid line"
+msgstr "İlk grid satırınızı oluşturun"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__create_uid
+msgid "Created by"
+msgstr "Oluşturan"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__create_date
+msgid "Created on"
+msgstr "Oluşturma Tarihi"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__date
+msgid "Date"
+msgstr "Tarih"
+
+#. module: soft_grid_view
+#: model:ir.model.fields.selection,name:soft_grid_view.selection__soft_grid_demo__category__development
+msgid "Development"
+msgstr "Geliştirme"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_actions_act_window_view__display_name
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__display_name
+msgid "Display Name"
+msgstr "Görünen Ad"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__partner_id
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
+msgid "Employee"
+msgstr "Çalışan"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid "Field %(field)s does not exist on model %(model)s."
+msgstr "%(model)s modelinde %(field)s alanı bulunmuyor."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid "Field %s does not exist on model %s."
+msgstr "%s alanı %s modelinde bulunmuyor."
+
+#. module: soft_grid_view
+#: model:ir.model.fields.selection,name:soft_grid_view.selection__ir_actions_act_window_view__view_mode__grid
+#: model:ir.model.fields.selection,name:soft_grid_view.selection__ir_ui_view__type__grid
+msgid "Grid"
+msgstr "Grid"
+
+#. module: soft_grid_view
+#: model:ir.actions.act_window,name:soft_grid_view.action_soft_grid_demo
+#: model:ir.ui.menu,name:soft_grid_view.menu_soft_grid_demo
+msgid "Grid Demo"
+msgstr "Grid Demo"
+
+#. module: soft_grid_view
+#: model:ir.actions.act_window,name:soft_grid_view.action_soft_grid_demo_category
+msgid "Grid Demo (by category)"
+msgstr "Grid Demo (kategoriye göre)"
+
+#. module: soft_grid_view
+#: model:ir.ui.menu,name:soft_grid_view.menu_soft_grid_demo_category
+msgid "Grid Demo (categories)"
+msgstr "Grid Demo (kategoriler)"
+
+#. module: soft_grid_view
+#: model:ir.model,name:soft_grid_view.model_soft_grid_demo
+msgid "Grid View Demo Line"
+msgstr "Grid Görünümü Demo Satırı"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__hours
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_grid
+msgid "Hours"
+msgstr "Saat"
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_grid_category
+msgid "Hours per category"
+msgstr "Kategoriye göre saat"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_actions_act_window_view__id
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__id
+msgid "ID"
+msgstr "ID"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid "Invalid grid range: span=%s, step=%s."
+msgstr "Geçersiz grid aralığı: span=%s, step=%s."
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__write_uid
+msgid "Last Updated by"
+msgstr "Son Güncelleyen"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__write_date
+msgid "Last Updated on"
+msgstr "Son Güncelleme"
+
+#. module: soft_grid_view
+#: model_terms:ir.actions.act_window,help:soft_grid_view.action_soft_grid_demo
+msgid "Lines are aggregated per employee and per day, week or month."
+msgstr "Satırlar çalışan ile gün, hafta veya ay bazında toplanır."
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_grid
+msgid "Month"
+msgstr "Ay"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__name
+msgid "Name"
+msgstr "Ad"
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+msgid "Next"
+msgstr "Sonraki"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "No"
+msgstr "Hayır"
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+msgid "No data to display."
+msgstr "Gösterilecek veri yok."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "None"
+msgstr "Yok"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__planned_hours
+msgid "Planned Hours"
+msgstr "Planlanan Saat"
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+msgid "Previous"
+msgstr "Önceki"
+
+#. module: soft_grid_view
+#: model:ir.model.fields.selection,name:soft_grid_view.selection__soft_grid_demo__category__support
+msgid "Support"
+msgstr "Destek"
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
+msgid "The cell could not be updated."
+msgstr "Hücre güncellenemedi."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid ""
+"The field %s cannot be used as a column field: use a date, datetime, "
+"many2one, many2many, selection, char or boolean field."
+msgstr ""
+"%s alanı sütun alanı olarak kullanılamaz: date, datetime, many2one, "
+"many2many, selection, char veya boolean bir alan kullanın."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid ""
+"The field %s cannot be used as a row field: only date and datetime fields "
+"can be used as column fields."
+msgstr ""
+"%s alanı satır alanı olarak kullanılamaz: yalnızca date ve datetime alanları "
+"sütun alanı olabilir."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The grid view needs a field of type 'col'."
+msgstr "Grid görünümü 'col' tipinde bir alan gerektirir."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The grid view needs a field of type 'measure'."
+msgstr "Grid görünümü 'measure' tipinde bir alan gerektirir."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The grid view needs a row field different from its column field."
+msgstr "Grid görünümünde satır alanı sütun alanından farklı olmalıdır."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The grid view needs at least one field of type 'row'."
+msgstr "Grid görünümü en az bir 'row' tipinde alan gerektirir."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid ""
+"The measure field %s is not a numeric field and cannot be written from a "
+"grid view."
+msgstr "%s ölçü alanı sayısal değil, grid görünümünden yazılamaz."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid "The measure field %s must be a numeric field."
+msgstr "%s ölçü alanı sayısal bir alan olmalıdır."
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
+msgid "This Month"
+msgstr "Bu Ay"
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
+msgid "This Year"
+msgstr "Bu Yıl"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid ""
+"This cell does not contain any record of %(model)s yet. Override "
+"'grid_update_cell' on the model to define how a new record must be created."
+msgstr ""
+"Bu hücrede henüz bir %(model)s kaydı yok. Yeni kaydın nasıl oluşturulacağını "
+"tanımlamak için modelde 'grid_update_cell' metodunu ezin."
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+msgid "Total"
+msgstr "Toplam"
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_list
+msgid "Total Hours"
+msgstr "Toplam Saat"
+
+#. module: soft_grid_view
+#: model:ir.model,name:soft_grid_view.model_ir_ui_view
+msgid "View"
+msgstr "Görünüm"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_actions_act_window_view__view_mode
+#: model:ir.model.fields,field_description:soft_grid_view.field_ir_ui_view__type
+msgid "View Type"
+msgstr "Görünüm Tipi"
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_grid
+msgid "Week"
+msgstr "Hafta"
+
+#. module: soft_grid_view
+#: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_grid
+msgid "Year"
+msgstr "Yıl"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "Yes"
+msgstr "Evet"
