@@ -36,6 +36,8 @@ class TestSoftGrid(TransactionCase):
         )
 
     def _read(self, **kwargs):
+        """Call the grid read, optionally in another language."""
+        lang = kwargs.pop("lang", None)
         values = {
             "domain": [],
             "row_fields": ["partner_id"],
@@ -46,7 +48,8 @@ class TestSoftGrid(TransactionCase):
             "step": "day",
         }
         values.update(kwargs)
-        return self.demo.soft_grid_read(**values)
+        model = self.demo.with_context(lang=lang) if lang else self.demo
+        return model.soft_grid_read(**values)
 
     def test_week_matrix(self):
         data = self._read()
@@ -78,8 +81,9 @@ class TestSoftGrid(TransactionCase):
         self.assertEqual(data["column_totals"]["2026-03-03"], 0.0)
         self.assertAlmostEqual(data["grand_total"], 6.0)
         self.assertFalse(data["empty"])
-        self.assertTrue(data["columns"][0]["is_weekend"] is False)
-        self.assertTrue(data["columns"][5]["is_weekend"] is True)
+        self.assertFalse(data["truncated"])
+        self.assertFalse(data["columns"][0]["is_weekend"])
+        self.assertTrue(data["columns"][5]["is_weekend"])
 
     def test_cell_domain_selects_the_cell_records(self):
         data = self._read()
@@ -137,30 +141,97 @@ class TestSoftGrid(TransactionCase):
             self.demo.grid_update_cell(empty_cell["domain"], "hours", 1.0)
 
     def test_value_columns(self):
-        data = self._read(
-            col_field="category",
-            start=False,
-            span="week",
-            step="day",
-        )
+        data = self._read(col_field="category", start=False)
         self.assertFalse(data["range"]["temporal"])
-        self.assertEqual(
-            [column["label"] for column in data["columns"]], ["Development"]
-        )
+        self.assertEqual([column["key"] for column in data["columns"]], ["development"])
         alice = data["rows"][0]
         self.assertEqual(alice["cells"]["development"]["value"], 3.0)
         self.assertEqual(data["grand_total"], 11.0, "All records are aggregated")
 
+    def test_many2many_column(self):
+        tag_a = self.env["res.partner.category"].create({"name": "Grid Tag A"})
+        tag_b = self.env["res.partner.category"].create({"name": "Grid Tag B"})
+        line = self._line(self.alice, "2026-03-03", 2.5)
+        line.tag_ids = [(6, 0, [tag_a.id, tag_b.id])]
+        data = self._read(col_field="tag_ids", start=False)
+        keys = [column["key"] for column in data["columns"]]
+        self.assertIn(tag_a.id, keys, "one column per tag")
+        self.assertIn(tag_b.id, keys)
+        self.assertIn(False, keys, "lines without tags get their own column")
+        alice = data["rows"][0]
+        self.assertEqual(alice["cells"][str(tag_a.id)]["value"], 2.5)
+        self.assertEqual(alice["cells"][str(tag_b.id)]["value"], 2.5)
+        # The cell domain must select the tagged line only.
+        self.assertEqual(
+            self.demo.search(alice["cells"][str(tag_a.id)]["domain"]), line
+        )
+
+    def test_integer_measure(self):
+        data = self._read(measure_field="id")
+        self.assertEqual(data["measure"]["type"], "integer")
+        self.assertEqual(data["measure"]["digits"], 0)
+        self.assertEqual(
+            data["rows"][0]["cells"]["2026-03-02"]["value"],
+            float(self.line_alice_monday.id),
+        )
+        # Same path on a core model, with a non temporal column.
+        partners = self.env["res.partner"]
+        result = partners.soft_grid_read(
+            [("id", "!=", False)], ["country_id"], "category_id", "color"
+        )
+        self.assertEqual(result["measure"]["type"], "integer")
+
     def test_month_span(self):
         data = self._read(start="2026-03-01", span="month", step="day")
         self.assertEqual(len(data["columns"]), 31)
-        self.assertEqual(data["range"]["label"], "March 2026")
+        self.assertEqual(data["columns"][0]["key"], "2026-03-01")
+        self.assertEqual(data["columns"][-1]["key"], "2026-03-31")
         self.assertEqual(data["column_totals"]["2026-03-10"], 5.0)
+        self.assertEqual(data["column_totals"]["2026-03-01"], 0.0)
 
     def test_year_span_step_month(self):
         data = self._read(start="2026-01-01", span="year", step="month")
         self.assertEqual(len(data["columns"]), 12)
         self.assertEqual(data["column_totals"]["2026-03-01"], 11.0)
+
+    def test_labels_follow_the_language(self):
+        """Period and value labels are translated (they used to break tests)."""
+        if not self.env["res.lang"].search(
+            [("code", "=", "tr_TR"), ("active", "=", True)], limit=1
+        ):
+            self.skipTest("Turkish is not an active language of this database")
+        params = {"start": "2026-03-01", "span": "month", "step": "day"}
+        english = self._read(lang="en_US", **params)
+        turkish = self._read(lang="tr_TR", **params)
+        self.assertEqual(english["range"]["label"], "March 2026")
+        self.assertEqual(turkish["range"]["label"], "Mart 2026")
+        self.assertEqual(len(english["columns"]), len(turkish["columns"]))
+        english_cols = self._read(col_field="category", start=False, lang="en_US")
+        turkish_cols = self._read(col_field="category", start=False, lang="tr_TR")
+        self.assertEqual(
+            [column["label"] for column in english_cols["columns"]], ["Development"]
+        )
+        self.assertEqual(
+            [column["key"] for column in turkish_cols["columns"]], ["development"]
+        )
+
+    def test_row_limit(self):
+        third = self.env["res.partner"].create({"name": "Carol Grid"})
+        self._line(third, "2026-03-04", 1.0)
+        limited = self._read(row_limit=2)
+        self.assertTrue(limited["truncated"])
+        self.assertEqual(limited["row_limit"], 2)
+        self.assertEqual(
+            [row["label"] for row in limited["rows"]], ["Alice Grid", "Bob Grid"]
+        )
+        full = self._read(row_limit=10)
+        self.assertFalse(full["truncated"])
+        self.assertEqual(len(full["rows"]), 3)
+        self.assertAlmostEqual(full["grand_total"], 7.0)
+
+    def test_invalid_row_limit(self):
+        with self.assertRaises(UserError):
+            self._read(row_limit=0)
 
     def test_domain_filter(self):
         data = self._read(domain=[("partner_id", "=", self.bob.id)])

@@ -332,3 +332,20 @@ msgstr "Yıl"
 #: code:addons/soft_grid_view/models/base.py:0
 msgid "Yes"
 msgstr "Evet"
+
+#. module: soft_grid_view
+#: model:ir.model.fields,field_description:soft_grid_view.field_soft_grid_demo__tag_ids
+msgid "Tags"
+msgstr "Etiketler"
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The grid row limit must be a positive number."
+msgstr "Grid satır sınırı pozitif bir sayı olmalıdır."
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+msgid "Only the first %(limit)s rows are displayed."
+msgstr "Yalnızca ilk %(limit)s satır gösteriliyor."

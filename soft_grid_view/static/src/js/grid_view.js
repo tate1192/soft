@@ -11,7 +11,7 @@ export const softGridView = {
     type: "grid",
     display_name: "Grid",
     icon: "fa fa-th",
-    multiRecord: false,
+    multiRecord: true,
     ArchParser: SoftGridArchParser,
     Controller: SoftGridController,
     Model: SoftGridModel,

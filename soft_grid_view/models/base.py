@@ -30,6 +30,10 @@ GRID_STEP_FORMAT = {
 SERVER_FMT = {"date": "%Y-%m-%d", "datetime": "%Y-%m-%d %H:%M:%S"}
 NUMERIC_TYPES = ("integer", "float", "monetary")
 COLUMN_TYPES = ("many2one", "many2many", "selection", "char", "boolean")
+# Hard cap on the number of rows returned by a single read: a grid is loaded as
+# a whole, so a high cardinality row field (20k partners) would freeze the
+# browser.  The client is told when the matrix is truncated.
+GRID_ROW_LIMIT = 500
 
 
 def _grid_add(day, step, count=1):
@@ -126,6 +130,7 @@ class Base(models.AbstractModel):
         span="week",
         step="day",
         readonly_field=None,
+        row_limit=GRID_ROW_LIMIT,
     ):
         """Return the aggregated matrix displayed by the grid view.
 
@@ -144,6 +149,9 @@ class Base(models.AbstractModel):
             ``month``, ``year``
         :param str readonly_field: optional field aggregated next to the
             measure and displayed as secondary information
+        :param int row_limit: maximum number of rows returned (defaults to
+            ``GRID_ROW_LIMIT``); the answer carries ``truncated`` when the
+            matrix was cut
         """
         prepared = self._grid_prepare(
             row_fields, col_field, measure_field, readonly_field, span, step
@@ -151,15 +159,23 @@ class Base(models.AbstractModel):
         start_day, columns, period_label, read_domain = self._grid_read_period(
             domain, prepared, start, span, step
         )
+        if not row_limit or row_limit < 1:
+            raise UserError(_("The grid row limit must be a positive number."))
+        # Read one row more than allowed to detect a truncation.
+        group_limit = (row_limit + 1) * max(len(columns), 1)
         groups = self.formatted_read_group(
             read_domain,
             prepared["groupby"],
             prepared["aggregates"],
             order=", ".join(prepared["groupby"]),
+            limit=group_limit,
         )
         if not prepared["temporal"]:
             columns = self._grid_value_columns(prepared["col_field"], groups)
         rows = self._grid_build_rows(prepared, columns, groups)
+        truncated = len(rows) > row_limit
+        if truncated:
+            rows = dict(list(rows.items())[:row_limit])
         rows, column_totals, grand_total = self._grid_complete(rows, columns)
         return {
             "columns": columns,
@@ -175,6 +191,8 @@ class Base(models.AbstractModel):
                 "temporal": prepared["temporal"],
             },
             "empty": not groups,
+            "truncated": truncated,
+            "row_limit": row_limit,
         }
 
     def _grid_prepare(
@@ -340,7 +358,12 @@ class Base(models.AbstractModel):
 
     def _grid_measure_info(self, measure):
         """Return the description of the measure used to format the cells."""
-        digits = measure.get_digits(self.env) or (16, 2)
+        # ``get_digits`` only exists on Float/Monetary: an Integer measure
+        # (``color``, ``id``, ...) would raise AttributeError.
+        digits = (
+            measure.get_digits(self.env) if hasattr(measure, "get_digits") else None
+        )
+        digits = digits or (16, 0 if measure.type == "integer" else 2)
         return {
             "name": measure.name,
             "type": measure.type,
@@ -457,7 +480,7 @@ class Base(models.AbstractModel):
                     measure_field_name,
                 )
             )
-        records = self.search(domain)
+        records = self.search(domain, limit=1)
         if not records:
             raise UserError(
                 _(

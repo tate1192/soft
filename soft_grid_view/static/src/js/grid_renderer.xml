@@ -28,6 +28,8 @@
                     </button>
                 </div>
             </div>
+            <div t-if="model.state.truncated" class="o_soft_grid_notice"
+                 t-out="_t('Only the first %(limit)s rows are displayed.', { limit: model.state.rowLimit })"/>
             <div class="o_soft_grid_table_wrapper">
                 <table class="o_soft_grid_table" t-ref="table">
                     <thead>

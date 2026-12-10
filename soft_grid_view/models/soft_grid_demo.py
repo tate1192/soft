@@ -30,3 +30,4 @@ class SoftGridDemo(models.Model):
     )
     hours = fields.Float(default=0.0)
     planned_hours = fields.Float(string="Planned Hours")
+    tag_ids = fields.Many2many("res.partner.category", string="Tags")

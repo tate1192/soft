@@ -46,6 +46,8 @@ export class SoftGridModel extends Model {
             measure: { name: params.archInfo.measureField, type: "float", digits: 2 },
             loading: true,
             empty: true,
+            truncated: false,
+            rowLimit: 0,
         });
     }
 
@@ -103,6 +105,8 @@ export class SoftGridModel extends Model {
                 measure: data.measure,
                 range: data.range,
                 empty: data.empty,
+                truncated: data.truncated,
+                rowLimit: data.row_limit,
             });
         } finally {
             this.state.loading = false;

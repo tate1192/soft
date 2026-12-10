@@ -107,16 +107,24 @@ each cell carries the domain of the cell.
 * Rows are not collapsible (sections are not implemented).
 * `create_inline`, `display_empty` and `barchart_total` are accepted by the
   architecture but not implemented yet.
-* The whole period is loaded at once; there is no pagination of the rows.
+* The whole period is loaded at once. A single read returns at most
+  `GRID_ROW_LIMIT` rows (500 by default, `row_limit` argument); the answer
+  carries `truncated: true` and the client shows a notice when the matrix was
+  cut. There is no pager.
 * Aggregates are computed with `formatted_read_group`, so the measure field must
   be storable (or have a valid `aggregator`).
 * Only the light theme is themed: Odoo 19 Community has no dark mode.
 
-## Demo
+## Demo / reference model
 
-The module ships a demo model (`soft.grid.demo`) with two grids, available in
-*Settings > Technical > Grid Demo* (debug mode): one with date columns
+The module ships a small reference model, `soft.grid.demo`, with two grids
+available in *Settings > Technical > Grid Demo* (the menu is restricted to
+`base.group_no_one`, i.e. debug mode): one with date columns
 (day/week/month/year) and one with selection columns.
+
+This model, its access rules and its views are loaded with the module (not as
+demo data), because the automated tests need a concrete model to aggregate.
+It has no business effect: no menu outside debug mode, no data.
 
 ## Tests
 
