@@ -118,6 +118,15 @@ class BackupJob(models.Model):
         string='Backup Filename',
         help='Name of the generated backup file'
     )
+    attempt = fields.Integer(
+        string='Attempt',
+        default=1,
+        readonly=True,
+        copy=False,
+        help='How many times this job has been processed. A retry bumps it and '
+             'the filename carries a matching "_r<N>" suffix, so the earlier '
+             "attempt's stored file is never overwritten.",
+    )
     backup_size_mb = fields.Float(
         string='Backup Size (MB)',
         digits=(20, 6),
@@ -369,7 +378,18 @@ class BackupJob(models.Model):
             _logger.warning("Could not commit backup job progress: %s", e)
     
     def _generate_backup_filename(self):
-        """Generate a unique, filesystem-safe filename from the template."""
+        """Generate a unique, filesystem-safe filename from the template.
+
+        Template variables: ``{database}``, ``{timestamp}`` (UTC,
+        ``YYYYMMDD_HHMMSS``), ``{format}``, ``{config}``, ``{job}`` and
+        ``{attempt}``. When the template omits ``{timestamp}``, ``{job}`` or a
+        retry's ``{attempt}``, those parts are appended automatically so two
+        runs can never overwrite the same stored file.
+
+        The stamp is UTC on purpose: ``start_time`` and every other record
+        timestamp are UTC as well, so a filename can be matched against the
+        job list without applying the server's UTC offset.
+        """
         template = self.config_id.backup_name_template
         if template is None or template is False:
             template = '{database}_{timestamp}_{job}.{format}'
@@ -378,14 +398,19 @@ class BackupJob(models.Model):
         if '\x00' in template:
             raise UserError('Backup name template must not contain NUL bytes.')
 
-        timestamp = datetime.datetime.now().strftime('%Y_%m_%d_%H_%M_%S_%f')
+        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+            '%Y%m%d_%H%M%S'
+        )
         job_id = self.id if isinstance(self.id, int) and self.id > 0 else 'new'
+        attempt = self.attempt if isinstance(self.attempt, int) else 1
+        attempt = max(attempt, 1)
         variables = {
             'database': self.database_name,
             'timestamp': timestamp,
             'format': self.backup_format,
             'config': self.config_id.name,
             'job': str(job_id),
+            'attempt': str(attempt),
         }
 
         try:
@@ -401,7 +426,7 @@ class BackupJob(models.Model):
                 raise UserError(
                     'Unknown backup name template variable {%s}. '
                     'Available variables: {database}, {timestamp}, {job}, '
-                    '{format}, {config}.' % field_name
+                    '{format}, {config}, {attempt}.' % field_name
                 )
             if format_spec or conversion:
                 raise UserError(
@@ -420,6 +445,11 @@ class BackupJob(models.Model):
             suffix.append(timestamp)
         if 'job' not in field_names:
             suffix.append(str(job_id))
+        if attempt > 1 and 'attempt' not in field_names:
+            # Retries reuse this record (and therefore its id), so the attempt
+            # number is what keeps a second run from overwriting the first
+            # file when both land in the same second.
+            suffix.append(f'r{attempt}')
         if suffix:
             stem, extension = os.path.splitext(filename)
             filename = '%s_%s%s' % (stem, '_'.join(suffix), extension)
@@ -1605,9 +1635,11 @@ class BackupJob(models.Model):
         if self.status not in ['error', 'warning']:
             raise UserError("Can only retry failed or warning backups")
         
-        # Reset job status
+        # Reset job status. The attempt counter goes up so the regenerated
+        # filename differs from the previous attempt's file.
         self.write({
             'status': 'pending',
+            'attempt': (self.attempt or 1) + 1,
             'end_time': False,
             'error_message': False,
             'log_entries': False,

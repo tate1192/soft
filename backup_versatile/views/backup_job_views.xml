@@ -41,6 +41,7 @@
                             <field name="database_name"/>
                             <field name="backup_format"/>
                             <field name="backup_filename"/>
+                            <field name="attempt"/>
                         </group>
                         <group string="Timing">
                             <field name="start_time"/>

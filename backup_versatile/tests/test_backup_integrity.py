@@ -516,24 +516,69 @@ class TestBackupIntegrity(TransactionCase):
             'backup_format': 'zip',
         })
 
-    def test_default_filename_has_microseconds_and_job_identifier(self):
+    def _frozen_clock(self, fixed):
+        """Patch helper: a clock that records which timezone it was asked for."""
+        seen = {}
+
+        class FrozenDatetime:
+            @staticmethod
+            def now(tz=None):
+                seen['tz'] = tz
+                return fixed.replace(tzinfo=tz) if tz else fixed
+
+        return types.SimpleNamespace(
+            datetime=FrozenDatetime, timezone=datetime.timezone,
+        ), seen
+
+    def test_default_filename_stamp_is_utc_without_microseconds(self):
         job = self._persisted_job()
         fixed = datetime.datetime(2026, 11, 28, 12, 13, 14, 123456)
-        with patch.object(backup_job_module.datetime, 'datetime') as clock:
-            clock.now.return_value = fixed
+        fake_module, seen = self._frozen_clock(fixed)
+        with patch.object(backup_job_module, 'datetime', fake_module):
             filename = job._generate_backup_filename()
-        self.assertIn('2026_11_28_12_13_14_123456', filename)
-        self.assertIn('_%d.zip' % job.id, filename)
+        # UTC, not the server's local time: the record's start_time is UTC.
+        self.assertIs(seen['tz'], datetime.timezone.utc)
+        self.assertIn('20261128_121314', filename)
+        self.assertNotIn('123456', filename)
+        self.assertIn(f'_{job.id}.zip', filename)
 
-    def test_same_microsecond_still_produces_unique_job_filenames(self):
+    def test_same_second_still_produces_unique_job_filenames(self):
         first = self._persisted_job()
         second = self._persisted_job()
-        fixed = datetime.datetime(2026, 11, 28, 12, 13, 14, 123456)
-        with patch.object(backup_job_module.datetime, 'datetime') as clock:
-            clock.now.return_value = fixed
+        fixed = datetime.datetime(2026, 11, 28, 12, 13, 14)
+        fake_module, _seen = self._frozen_clock(fixed)
+        with patch.object(backup_job_module, 'datetime', fake_module):
             first_name = first._generate_backup_filename()
             second_name = second._generate_backup_filename()
         self.assertNotEqual(first_name, second_name)
+
+    def test_retry_marker_keeps_both_attempt_filenames_apart(self):
+        job = self._persisted_job()
+        fixed = datetime.datetime(2026, 11, 28, 12, 13, 14)
+        fake_module, _seen = self._frozen_clock(fixed)
+        with patch.object(backup_job_module, 'datetime', fake_module):
+            first_name = job._generate_backup_filename()
+            job.write({'attempt': 2})
+            second_name = job._generate_backup_filename()
+        self.assertIn(f'_{job.id}.zip', first_name)
+        self.assertIn(f'_{job.id}_r2.zip', second_name)
+        self.assertNotEqual(first_name, second_name)
+
+    def test_retry_backup_bumps_the_attempt_counter(self):
+        job = self._persisted_job()
+        job.write({'status': 'error'})
+        with patch.object(type(job), '_process_backup', lambda *a, **k: True):
+            job.retry_backup()
+        self.assertEqual(job.attempt, 2)
+
+    def test_attempt_variable_is_usable_in_the_template(self):
+        job = self._persisted_job('{database}-a{attempt}.{format}')
+        fixed = datetime.datetime(2026, 11, 28, 12, 13, 14)
+        fake_module, _seen = self._frozen_clock(fixed)
+        with patch.object(backup_job_module, 'datetime', fake_module):
+            filename = job._generate_backup_filename()
+        self.assertTrue(filename.startswith('test_db-a1'), filename)
+        self.assertTrue(filename.endswith('.zip'), filename)
 
     def test_job_template_variable_is_exposed(self):
         job = self._persisted_job('{database}_{job}.{format}')

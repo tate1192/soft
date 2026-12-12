@@ -991,6 +991,17 @@ msgid "Hostname/IP"
 msgstr "Sunucu Adı/IP"
 
 #. module: backup_versatile
+#: model:ir.model.fields,help:backup_versatile.field_backup_job__attempt
+msgid ""
+"How many times this job has been processed. A retry bumps it and the filename"
+" carries a matching \"_r<N>\" suffix, so the earlier attempt's stored file is"
+" never overwritten."
+msgstr ""
+"Bu işin kaç kez işlendiği. Yeniden deneme bu sayacı artırır ve dosya adına "
+"\"_r<N>\" eki gelir; böylece önceki denemenin dosyası hiçbir zaman üzerine "
+"yazılmaz."
+
+#. module: backup_versatile
 #: model:ir.model.fields,help:backup_versatile.field_backup_job__backup_size_human
 msgid "Human-readable backup file size"
 msgstr "Okunabilir yedek dosyası boyutu"
@@ -1955,11 +1966,17 @@ msgstr "Hedef bulut depolama servis türü"
 #. module: backup_versatile
 #: model:ir.model.fields,help:backup_versatile.field_backup_config__backup_name_template
 msgid ""
-"Template for backup filenames. Available variables: {database}, {timestamp},"
-" {format}"
+"Template for backup filenames. Available variables: {database}, {timestamp}"
+" (UTC, YYYYMMDD_HHMMSS), {format}, {config}, {job} and {attempt}. Whatever the"
+" template leaves out -- {timestamp}, {job}, and a retry's attempt marker "
+"\"_r<N>\" -- is appended to the name automatically so two runs never "
+"overwrite each other."
 msgstr ""
 "Yedek dosya adları için şablon. Kullanılabilir değişkenler: {database}, "
-"{timestamp}, {format}"
+"{timestamp} (UTC, YYYYMMDD_HHMMSS), {format}, {config}, {job} ve {attempt}. "
+"Şablonun dışarıda bıraktığı kısımlar -- {timestamp}, {job} ve yeniden "
+"denemelerdeki \"_r<N>\" işareti -- ada otomatik eklenir; böylece iki "
+"çalıştırma birbirinin dosyasının üzerine yazmaz."
 
 #. module: backup_versatile
 #: model_terms:ir.ui.view,arch_db:backup_versatile.view_backup_provider_cloud_form

@@ -949,6 +949,14 @@ msgid "Hostname/IP"
 msgstr ""
 
 #. module: backup_versatile
+#: model:ir.model.fields,help:backup_versatile.field_backup_job__attempt
+msgid ""
+"How many times this job has been processed. A retry bumps it and the filename"
+" carries a matching \"_r<N>\" suffix, so the earlier attempt's stored file is"
+" never overwritten."
+msgstr ""
+
+#. module: backup_versatile
 #: model:ir.model.fields,help:backup_versatile.field_backup_job__backup_size_human
 msgid "Human-readable backup file size"
 msgstr ""
@@ -1881,8 +1889,11 @@ msgstr ""
 #. module: backup_versatile
 #: model:ir.model.fields,help:backup_versatile.field_backup_config__backup_name_template
 msgid ""
-"Template for backup filenames. Available variables: {database}, {timestamp},"
-" {format}"
+"Template for backup filenames. Available variables: {database}, {timestamp}"
+" (UTC, YYYYMMDD_HHMMSS), {format}, {config}, {job} and {attempt}. Whatever the"
+" template leaves out -- {timestamp}, {job}, and a retry's attempt marker "
+"\"_r<N>\" -- is appended to the name automatically so two runs never "
+"overwrite each other."
 msgstr ""
 
 #. module: backup_versatile

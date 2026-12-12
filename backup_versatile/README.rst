@@ -24,6 +24,23 @@ Formats
     A PostgreSQL custom-format ``pg_dump`` file: compact, SQL/data only, no
     attachments. Restore it with ``pg_restore``.
 
+Filenames
+---------
+
+The stored file is named from the configuration's ``backup_name_template``,
+by default ``{database}_{timestamp}.{format}``. Available variables:
+``{database}``, ``{timestamp}`` (UTC, ``YYYYMMDD_HHMMSS``), ``{format}``,
+``{config}``, ``{job}`` and ``{attempt}``. Whatever the template leaves out is
+appended automatically — ``{timestamp}``, then the job id, then, on a retry,
+``_r<N>`` — so two runs of the same configuration can never overwrite each
+other's file::
+
+    kervan_v19_20261128_121314_42.zip
+    kervan_v19_20261128_121314_42_r2.zip     # retry of job 42
+
+The stamp is UTC like every other timestamp on the record, so a filename can be
+matched against the job list without applying the server's UTC offset.
+
 Providers
 =========
 
@@ -109,7 +126,7 @@ active and has at least one active provider.
 Tests
 =====
 
-``tests/`` holds 211 test methods in nineteen files: file filtering, encryption,
+``tests/`` holds 218 test methods in twenty files: file filtering, encryption,
 key management, path safety, provider preflight, database preflight, the rclone
 command line, RPC security, the restore guard, restore safety, atomic uploads,
 backup integrity, retention policy, retention/artifact ownership, the paramiko

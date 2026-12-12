@@ -102,7 +102,11 @@ class BackupConfig(models.Model):
     backup_name_template = fields.Char(
         string='Backup Name Template',
         default='{database}_{timestamp}.{format}',
-        help='Template for backup filenames. Available variables: {database}, {timestamp}, {format}'
+        help='Template for backup filenames. Available variables: {database}, '
+             '{timestamp} (UTC, YYYYMMDD_HHMMSS), {format}, {config}, {job} and '
+             '{attempt}. Whatever the template leaves out -- {timestamp}, '
+             '{job}, and a retry\'s attempt marker "_r<N>" -- is appended to '
+             'the name automatically so two runs never overwrite each other.'
     )
     verify_backups = fields.Boolean(
         string='Verify Backup Integrity',
