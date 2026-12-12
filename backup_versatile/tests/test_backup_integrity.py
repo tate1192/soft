@@ -538,7 +538,7 @@ class TestBackupIntegrity(TransactionCase):
             filename = job._generate_backup_filename()
         # UTC, not the server's local time: the record's start_time is UTC.
         self.assertIs(seen['tz'], datetime.timezone.utc)
-        self.assertIn('20261128_121314', filename)
+        self.assertIn('2026-11-28_12-13-14', filename)
         self.assertNotIn('123456', filename)
         self.assertIn(f'_{job.id}.zip', filename)
 

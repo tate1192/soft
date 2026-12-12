@@ -29,14 +29,14 @@ Filenames
 
 The stored file is named from the configuration's ``backup_name_template``,
 by default ``{database}_{timestamp}.{format}``. Available variables:
-``{database}``, ``{timestamp}`` (UTC, ``YYYYMMDD_HHMMSS``), ``{format}``,
+``{database}``, ``{timestamp}`` (UTC, ``YYYY-MM-DD_HH-MM-SS``), ``{format}``,
 ``{config}``, ``{job}`` and ``{attempt}``. Whatever the template leaves out is
 appended automatically — ``{timestamp}``, then the job id, then, on a retry,
 ``_r<N>`` — so two runs of the same configuration can never overwrite each
 other's file::
 
-    kervan_v19_20261128_121314_42.zip
-    kervan_v19_20261128_121314_42_r2.zip     # retry of job 42
+    kervan_v19_2026-11-28_12-13-14_42.zip
+    kervan_v19_2026-11-28_12-13-14_42_r2.zip     # retry of job 42
 
 The stamp is UTC like every other timestamp on the record, so a filename can be
 matched against the job list without applying the server's UTC offset.

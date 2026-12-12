@@ -381,7 +381,7 @@ class BackupJob(models.Model):
         """Generate a unique, filesystem-safe filename from the template.
 
         Template variables: ``{database}``, ``{timestamp}`` (UTC,
-        ``YYYYMMDD_HHMMSS``), ``{format}``, ``{config}``, ``{job}`` and
+        ``YYYY-MM-DD_HH-MM-SS``), ``{format}``, ``{config}``, ``{job}`` and
         ``{attempt}``. When the template omits ``{timestamp}``, ``{job}`` or a
         retry's ``{attempt}``, those parts are appended automatically so two
         runs can never overwrite the same stored file.
@@ -399,7 +399,7 @@ class BackupJob(models.Model):
             raise UserError('Backup name template must not contain NUL bytes.')
 
         timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
-            '%Y%m%d_%H%M%S'
+            '%Y-%m-%d_%H-%M-%S'
         )
         job_id = self.id if isinstance(self.id, int) and self.id > 0 else 'new'
         attempt = self.attempt if isinstance(self.attempt, int) else 1

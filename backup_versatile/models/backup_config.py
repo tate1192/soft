@@ -105,7 +105,7 @@ class BackupConfig(models.Model):
         string='Backup Name Template',
         default='{database}_{timestamp}.{format}',
         help='Template for backup filenames. Available variables: {database}, '
-             '{timestamp} (UTC, YYYYMMDD_HHMMSS), {format}, {config}, {job} and '
+             '{timestamp} (UTC, YYYY-MM-DD_HH-MM-SS), {format}, {config}, {job} and '
              '{attempt}. Whatever the template leaves out -- {timestamp}, '
              '{job}, and a retry\'s attempt marker "_r<N>" -- is appended to '
              'the name automatically so two runs never overwrite each other.'
