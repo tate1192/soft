@@ -45,7 +45,10 @@ jobs:
             exit 0
           fi
           echo "$files"
-          echo "$files" | xargs ruff check --no-fix
+          # Ratchet: yeni ihlal kirmizi, dosyadaki mevcut borc (.ruff-baseline.json)
+          # serbest. Borc azalirsa betik baseline'i dusurmeyi hatirlatir.
+          mapfile -t flist <<< "$files"
+          python3 scripts/ruff_baseline.py --check "${flist[@]}"
       - name: Tum repoda lint (bilgi amacli, bloklamaz)
         continue-on-error: true
         run: ruff check --no-fix .
