@@ -23,6 +23,7 @@ from odoo.addons.backup_versatile.models.backup_job import (
     _ENCRYPTION_TAG_SIZE,
     _ENCRYPTION_V2_HEADER,
     _ENCRYPTION_VERSION,
+    _FILENAME_MAX_BYTES,
     _PG_STDERR_LIMIT,
     CRYPTOGRAPHY_AVAILABLE,
 )
@@ -836,6 +837,56 @@ class TestBackupIntegrity(TransactionCase):
 
         stem, extension = os.path.splitext(base_name)
         self.assertEqual(suffixed, f"{stem}_2{extension}")
+
+    def test_suffix_keeps_a_long_name_within_the_byte_limit(self):
+        directory = tempfile.mkdtemp(prefix="bv_collision_")
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        job, _config, _provider = self._job_with_local_provider(directory)
+
+        name = "a" * (_FILENAME_MAX_BYTES - len(".zip")) + ".zip"
+        self.assertEqual(len(name.encode("utf-8")), _FILENAME_MAX_BYTES)
+        with patch.object(
+            type(job),
+            "_filename_is_taken",
+            lambda _self, candidate: candidate == name,
+        ):
+            suffixed = job._unique_backup_filename(name)
+
+        # The suffix is added after the sanitizer accepted the name, so the
+        # byte limit has to hold again: 255 bytes + "_2" is ENAMETOOLONG.
+        self.assertLessEqual(len(suffixed.encode("utf-8")), _FILENAME_MAX_BYTES)
+        self.assertTrue(suffixed.endswith("_2.zip"), suffixed)
+        self.assertNotEqual(suffixed, name)
+
+    def test_truncate_utf8_stops_at_a_character_boundary(self):
+        # "ü" is two bytes: cutting at 5 bytes must drop the half character.
+        self.assertEqual(backup_job_module._truncate_utf8("ü" * 4, 5), "üü")
+        self.assertEqual(backup_job_module._truncate_utf8("abcd", 4), "abcd")
+        self.assertEqual(backup_job_module._truncate_utf8("abcd", 10), "abcd")
+
+    def test_archived_artifact_does_not_force_a_suffix(self):
+        directory = tempfile.mkdtemp(prefix="bv_collision_")
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        job, config, provider = self._job_with_local_provider(directory)
+
+        fixed = datetime.datetime(2026, 11, 28, 12, 13, 14)
+        fake_module, _seen = self._frozen_clock(fixed)
+        with patch.object(backup_job_module, "datetime", fake_module):
+            base_name = job._generate_backup_filename()
+            artifact = self.env["backup.artifact"].create(
+                {
+                    "config_id": config.id,
+                    "provider_model": provider._name,
+                    "provider_id": provider.id,
+                    "filename": base_name,
+                }
+            )
+            # Retention archives the row and deletes the file: the name is free
+            # again, so the next run must reuse it instead of inventing "_2".
+            artifact.write({"active": False})
+            again = job._generate_backup_filename()
+
+        self.assertEqual(again, base_name)
 
     def test_invalid_filename_templates_are_rejected(self):
         job = self._persisted_job()

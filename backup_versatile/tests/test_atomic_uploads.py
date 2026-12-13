@@ -50,6 +50,20 @@ class TestLocalAtomicUpload(TransactionCase):
         os.chmod(source_path, 0o644)
         return source_path
 
+    def test_upload_accepts_a_name_at_the_byte_limit(self):
+        target_dir = self._temp_dir()
+        provider = self._provider(target_dir)
+        source_path = self._source()
+
+        filename = "a" * (255 - len(".zip")) + ".zip"
+        self.assertEqual(len(filename.encode("utf-8")), 255)
+        result = provider.upload_backup(source_path, filename)
+
+        # The temp file used to be named ".<target>.<random>.part": 262 bytes
+        # for a 255-byte target, i.e. ENAMETOOLONG after the dump was done.
+        self.assertTrue(result["success"], result["message"])
+        self.assertEqual(sorted(os.listdir(target_dir)), [filename])
+
     def test_upload_is_verified_and_published_with_mode_0600(self):
         target_dir = self._temp_dir()
         provider = self._provider(target_dir)

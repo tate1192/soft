@@ -306,6 +306,24 @@ class TestSftpParamikoProvider(TransactionCase):
         second_part = sftp.put.call_args_list[1].args[1]
         self.assertNotEqual(first_part, second_part)
 
+    def test_partial_name_does_not_embed_the_backup_name(self):
+        provider = self._provider()
+        long_name = "a" * (255 - len(".zip")) + ".zip"
+        with tempfile.NamedTemporaryFile(suffix=".zip") as local:
+            local.write(b"w" * 32)
+            local.flush()
+            sftp = MagicMock()
+            sftp.stat.return_value = MagicMock(st_size=32, st_mode=0o100600)
+            with self._use_session(sftp):
+                result = provider.upload_backup(local.name, long_name)
+        # ".<name>.<uuid32>.part" was 294 bytes for a 255-byte name: the upload
+        # failed on the remote NAME_MAX after the dump had already been taken.
+        self.assertTrue(result["success"], result["message"])
+        part_path = sftp.put.call_args.args[1]
+        component = part_path.rsplit("/", 1)[-1]
+        self.assertLessEqual(len(component.encode("utf-8")), 64)
+        self.assertNotIn(long_name, part_path)
+
     def test_download_missing_remote_file(self):
         provider = self._provider()
         sftp = MagicMock()

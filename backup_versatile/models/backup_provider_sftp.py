@@ -303,9 +303,14 @@ class BackupProviderSftp(models.Model):
                 self.remote_directory.rstrip("/"),
                 remote_filename,
             )
-            part_path = "{}/.{}.{}.part".format(
+            # The partial name must not embed the target name: the remote
+            # NAME_MAX counts the whole component, and ``.<name>.<uuid>.part``
+            # exceeded 255 bytes long before the backup name itself did. A
+            # short, unique prefix keeps the upload independent of the name
+            # length and still never exposes a half-transferred file under the
+            # final name.
+            part_path = "{}/.bv-temp-{}.part".format(
                 self.remote_directory.rstrip("/"),
-                remote_filename,
                 uuid.uuid4().hex,
             )
 

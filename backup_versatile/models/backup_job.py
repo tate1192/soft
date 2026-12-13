@@ -52,6 +52,19 @@ _FILENAME_MAX_BYTES = 255
 _FILENAME_SUFFIX_LIMIT = 100
 
 
+def _truncate_utf8(text, max_bytes):
+    """Trim ``text`` to at most ``max_bytes`` UTF-8 bytes.
+
+    ``NAME_MAX`` counts bytes, not characters, so a byte slice can land inside
+    a multi-byte character. Decoding with ``ignore`` drops that partial
+    sequence instead of producing a name the filesystem cannot encode.
+    """
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return text
+    return encoded[:max_bytes].decode("utf-8", "ignore")
+
+
 class BackupJob(models.Model):
     """
     Backup job model representing individual backup executions.
@@ -476,7 +489,16 @@ class BackupJob(models.Model):
 
         stem, extension = os.path.splitext(filename)
         for index in range(2, _FILENAME_SUFFIX_LIMIT):
-            candidate = f"{stem}_{index}{extension}"
+            marker = f"_{index}"
+            # The suffix is added after ``_sanitize_filename`` accepted the
+            # name, so the limit has to be re-checked here: 255 bytes plus
+            # ``_2`` is a name the filesystem rejects (ENAMETOOLONG). Trim the
+            # stem per candidate instead — the marker grows with the index.
+            budget = _FILENAME_MAX_BYTES - len((marker + extension).encode("utf-8"))
+            trimmed_stem = _truncate_utf8(stem, budget) if budget > 0 else ""
+            if not trimmed_stem.strip("._"):
+                continue
+            candidate = f"{trimmed_stem}{marker}{extension}"
             if not self._filename_is_taken(candidate):
                 return candidate
 

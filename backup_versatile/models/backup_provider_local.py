@@ -155,9 +155,13 @@ class BackupProviderLocal(models.Model):
             # The temporary file must be in the target directory so os.replace
             # is atomic. mkstemp creates it with mode 0600 and a unique name;
             # the final filename never exposes a partially copied dump.
+            # The temp name is deliberately independent of the target name:
+            # NAME_MAX counts the whole component, so embedding a 255-byte
+            # backup name here made the upload fail with ENAMETOOLONG after the
+            # dump had already been taken.
             with open(backup_file_path, "rb") as source_file:
                 file_descriptor, temp_path = tempfile.mkstemp(
-                    prefix=f".{remote_filename}.",
+                    prefix=".bv-temp-",
                     suffix=".part",
                     dir=target_dir,
                 )
