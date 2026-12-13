@@ -11,6 +11,7 @@ import types
 import zipfile
 from unittest.mock import MagicMock, patch
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
@@ -608,6 +609,41 @@ class TestBackupIntegrity(TransactionCase):
         self.assertFalse(job._claim_for_retry())
         self.assertEqual(job.status, 'success')
         self.assertEqual(job.attempt, 1)
+
+    def test_claim_restamps_the_start_time(self):
+        job = self._persisted_job()
+        stale = fields.Datetime.now() - datetime.timedelta(hours=7)
+        job.write({'status': 'error', 'start_time': stale})
+        self.assertTrue(job._claim_for_retry())
+        self.assertGreater(
+            job.start_time, stale + datetime.timedelta(hours=6),
+            'The claim must age the run from the retry, not from the failure '
+            'it replaces.',
+        )
+
+    def test_retry_of_an_old_failure_survives_the_interrupted_sweep(self):
+        job = self._persisted_job()
+        stale = fields.Datetime.now() - datetime.timedelta(hours=7)
+        job.write({'status': 'error', 'start_time': stale})
+        with patch.object(type(job), '_process_backup', lambda *a, **k: True):
+            job.retry_backup()
+        self.env['backup.job']._cleanup_stuck_jobs()
+        job.invalidate_recordset()
+        # Regression: the sweep used to see the original failure's start_time
+        # and turn the freshly retried run into 'interrupted'.
+        self.assertEqual(job.status, 'running')
+        self.assertFalse(job.error_message)
+
+    def test_sweep_still_catches_a_genuinely_stuck_run(self):
+        job = self._persisted_job()
+        job.write({
+            'status': 'running',
+            'start_time': fields.Datetime.now() - datetime.timedelta(hours=7),
+        })
+        self.env['backup.job']._cleanup_stuck_jobs()
+        job.invalidate_recordset()
+        self.assertEqual(job.status, 'error')
+        self.assertIn('interrupted', job.error_message)
 
     def test_claim_clears_the_previous_attempt_output(self):
         job = self._persisted_job()

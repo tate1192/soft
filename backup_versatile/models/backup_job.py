@@ -1721,6 +1721,12 @@ class BackupJob(models.Model):
         A caller whose ORM cache still shows ``error`` therefore cannot win:
         the status read in ``retry_backup`` only picks the error message, the
         database decides whether the claim is granted.
+
+        ``start_time`` is re-stamped here so the run is aged from the retry,
+        not from the failed attempt it replaces: ``_cleanup_stuck_jobs``
+        compares ``start_time`` against a six hour cutoff and used to mark a
+        retry as "interrupted" while it was legitimately running, whenever the
+        original failure was older than that cutoff.
         """
         self.ensure_one()
         # Any pending ORM write in this transaction (a test setting the status,
@@ -1731,6 +1737,7 @@ class BackupJob(models.Model):
             UPDATE backup_job
                SET status = 'running',
                    attempt = attempt + 1,
+                   start_time = %s,
                    end_time = NULL,
                    error_message = NULL,
                    log_entries = NULL,
@@ -1741,7 +1748,7 @@ class BackupJob(models.Model):
                AND status IN ('error', 'warning')
             RETURNING attempt
             """,
-            (self.id,),
+            (fields.Datetime.now(), self.id),
         )
         claimed = self.env.cr.fetchone() is not None
         self.invalidate_recordset()
