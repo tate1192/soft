@@ -50,13 +50,13 @@ class BackupProviderAbstract(models.AbstractModel):
                 provider_type_field = record._fields.get('provider_type')
                 if provider_type_field and hasattr(provider_type_field, 'selection'):
                     provider_type_name = dict(provider_type_field.selection).get(record.provider_type, record.provider_type)
-                    record.display_name = "%s (%s)" % (record.name, provider_type_name)
+                    record.display_name = f"{record.name} ({provider_type_name})"
                 else:
-                    record.display_name = "%s (%s)" % (record.name, record.provider_type)
+                    record.display_name = f"{record.name} ({record.provider_type})"
             elif record.name:
                 record.display_name = record.name
             else:
-                record.display_name = ("Provider #%s" % record.id) if record.id else "New Provider"
+                record.display_name = (f"Provider #{record.id}") if record.id else "New Provider"
 
     # Abstract methods that must be implemented by concrete providers
     @api.private
@@ -80,7 +80,7 @@ class BackupProviderAbstract(models.AbstractModel):
     def _provider_result_key(self):
         """Return the stable provider identity used in job result mappings."""
         self.ensure_one()
-        return '%s,%s' % (self._name, self.id)
+        return f'{self._name},{self.id}'
 
     def test_connection_action(self):
         """

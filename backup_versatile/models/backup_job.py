@@ -417,7 +417,7 @@ class BackupJob(models.Model):
         try:
             parts = list(string.Formatter().parse(template))
         except ValueError as e:
-            raise UserError('Invalid backup name template: %s' % e)
+            raise UserError(f'Invalid backup name template: {e}') from e
 
         field_names = set()
         for _literal, field_name, format_spec, conversion in parts:
@@ -425,9 +425,9 @@ class BackupJob(models.Model):
                 continue
             if not field_name or field_name not in variables:
                 raise UserError(
-                    'Unknown backup name template variable {%s}. '
+                    f'Unknown backup name template variable {{{field_name}}}. '
                     'Available variables: {database}, {timestamp}, {job}, '
-                    '{format}, {config}, {attempt}.' % field_name
+                    '{format}, {config}, {attempt}.'
                 )
             if format_spec or conversion:
                 raise UserError(
@@ -453,7 +453,7 @@ class BackupJob(models.Model):
             suffix.append(f'r{attempt}')
         if suffix:
             stem, extension = os.path.splitext(filename)
-            filename = '%s_%s%s' % (stem, '_'.join(suffix), extension)
+            filename = '{}_{}{}'.format(stem, '_'.join(suffix), extension)
 
         return self._unique_backup_filename(self._sanitize_filename(filename))
 
@@ -548,7 +548,7 @@ class BackupJob(models.Model):
             self._log(f"Backup file created successfully: {backup_file_path}")
             return backup_file_path, filestore_problems
         except Exception as e:
-            raise UserError(f"Failed to create backup file: {self._format_backup_error(e)}")
+            raise UserError(f"Failed to create backup file: {self._format_backup_error(e)}") from e
 
     @staticmethod
     def _format_backup_error(e):
@@ -615,7 +615,7 @@ class BackupJob(models.Model):
             return problems
         except Exception as e:
             self._log(f"Database dump failed: {str(e)}")
-            raise UserError(f"Database backup failed: {str(e)}")
+            raise UserError(f"Database backup failed: {str(e)}") from e
 
     # ------------------------------------------------------------------
     # Internal dump helpers (mirror odoo.service.db without decorator)
@@ -646,9 +646,9 @@ class BackupJob(models.Model):
         if not isinstance(path, str) or not path:
             raise UserError('Invalid empty filestore path in attachment metadata.')
         if '\x00' in path or '\\' in path or ':' in path:
-            raise UserError('Invalid filestore path in attachment metadata: %r' % path)
+            raise UserError(f'Invalid filestore path in attachment metadata: {path!r}')
         if path.startswith('/') or any(part in ('', '.', '..') for part in path.split('/')):
-            raise UserError('Invalid filestore path in attachment metadata: %r' % path)
+            raise UserError(f'Invalid filestore path in attachment metadata: {path!r}')
         return path
 
     def _get_filestore_manifest(self, cr):
@@ -718,7 +718,7 @@ class BackupJob(models.Model):
             if not isinstance(size, int) or isinstance(size, bool) or size < 0:
                 raise UserError('Invalid filestore file size in backup manifest.')
             if path in expected:
-                raise UserError('Duplicate filestore path in backup manifest: %s' % path)
+                raise UserError(f'Duplicate filestore path in backup manifest: {path}')
             expected[path] = size
 
         if file_count != len(expected):
@@ -865,7 +865,7 @@ class BackupJob(models.Model):
         """
         filestore = odoo.tools.config.filestore(db_name)
         if os.path.islink(filestore):
-            raise UserError('Filestore root is an unsupported symbolic link: %s' % filestore)
+            raise UserError(f'Filestore root is an unsupported symbolic link: {filestore}')
         with open(os.path.join(dump_dir, 'manifest.json')) as manifest_file:
             manifest = json.load(manifest_file)
         filestore_metadata = manifest.get('filestore')
@@ -911,12 +911,11 @@ class BackupJob(models.Model):
                         self._validate_filestore_path(relative)
                         if os.path.islink(fpath):
                             raise UserError(
-                                'Filestore contains an unsupported symbolic link: %s'
-                                % fpath
+                                f'Filestore contains an unsupported symbolic link: {fpath}'
                             )
                         file_stat = os.stat(fpath)
                         if not stat.S_ISREG(file_stat.st_mode):
-                            raise UserError('Filestore entry is not a regular file: %s' % fpath)
+                            raise UserError(f'Filestore entry is not a regular file: {fpath}')
                         arcname = 'filestore/' + relative
                         try:
                             zf.write(fpath, arcname)
@@ -1005,7 +1004,7 @@ class BackupJob(models.Model):
             self.verification_status = 'failed'
             self.verification_details = f"Verification failed: {e}"
             self._log(f"Backup integrity verification failed: {e}")
-            raise UserError(f"Backup verification failed: {e}")
+            raise UserError(f"Backup verification failed: {e}") from e
     
     def _verify_zip_backup(self, backup_file_path):
         """Verify ZIP backup integrity."""
@@ -1015,7 +1014,7 @@ class BackupJob(models.Model):
                 # first corrupt entry, or None when all CRCs are valid.
                 bad_file = zip_file.testzip()
                 if bad_file:
-                    raise UserError("Corrupt entry in ZIP backup: %s" % bad_file)
+                    raise UserError(f"Corrupt entry in ZIP backup: {bad_file}")
                 
                 # Check required files
                 file_list = zip_file.namelist()
@@ -1042,7 +1041,7 @@ class BackupJob(models.Model):
                             info.filename[len('filestore/'):]
                         )
                         if path in archived:
-                            raise UserError('Duplicate filestore entry in ZIP: %s' % path)
+                            raise UserError(f'Duplicate filestore entry in ZIP: {path}')
                         archived[path] = info.file_size
 
                     if len(archived) != filestore_metadata['file_count']:
@@ -1053,14 +1052,12 @@ class BackupJob(models.Model):
                     missing = sorted(set(expected) - set(archived))
                     if missing:
                         raise UserError(
-                            'ZIP backup is missing expected filestore file(s): %s'
-                            % ', '.join(missing[:10])
+                            'ZIP backup is missing expected filestore file(s): {}'.format(', '.join(missing[:10]))
                         )
                     unexpected = sorted(set(archived) - set(expected))
                     if unexpected:
                         raise UserError(
-                            'ZIP backup contains unexpected filestore file(s): %s'
-                            % ', '.join(unexpected[:10])
+                            'ZIP backup contains unexpected filestore file(s): {}'.format(', '.join(unexpected[:10]))
                         )
                     wrong_size = [
                         path for path in expected
@@ -1068,13 +1065,12 @@ class BackupJob(models.Model):
                     ]
                     if wrong_size:
                         raise UserError(
-                            'ZIP filestore file size mismatch for: %s'
-                            % ', '.join(sorted(wrong_size)[:10])
+                            'ZIP filestore file size mismatch for: {}'.format(', '.join(sorted(wrong_size)[:10]))
                         )
         except zipfile.BadZipFile:
-            raise UserError("Backup file is not a valid ZIP archive")
+            raise UserError("Backup file is not a valid ZIP archive") from None
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
-            raise UserError("Invalid manifest in ZIP backup: %s" % e)
+            raise UserError(f"Invalid manifest in ZIP backup: {e}") from e
     
     def _verify_dump_backup(self, backup_file_path):
         """Verify a PostgreSQL custom dump with ``pg_restore --list``."""
@@ -1107,13 +1103,13 @@ class BackupJob(models.Model):
                         'pg_restore --list failed with exit code %d%s'
                         % (
                             result.returncode,
-                            ': %s' % detail if detail else '.',
+                            f': {detail}' if detail else '.',
                         )
                     )
         except UserError:
             raise
         except Exception as e:
-            raise UserError("Failed to verify dump file: %s" % e)
+            raise UserError(f"Failed to verify dump file: {e}") from e
     
     def _preflight_database(self):
         """Raise before the dump when the configured database is missing.
@@ -1145,19 +1141,17 @@ class BackupJob(models.Model):
             (self.database_name,))
         if self.env.cr.fetchone():
             self._log(
-                "Pre-flight check passed for database '%s'"
-                % self.database_name)
+                f"Pre-flight check passed for database '{self.database_name}'")
             return True
 
         hint = ''
         served = self.env.cr.dbname
         if self.database_name != served:
             hint = (" This configuration was created on another database — "
-                    "this instance serves '%s'." % served)
+                    f"this instance serves '{served}'.")
         raise UserError(
-            "Database '%s' does not exist on this server.%s Update the "
-            "'Database Name' field on the backup configuration."
-            % (self.database_name, hint))
+            f"Database '{self.database_name}' does not exist on this server.{hint} Update the "
+            "'Database Name' field on the backup configuration.")
 
     def _preflight_providers(self):
         """Raise before the dump if any configured provider is not usable.
@@ -1172,12 +1166,10 @@ class BackupJob(models.Model):
             result = provider._preflight_check()
             if not result.get('success'):
                 raise UserError(
-                    "Storage provider '%s' is not ready: %s"
-                    % (provider.name, result.get('message') or 'unknown reason')
+                    "Storage provider '{}' is not ready: {}".format(provider.name, result.get('message') or 'unknown reason')
                 )
             self._log(
-                "Pre-flight check passed for provider '%s' -> %s"
-                % (provider.name, result.get('message') or 'ready')
+                "Pre-flight check passed for provider '{}' -> {}".format(provider.name, result.get('message') or 'ready')
             )
 
         return True
@@ -1199,7 +1191,7 @@ class BackupJob(models.Model):
         try:
             key = base64.b64decode(key_raw, validate=True)
         except Exception as e:
-            raise UserError('Invalid encryption key (not valid base64): %s' % e)
+            raise UserError(f'Invalid encryption key (not valid base64): {e}') from e
         if len(key) != 32:
             raise UserError(
                 'Encryption key must be exactly 32 bytes '
@@ -1299,9 +1291,9 @@ class BackupJob(models.Model):
                 os.unlink(temp_path)
             if isinstance(e, UserError):
                 raise
-            raise UserError('Encryption failed: %s' % e)
+            raise UserError(f'Encryption failed: {e}') from e
 
-        self._log('Encryption complete: %s' % enc_path)
+        self._log(f'Encryption complete: {enc_path}')
         return enc_path
 
     @staticmethod
@@ -1444,7 +1436,7 @@ class BackupJob(models.Model):
         helper = getattr(provider, '_provider_result_key', None)
         if callable(helper):
             return helper()
-        return '%s:%s' % (provider._name, provider.id)
+        return f'{provider._name}:{provider.id}'
 
     def _upload_to_providers_sequential(self, backup_file_path, providers):
         """Upload to providers sequentially."""
@@ -1452,7 +1444,7 @@ class BackupJob(models.Model):
         
         for provider in providers:
             destination = provider._get_destination_path()
-            label = "%s -> %s" % (provider.name, destination) if destination else provider.name
+            label = f"{provider.name} -> {destination}" if destination else provider.name
             self._log(f"Uploading to provider: {label}")
             
             try:
@@ -1763,7 +1755,7 @@ class BackupJob(models.Model):
         try:
             results = json.loads(self.provider_results)
             formatted_results = json.dumps(results, indent=2)
-        except:
+        except Exception:
             formatted_results = self.provider_results
         
         return {

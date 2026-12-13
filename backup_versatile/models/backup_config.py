@@ -286,7 +286,7 @@ class BackupConfig(models.Model):
                 if len(key) != 32:
                     raise UserError('Encryption key must be exactly 32 bytes.')
             except Exception as e:
-                raise UserError('Invalid encryption key: %s' % e)
+                raise UserError(f'Invalid encryption key: {e}') from e
         
         # Create backup job
         is_manual = self.env.context.get('manual_execution', True)
@@ -474,7 +474,7 @@ class BackupConfig(models.Model):
                 }
             }
         except Exception as e:
-            raise UserError('Failed to generate encryption key: %s' % e)
+            raise UserError(f'Failed to generate encryption key: {e}') from e
     
     def test_retention_policy(self):
         """Test retention policy without actually deleting backups."""
@@ -722,7 +722,7 @@ class BackupConfig(models.Model):
 
         canonical_keys = (
             provider._provider_result_key(),
-            '%s:%s' % (provider._name, provider.id),
+            f'{provider._name}:{provider.id}',
         )
         for key in canonical_keys:
             if key in provider_results:
@@ -757,7 +757,7 @@ class BackupConfig(models.Model):
             return None
         for key in (
             provider._provider_result_key(),
-            '%s:%s' % (provider._name, provider.id),
+            f'{provider._name}:{provider.id}',
         ):
             result = provider_results.get(key)
             if isinstance(result, dict) and result.get('artifact_id'):
@@ -951,10 +951,10 @@ class BackupConfig(models.Model):
 
             # Prepare email content
             if notification_type == 'success':
-                subject = "Backup Successful: %s" % self.name
+                subject = f"Backup Successful: {self.name}"
                 body = self._get_success_notification_body(backup_job)
             else:
-                subject = "Backup Failed: %s" % self.name
+                subject = f"Backup Failed: {self.name}"
                 body = self._get_failure_notification_body(backup_job)
 
             # Get sender email
@@ -1035,56 +1035,56 @@ class BackupConfig(models.Model):
         return ("""
             Backup completed successfully!
             
-            Configuration: %(config_name)s
-            Database: %(database)s
-            Format: %(format)s
-            Start Time: %(start_time)s
-            End Time: %(end_time)s
-            Duration: %(duration)s
-            Size: %(size)s
+            Configuration: {config_name}
+            Database: {database}
+            Format: {format}
+            Start Time: {start_time}
+            End Time: {end_time}
+            Duration: {duration}
+            Size: {size}
             
             Backup Details:
-            %(details)s
+            {details}
             
             Best regards,
             Odoo Backup System
-        """ % {
-            'config_name': self.name,
-            'database': self.database_name,
-            'format': self.backup_format.upper(),
-            'start_time': backup_job.start_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.start_time else 'Unknown',
-            'end_time': backup_job.end_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.end_time else 'Unknown',
-            'duration': self._format_duration(backup_job.duration),
-            'size': backup_job.backup_size_human or 'Unknown',
-            'details': backup_job.backup_details or 'No additional details',
-        })
+        """.format(
+            config_name=self.name,
+            database=self.database_name,
+            format=self.backup_format.upper(),
+            start_time=backup_job.start_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.start_time else 'Unknown',
+            end_time=backup_job.end_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.end_time else 'Unknown',
+            duration=self._format_duration(backup_job.duration),
+            size=backup_job.backup_size_human or 'Unknown',
+            details=backup_job.backup_details or 'No additional details',
+        ))
     
     def _get_failure_notification_body(self, backup_job):
         """Generate failure notification email body."""
         return ("""
             Backup failed!
             
-            Configuration: %(config_name)s
-            Database: %(database)s
-            Format: %(format)s
-            Start Time: %(start_time)s
-            Error Time: %(end_time)s
+            Configuration: {config_name}
+            Database: {database}
+            Format: {format}
+            Start Time: {start_time}
+            Error Time: {end_time}
             
             Error Details:
-            %(error_message)s
+            {error_message}
             
             Please check the backup configuration and try again.
             
             Best regards,
             Odoo Backup System
-        """ % {
-            'config_name': self.name,
-            'database': self.database_name,
-            'format': self.backup_format.upper(),
-            'start_time': backup_job.start_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.start_time else 'Unknown',
-            'end_time': backup_job.end_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.end_time else 'Unknown',
-            'error_message': backup_job.error_message or 'Unknown error',
-        })
+        """.format(
+            config_name=self.name,
+            database=self.database_name,
+            format=self.backup_format.upper(),
+            start_time=backup_job.start_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.start_time else 'Unknown',
+            end_time=backup_job.end_time.strftime('%Y-%m-%d %H:%M:%S') if backup_job.end_time else 'Unknown',
+            error_message=backup_job.error_message or 'Unknown error',
+        ))
     
     # Validation methods
     @api.constrains(
@@ -1139,7 +1139,7 @@ class BackupConfig(models.Model):
                 
                 for email in emails:
                     if email and not re.match(email_pattern, email):
-                        raise ValidationError("Invalid email address: %s" % email)
+                        raise ValidationError(f"Invalid email address: {email}")
     
     @api.model_create_multi
     def create(self, vals_list):

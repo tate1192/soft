@@ -34,7 +34,7 @@ class TestRcloneCommand(TransactionCase):
         no secret CLI flag may appear in the built rclone command."""
         cmd = self._cmd(self._cloud(cloud_service='s3'))
         for flag in self._SECRET_FLAGS:
-            self.assertNotIn(flag, cmd, "secret flag %s must not be in cmd" % flag)
+            self.assertNotIn(flag, cmd, f"secret flag {flag} must not be in cmd")
 
     def test_no_secret_flag_in_command_all_services(self):
         for service in ('aws_s3', 'b2', 'gcs', 'azure', 'webdav'):

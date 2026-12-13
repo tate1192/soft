@@ -120,7 +120,7 @@ class TestSftpParamikoProvider(TransactionCase):
     def test_pinned_host_key_roundtrip(self):
         provider = self._provider()
         key = paramiko.RSAKey.generate(1024)
-        line = '%s %s' % (key.get_name(), key.get_base64())
+        line = f'{key.get_name()} {key.get_base64()}'
         parsed = provider._parse_pinned_host_key(line)
         self.assertEqual(parsed.get_name(), key.get_name())
         self.assertEqual(parsed.get_base64(), key.get_base64())
@@ -147,7 +147,7 @@ class TestSftpParamikoProvider(TransactionCase):
         provider._pin_host_key(key)
         self.assertEqual(
             provider.server_host_key,
-            '%s %s' % (key.get_name(), key.get_base64()),
+            f'{key.get_name()} {key.get_base64()}',
         )
         self.assertEqual(
             provider.host_key_fingerprint, provider._key_fingerprint(key))
@@ -165,7 +165,7 @@ class TestSftpParamikoProvider(TransactionCase):
         provider = self._provider()
         key = paramiko.RSAKey.generate(1024)
         provider.write({
-            'server_host_key': '%s %s' % (key.get_name(), key.get_base64()),
+            'server_host_key': f'{key.get_name()} {key.get_base64()}',
             'host_key_fingerprint': provider._key_fingerprint(key),
         })
         client = MagicMock()
@@ -217,7 +217,7 @@ class TestSftpParamikoProvider(TransactionCase):
         provider = self._provider()
         key = paramiko.RSAKey.generate(1024)
         provider.write({
-            'server_host_key': '%s %s' % (key.get_name(), key.get_base64()),
+            'server_host_key': f'{key.get_name()} {key.get_base64()}',
             'host_key_fingerprint': provider._key_fingerprint(key),
         })
         error = paramiko.BadHostKeyException(
@@ -510,7 +510,7 @@ class TestSftpParamikoLoopback(TransactionCase):
         provider = self._provider()
         wrong = paramiko.RSAKey.generate(1024)
         provider.write({
-            'server_host_key': '%s %s' % (wrong.get_name(), wrong.get_base64()),
+            'server_host_key': f'{wrong.get_name()} {wrong.get_base64()}',
             'host_key_fingerprint': provider._key_fingerprint(wrong),
         })
         result = provider.test_connection()

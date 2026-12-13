@@ -307,19 +307,19 @@ class BackupProviderCloud(models.Model):
             'lsjson', remote_path, '', extras=['--stat'],
         ))
         if not result['success']:
-            raise UserError('Could not verify uploaded object: %s' % result['message'])
+            raise UserError('Could not verify uploaded object: {}'.format(result['message']))
         try:
             metadata = json.loads(result['stdout'] or '[]')
             if isinstance(metadata, list):
                 metadata = metadata[0]
             return int(metadata['Size'])
         except (IndexError, KeyError, TypeError, ValueError, json.JSONDecodeError) as e:
-            raise UserError('Could not verify uploaded object: %s' % e) from e
+            raise UserError(f'Could not verify uploaded object: {e}') from e
 
     def _preflight_check(self):
         """Prove cloud write/delete access before an expensive database dump."""
         self.ensure_one()
-        probe_name = '.backup_versatile_probe_%s' % uuid.uuid4().hex
+        probe_name = f'.backup_versatile_probe_{uuid.uuid4().hex}'
         probe_path = self._remote_path(probe_name)
         probe_created = False
         try:
@@ -357,7 +357,7 @@ class BackupProviderCloud(models.Model):
                 probe_created = False
             return {'success': True, 'message': 'Cloud destination is writable'}
         except Exception as e:
-            return {'success': False, 'message': 'Cloud preflight failed: %s' % e}
+            return {'success': False, 'message': f'Cloud preflight failed: {e}'}
         finally:
             if probe_created:
                 try:
@@ -384,11 +384,11 @@ class BackupProviderCloud(models.Model):
     def _remote_base(self):
         """Return the base remote path for this provider."""
         if self.use_custom_remote and self.custom_remote_name:
-            prefix = '%s:%s' % (self.custom_remote_name, self.custom_remote_path or '')
+            prefix = '{}:{}'.format(self.custom_remote_name, self.custom_remote_path or '')
         else:
             # A leading colon tells rclone to create an on-the-fly backend.
             # Without it, ``s3:bucket`` means a configured remote named ``s3``.
-            prefix = ':%s:%s' % (self._rclone_remote_name(), self.bucket or '')
+            prefix = ':{}:{}'.format(self._rclone_remote_name(), self.bucket or '')
         return prefix.rstrip('/')
 
     def _rclone_remote_name(self):
@@ -414,9 +414,9 @@ class BackupProviderCloud(models.Model):
             raise UserError("Invalid filename: null byte")
         normalized = posixpath.normpath(filename.replace('\\', '/'))
         if normalized in ('', '.', '..') or normalized.startswith('/'):
-            raise UserError("Invalid filename: %r" % filename)
+            raise UserError(f"Invalid filename: {filename!r}")
         if any(part == '..' for part in normalized.split('/')):
-            raise UserError("Invalid filename: %r" % filename)
+            raise UserError(f"Invalid filename: {filename!r}")
         return normalized
 
     def _remote_path(self, filename=''):
@@ -424,7 +424,7 @@ class BackupProviderCloud(models.Model):
         base = self._remote_base()
         if filename:
             safe = self._sanitize_remote_key(filename)
-            return '%s/%s' % (base, safe)
+            return f'{base}/{safe}'
         return base
 
     # ── Implement abstract interface ────────────────────────────────────
@@ -453,11 +453,11 @@ class BackupProviderCloud(models.Model):
         if result['success']:
             return {
                 'success': True,
-                'message': 'Cloud storage accessible: %s\n%s' % (self._remote_path(), result['message']),
+                'message': 'Cloud storage accessible: {}\n{}'.format(self._remote_path(), result['message']),
             }
         return {
             'success': False,
-            'message': 'Connection failed: %s' % result['message'],
+            'message': 'Connection failed: {}'.format(result['message']),
         }
 
     def _test_connection_boto3(self):
@@ -473,12 +473,12 @@ class BackupProviderCloud(models.Model):
             client.head_bucket(Bucket=self.bucket)
             return {
                 'success': True,
-                'message': 'S3 bucket accessible: %s (via boto3)' % self.bucket,
+                'message': f'S3 bucket accessible: {self.bucket} (via boto3)',
             }
         except Exception as e:
             return {
                 'success': False,
-                'message': 'S3 connection failed (boto3): %s' % e,
+                'message': f'S3 connection failed (boto3): {e}',
             }
 
     @api.private
@@ -514,7 +514,7 @@ class BackupProviderCloud(models.Model):
             except Exception as e:
                 return {
                     'success': False,
-                    'message': 'Upload verification failed: %s' % e,
+                    'message': f'Upload verification failed: {e}',
                     'metadata': {},
                 }
             if remote_size != size_bytes:
@@ -525,7 +525,7 @@ class BackupProviderCloud(models.Model):
                 }
             return {
                 'success': True,
-                'message': 'Uploaded to %s' % remote_path,
+                'message': f'Uploaded to {remote_path}',
                 'metadata': {
                     'remote_path': remote_path,
                     'size_bytes': size_bytes,
@@ -535,7 +535,7 @@ class BackupProviderCloud(models.Model):
             }
         return {
             'success': False,
-            'message': 'Upload failed: %s' % result['message'],
+            'message': 'Upload failed: {}'.format(result['message']),
             'metadata': {},
         }
 
@@ -570,9 +570,9 @@ class BackupProviderCloud(models.Model):
                 )
             return {
                 'success': True,
-                'message': 'Uploaded to s3://%s/%s' % (self.bucket, remote_filename),
+                'message': f'Uploaded to s3://{self.bucket}/{remote_filename}',
                 'metadata': {
-                    'remote_path': 's3://%s/%s' % (self.bucket, remote_filename),
+                    'remote_path': f's3://{self.bucket}/{remote_filename}',
                     'size_bytes': size_bytes,
                     'size_gb': size_bytes / (1024**3),
                     'upload_date': datetime.now(),
@@ -581,7 +581,7 @@ class BackupProviderCloud(models.Model):
         except Exception as e:
             return {
                 'success': False,
-                'message': 'S3 upload failed: %s' % e,
+                'message': f'S3 upload failed: {e}',
                 'metadata': {},
             }
 
@@ -605,11 +605,11 @@ class BackupProviderCloud(models.Model):
         if result['success'] and os.path.exists(local_path):
             return {
                 'success': True,
-                'message': 'Downloaded to %s' % local_path,
+                'message': f'Downloaded to {local_path}',
             }
         return {
             'success': False,
-            'message': 'Download failed: %s' % result['message'],
+            'message': 'Download failed: {}'.format(result['message']),
         }
 
     def _download_backup_boto3(self, remote_filename, local_path):
@@ -626,12 +626,12 @@ class BackupProviderCloud(models.Model):
             client.download_file(self.bucket, object_key, local_path)
             return {
                 'success': True,
-                'message': 'Downloaded to %s' % local_path,
+                'message': f'Downloaded to {local_path}',
             }
         except Exception as e:
             return {
                 'success': False,
-                'message': 'S3 download failed: %s' % e,
+                'message': f'S3 download failed: {e}',
             }
 
     @api.private
@@ -651,12 +651,12 @@ class BackupProviderCloud(models.Model):
         result = self._run_rclone(cmd)
 
         if not result['success']:
-            raise UserError('Failed to list cloud backups: %s' % result['message'])
+            raise UserError('Failed to list cloud backups: {}'.format(result['message']))
 
         try:
             raw = json.loads(result['stdout'] or '[]')
         except (json.JSONDecodeError, ValueError) as e:
-            raise UserError('Invalid rclone lsjson output: %s' % e) from e
+            raise UserError(f'Invalid rclone lsjson output: {e}') from e
 
         backups = []
         for entry in raw:
@@ -707,7 +707,7 @@ class BackupProviderCloud(models.Model):
                     continue
                 backups.append({
                     'filename': name,
-                    'remote_path': 's3://%s/%s' % (self.bucket, name),
+                    'remote_path': f's3://{self.bucket}/{name}',
                     'size_bytes': obj['Size'],
                     'size_gb': obj['Size'] / (1024**3),
                     'modified_date': obj['LastModified'],
@@ -718,7 +718,7 @@ class BackupProviderCloud(models.Model):
             )
             return backups
         except Exception as e:
-            raise UserError('Failed to list S3 backups: %s' % e) from e
+            raise UserError(f'Failed to list S3 backups: {e}') from e
 
     @api.private
     def delete_backup(self, remote_filename):
@@ -735,7 +735,7 @@ class BackupProviderCloud(models.Model):
         result = self._run_rclone(cmd)
 
         if result['success']:
-            return {'success': True, 'message': 'Deleted: %s' % remote_path}
+            return {'success': True, 'message': f'Deleted: {remote_path}'}
         return {'success': False, 'message': result['message']}
 
     def _delete_backup_boto3(self, remote_filename):
@@ -750,9 +750,9 @@ class BackupProviderCloud(models.Model):
             )
             client = session.client('s3', endpoint_url=self.endpoint)
             client.delete_object(Bucket=self.bucket, Key=object_key)
-            return {'success': True, 'message': 'Deleted s3://%s/%s' % (self.bucket, remote_filename)}
+            return {'success': True, 'message': f'Deleted s3://{self.bucket}/{remote_filename}'}
         except Exception as e:
-            return {'success': False, 'message': 'Delete failed: %s' % e}
+            return {'success': False, 'message': f'Delete failed: {e}'}
 
     @api.private
     def get_storage_info(self):

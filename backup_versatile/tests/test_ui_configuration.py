@@ -17,7 +17,7 @@ class TestBackupUiConfiguration(TransactionCase):
     def test_sftp_key_authentication_fields_are_available(self):
         arch = self.env.ref('backup_versatile.view_backup_provider_sftp_form').arch
         for field_name in ('active', 'auth_type', 'private_key', 'private_key_passphrase'):
-            self.assertIn('name="%s"' % field_name, arch)
+            self.assertIn(f'name="{field_name}"', arch)
 
     def test_restore_menu_is_restricted(self):
         menu = self.env.ref('backup_versatile.menu_restore_backup')

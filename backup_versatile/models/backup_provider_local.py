@@ -75,9 +75,9 @@ class BackupProviderLocal(models.Model):
             if not os.path.exists(self.backup_directory):
                 # Try to create it (owner-only: it will hold full DB dumps)
                 os.makedirs(self.backup_directory, mode=0o700, exist_ok=True)
-                message = "Directory created successfully: %s" % self.backup_directory
+                message = f"Directory created successfully: {self.backup_directory}"
             else:
-                message = "Directory exists and is accessible: %s" % self.backup_directory
+                message = f"Directory exists and is accessible: {self.backup_directory}"
             
             # Check write permissions with an unpredictable, owner-only probe.
             self._probe_directory_writable(self.backup_directory)
@@ -86,12 +86,11 @@ class BackupProviderLocal(models.Model):
             # Check disk space
             if self.check_disk_space:
                 free_space = self._get_free_disk_space()
-                message += "\n" + "Available disk space: %.2f GB" % free_space
+                message += "\n" + f"Available disk space: {free_space:.2f} GB"
                 
                 if free_space < self.min_free_space_gb:
                     raise UserError(
-                        "Insufficient disk space. Available: %.2f GB, Required: %.2f GB" 
-                        % (free_space, self.min_free_space_gb)
+                        f"Insufficient disk space. Available: {free_space:.2f} GB, Required: {self.min_free_space_gb:.2f} GB"
                     )
             
             return {
@@ -99,7 +98,7 @@ class BackupProviderLocal(models.Model):
                 'message': message
             }
         except Exception as e:
-            error_msg = "Connection test failed: %s" % str(e)
+            error_msg = f"Connection test failed: {str(e)}"
             
             return {
                 'success': False,
@@ -120,7 +119,7 @@ class BackupProviderLocal(models.Model):
         safe = os.path.basename(filename.rstrip('/'))
         if safe in ('', '.', '..'):
             raise UserError(
-                "Invalid filename: path components are not allowed (%r)" % filename
+                f"Invalid filename: path components are not allowed ({filename!r})"
             )
         return safe
 
@@ -146,8 +145,7 @@ class BackupProviderLocal(models.Model):
 
                 if free_space - backup_size < self.min_free_space_gb:
                     raise UserError(
-                        "Insufficient disk space for backup. Required: %.2f GB, Available: %.2f GB"
-                        % (backup_size + self.min_free_space_gb, free_space)
+                        f"Insufficient disk space for backup. Required: {backup_size + self.min_free_space_gb:.2f} GB, Available: {free_space:.2f} GB"
                     )
 
             target_path = os.path.join(target_dir, remote_filename)
@@ -157,7 +155,7 @@ class BackupProviderLocal(models.Model):
             # the final filename never exposes a partially copied dump.
             with open(backup_file_path, 'rb') as source_file:
                 file_descriptor, temp_path = tempfile.mkstemp(
-                    prefix='.%s.' % remote_filename,
+                    prefix=f'.{remote_filename}.',
                     suffix='.part',
                     dir=target_dir,
                 )
@@ -186,7 +184,7 @@ class BackupProviderLocal(models.Model):
 
             return {
                 'success': True,
-                'message': "Backup uploaded successfully to: %s" % target_path,
+                'message': f"Backup uploaded successfully to: {target_path}",
                 'metadata': {
                     'file_path': target_path,
                     'size_bytes': file_stats.st_size,
@@ -223,7 +221,7 @@ class BackupProviderLocal(models.Model):
             backup_file_path = self._find_backup_file(remote_filename)
             
             if not backup_file_path or not os.path.exists(backup_file_path):
-                raise UserError("Backup file not found: %s" % remote_filename)
+                raise UserError(f"Backup file not found: {remote_filename}")
             
             # Copy to target location
             shutil.copy2(backup_file_path, local_path)
@@ -234,12 +232,12 @@ class BackupProviderLocal(models.Model):
             
             return {
                 'success': True,
-                'message': "Backup downloaded successfully to: %s" % local_path
+                'message': f"Backup downloaded successfully to: {local_path}"
             }
         except Exception as e:
             return {
                 'success': False,
-                'message': "Download failed: %s" % str(e)
+                'message': f"Download failed: {str(e)}"
             }
     
     @api.private
@@ -254,7 +252,7 @@ class BackupProviderLocal(models.Model):
             search_dirs = [self.backup_directory]
             if self.create_subdirectories and self.directory_pattern != 'none':
                 # Add common subdirectories
-                for root, dirs, files in os.walk(self.backup_directory):
+                for root, dirs, _files in os.walk(self.backup_directory):
                     search_dirs.extend([
                         os.path.join(root, directory)
                         for directory in dirs
@@ -335,19 +333,19 @@ class BackupProviderLocal(models.Model):
             if not os.path.exists(backup_file_path):
                 return {
                     'success': False,
-                    'message': "Backup file not found: %s" % remote_filename
+                    'message': f"Backup file not found: {remote_filename}"
                 }
 
             os.remove(backup_file_path)
 
             return {
                 'success': True,
-                'message': "Backup file deleted successfully: %s" % backup_file_path
+                'message': f"Backup file deleted successfully: {backup_file_path}"
             }
         except Exception as e:
             return {
                 'success': False,
-                'message': "Delete failed: %s" % str(e)
+                'message': f"Delete failed: {str(e)}"
             }
     
     @api.private
@@ -452,11 +450,11 @@ class BackupProviderLocal(models.Model):
             self._probe_directory_writable(probe_dir)
         except OSError as error:
             if target_exists:
-                reason = "the directory exists but is not writable by the Odoo user (%s)" % error
+                reason = f"the directory exists but is not writable by the Odoo user ({error})"
             else:
                 reason = ("the directory does not exist and cannot be created: "
-                          "the closest existing parent '%s' is not writable by "
-                          "the Odoo user (%s)" % (probe_dir, error))
+                          f"the closest existing parent '{probe_dir}' is not writable by "
+                          f"the Odoo user ({error})")
             return {
                 'success': False,
                 'message': self._destination_problem_message(target_dir, reason),
@@ -471,16 +469,15 @@ class BackupProviderLocal(models.Model):
                 return {
                     'success': False,
                     'message': (
-                        "Not enough free space on the disk that holds '%s': "
-                        "%.2f GB available, minimum configured is %.2f GB. "
+                        f"Not enough free space on the disk that holds '{target_dir}': "
+                        f"{free_space:.2f} GB available, minimum configured is {self.min_free_space_gb:.2f} GB. "
                         "Free up space or lower 'Minimum Free Space (GB)'."
-                        % (target_dir, free_space, self.min_free_space_gb)
                     ),
                 }
 
         return {
             'success': True,
-            'message': 'Target directory is writable: %s' % target_dir,
+            'message': f'Target directory is writable: {target_dir}',
         }
 
     def _destination_problem_message(self, target_dir, reason):
@@ -492,9 +489,9 @@ class BackupProviderLocal(models.Model):
         surfaces exactly like that.
         """
         return (
-            "Backup Directory '%s' cannot be used: %s. Set a directory the "
+            f"Backup Directory '{target_dir}' cannot be used: {reason}. Set a directory the "
             "Odoo user can write to in the provider form (Storage Settings > "
-            "Directory Configuration)." % (target_dir, reason)
+            "Directory Configuration)."
         )
 
     def _describe_upload_error(self, error):
@@ -504,8 +501,7 @@ class BackupProviderLocal(models.Model):
         ):
             return self._destination_problem_message(
                 self._get_target_directory(), str(error))
-        return "Upload failed: %s (Backup Directory: %s)" % (
-            error, self._get_target_directory())
+        return f"Upload failed: {error} (Backup Directory: {self._get_target_directory()})"
 
     def _find_backup_file(self, filename):
         """Find a backup file in the directory structure."""
@@ -516,7 +512,7 @@ class BackupProviderLocal(models.Model):
             return file_path
         
         # Search in subdirectories
-        for root, dirs, files in os.walk(self.backup_directory):
+        for root, _dirs, files in os.walk(self.backup_directory):
             if filename in files:
                 return os.path.join(root, filename)
         
@@ -536,7 +532,7 @@ class BackupProviderLocal(models.Model):
         """Get total size of directory in bytes."""
         total_size = 0
 
-        for dirpath, dirnames, filenames in os.walk(directory):
+        for dirpath, _dirnames, filenames in os.walk(directory):
             for filename in filenames:
                 filepath = os.path.join(dirpath, filename)
 

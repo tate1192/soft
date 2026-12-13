@@ -67,7 +67,7 @@ class TestDatabasePreflight(TransactionCase):
         })
 
     def _missing_name(self):
-        name = 'bv_missing_%s' % uuid.uuid4().hex[:8]
+        name = f'bv_missing_{uuid.uuid4().hex[:8]}'
         self.env.cr.execute(
             "SELECT 1 FROM pg_database WHERE datname = %s", (name,))
         self.assertFalse(
@@ -102,7 +102,7 @@ class TestDatabasePreflight(TransactionCase):
 
         self.assertTrue(job._preflight_database())
         self.assertIn(
-            "Pre-flight check passed for database '%s'" % self.env.cr.dbname,
+            f"Pre-flight check passed for database '{self.env.cr.dbname}'",
             job.log_entries or '')
 
     def test_other_existing_database_is_allowed(self):

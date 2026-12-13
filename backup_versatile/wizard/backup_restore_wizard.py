@@ -13,10 +13,11 @@ import zipfile
 from datetime import datetime
 
 import odoo
+import odoo.api
 import odoo.modules.neutralize
 import odoo.modules.registry
 import odoo.sql_db
-from odoo import _, api, fields, models
+from odoo import _, fields, models
 from odoo.exceptions import AccessDenied, UserError
 from odoo.tools import config
 from odoo.tools.misc import exec_pg_environ, find_pg_tool
@@ -225,17 +226,17 @@ class BackupRestoreWizard(models.TransientModel):
     @staticmethod
     def _quote_pg_identifier(name):
         """Quote an already validated PostgreSQL identifier."""
-        return '"%s"' % name.replace('"', '""')
+        return '"{}"'.format(name.replace('"', '""'))
 
     @staticmethod
     def _quote_pg_literal(value):
         """Quote an already validated PostgreSQL string literal."""
-        return "'%s'" % value.replace("'", "''")
+        return "'{}'".format(value.replace("'", "''"))
 
     @classmethod
     def _scratch_database_name(cls, role):
         """Return a collision-resistant name below PostgreSQL's 63-byte limit."""
-        return '_bv_%s_%s' % (role, uuid.uuid4().hex)
+        return f'_bv_{role}_{uuid.uuid4().hex}'
 
     @staticmethod
     def _zip_member_parts(name):
@@ -405,9 +406,7 @@ class BackupRestoreWizard(models.TransientModel):
         self._validate_database_name(database)
         result = self._run_pg_tool('psql', [
             '--dbname=postgres', '-X', '-q', '-tA',
-            '-c', 'SELECT 1 FROM pg_database WHERE datname = %s;' % (
-                self._quote_pg_literal(database)
-            ),
+            '-c', f'SELECT 1 FROM pg_database WHERE datname = {self._quote_pg_literal(database)};',
         ])
         return result.stdout.strip() == '1'
 
@@ -425,9 +424,7 @@ class BackupRestoreWizard(models.TransientModel):
         self._run_pg_tool('psql', [
             '--dbname=postgres', '-X', '-q', '-v', 'ON_ERROR_STOP=1',
             '-c', 'SELECT pg_terminate_backend(pid) FROM pg_stat_activity '
-                  'WHERE datname = %s AND pid <> pg_backend_pid();' % (
-                      self._quote_pg_literal(database)
-                  ),
+                  f'WHERE datname = {self._quote_pg_literal(database)} AND pid <> pg_backend_pid();',
         ])
 
     def _create_database(self, database):
@@ -454,10 +451,7 @@ class BackupRestoreWizard(models.TransientModel):
             # Terminate every source before opening the rename transaction.
             self._terminate_database(source)
         statements = [
-            'ALTER DATABASE %s RENAME TO %s;' % (
-                self._quote_pg_identifier(source),
-                self._quote_pg_identifier(target),
-            )
+            f'ALTER DATABASE {self._quote_pg_identifier(source)} RENAME TO {self._quote_pg_identifier(target)};'
             for source, target in renames
         ]
         self._run_pg_tool('psql', [
@@ -478,7 +472,7 @@ class BackupRestoreWizard(models.TransientModel):
             renames.append((target_database, rollback_database))
         renames.append((staging_database, target_database))
         try:
-            self._log('Atomically cutting over to target database: %s' % target_database)
+            self._log(f'Atomically cutting over to target database: {target_database}')
             self._rename_databases(renames)
             state['old_moved'] = target_exists
             state['new_moved'] = True
@@ -507,7 +501,7 @@ class BackupRestoreWizard(models.TransientModel):
     @staticmethod
     def _filestore_rollback_path(target_filestore):
         directory, name = os.path.split(target_filestore)
-        return os.path.join(directory, '.%s.bv_rollback_%s' % (name, uuid.uuid4().hex))
+        return os.path.join(directory, f'.{name}.bv_rollback_{uuid.uuid4().hex}')
 
     def _swap_filestore(self, staged_filestore, target_filestore):
         """Exchange filestores on one filesystem without deleting either copy."""
@@ -578,7 +572,7 @@ class BackupRestoreWizard(models.TransientModel):
                     filestore_root = os.path.dirname(target_filestore)
                     os.makedirs(filestore_root, mode=0o700, exist_ok=True)
                     staged_filestore = tempfile.mkdtemp(
-                        prefix='.%s.restore-' % self.target_database,
+                        prefix=f'.{self.target_database}.restore-',
                         dir=filestore_root,
                     )
                     expected_files = {}
@@ -666,7 +660,7 @@ class BackupRestoreWizard(models.TransientModel):
             with odoo.sql_db.db_connect(staging_database).cursor() as cr:
                 odoo.modules.neutralize.neutralize_database(cr)
         except Exception as exc:
-            raise UserError('Database neutralization failed: %s' % exc) from exc
+            raise UserError(f'Database neutralization failed: {exc}') from exc
         finally:
             self._close_database_connections(staging_database)
 
@@ -716,8 +710,8 @@ class BackupRestoreWizard(models.TransientModel):
                 },
             }
         except Exception as e:
-            self.available_backups = 'Error: %s' % e
-            raise UserError(_('Failed to list backups: %s') % e)
+            self.available_backups = f'Error: {e}'
+            raise UserError(_('Failed to list backups: %s') % e) from e
 
     def action_restore(self):
         """Validate, restore to staging, then cut over with rollback."""
@@ -747,10 +741,10 @@ class BackupRestoreWizard(models.TransientModel):
         try:
             tmp_dir = tempfile.mkdtemp(prefix='backup_restore_')
             self.env['backup.job']._mark_temp_dir_owner(tmp_dir)
-            self._log('Created temp dir: %s' % tmp_dir)
+            self._log(f'Created temp dir: {tmp_dir}')
 
             dl_path = os.path.join(tmp_dir, selected_backup)
-            self._log('Downloading %s from %s...' % (selected_backup, provider.name))
+            self._log(f'Downloading {selected_backup} from {provider.name}...')
             result = provider.download_backup(selected_backup, dl_path)
             if not result.get('success'):
                 raise UserError(_('Download failed: %s') % (
@@ -773,7 +767,7 @@ class BackupRestoreWizard(models.TransientModel):
                 dl_path = candidates[0]
             if not os.path.isfile(dl_path) or os.path.getsize(dl_path) == 0:
                 raise UserError(_('Downloaded backup file is missing or empty.'))
-            self._log('Downloaded: %s' % dl_path)
+            self._log(f'Downloaded: {dl_path}')
 
             if self.backup_is_encrypted:
                 if not self.encryption_key:
@@ -783,7 +777,7 @@ class BackupRestoreWizard(models.TransientModel):
                 self._log('Decrypting...')
                 from odoo.addons.backup_versatile.models.backup_job import BackupJob
                 dec_path = os.path.join(
-                    tmp_dir, 'decrypted_%s' % selected_backup.replace('.enc', ''),
+                    tmp_dir, 'decrypted_{}'.format(selected_backup.replace('.enc', '')),
                 )
                 BackupJob.decrypt_backup_file(dl_path, dec_path, self.encryption_key)
                 dl_path = dec_path
@@ -795,7 +789,7 @@ class BackupRestoreWizard(models.TransientModel):
             # and pg_restore --list.  No target operation may precede it.
             restore = self._prepare_restore(dl_path, tmp_dir)
             staged_filestore = restore['filestore']
-            self._log('Backup format validated: %s' % restore['method'].upper())
+            self._log('Backup format validated: {}'.format(restore['method'].upper()))
 
             target_exists = self._database_exists(self.target_database)
             if target_exists and not self.drop_existing:
@@ -805,7 +799,7 @@ class BackupRestoreWizard(models.TransientModel):
                 ) % self.target_database)
 
             staging_database = self._scratch_database_name('restore')
-            self._log('Creating fresh staging database: %s' % staging_database)
+            self._log(f'Creating fresh staging database: {staging_database}')
             self._create_database(staging_database)
             self._restore_staging_database(staging_database, restore)
             self._log('Staging restore succeeded; verifying database...')
@@ -819,7 +813,7 @@ class BackupRestoreWizard(models.TransientModel):
             target_filestore = config.filestore(self.target_database)
             os.makedirs(os.path.dirname(target_filestore), mode=0o700, exist_ok=True)
 
-            self._log('Cutting over to target database: %s' % self.target_database)
+            self._log(f'Cutting over to target database: {self.target_database}')
             database_state = self._database_cutover(
                 staging_database, self.target_database, target_exists,
             )
@@ -852,9 +846,7 @@ class BackupRestoreWizard(models.TransientModel):
                         'Could not remove rollback database %s: %s',
                         database_state['rollback_database'], exc,
                     )
-                    self._log('WARNING: rollback database was retained: %s' % (
-                        database_state['rollback_database']
-                    ))
+                    self._log('WARNING: rollback database was retained: {}'.format(database_state['rollback_database']))
             if filestore_state['old_moved']:
                 try:
                     shutil.rmtree(filestore_state['rollback_filestore'])
@@ -863,9 +855,7 @@ class BackupRestoreWizard(models.TransientModel):
                         'Could not remove rollback filestore %s: %s',
                         filestore_state['rollback_filestore'], exc,
                     )
-                    self._log('WARNING: rollback filestore was retained: %s' % (
-                        filestore_state['rollback_filestore']
-                    ))
+                    self._log('WARNING: rollback filestore was retained: {}'.format(filestore_state['rollback_filestore']))
 
             self.state = 'done'
             self._log('Restore completed successfully!')
@@ -874,7 +864,7 @@ class BackupRestoreWizard(models.TransientModel):
                 'tag': 'display_notification',
                 'params': {
                     'title': 'Restore Successful',
-                    'message': 'Database "%s" restored successfully.' % self.target_database,
+                    'message': f'Database "{self.target_database}" restored successfully.',
                     'type': 'success',
                     'sticky': True,
                 },
@@ -882,7 +872,7 @@ class BackupRestoreWizard(models.TransientModel):
 
         except Exception as exc:
             self.state = 'select'
-            self._log('ERROR: %s' % exc)
+            self._log(f'ERROR: {exc}')
             if isinstance(exc, UserError):
                 raise
             raise UserError(_('Restore failed: %s') % exc) from exc
@@ -908,7 +898,7 @@ class BackupRestoreWizard(models.TransientModel):
     def _log(self, message):
         """Add message to restore log."""
         ts = datetime.now().strftime('%H:%M:%S')
-        entry = '[%s] %s' % (ts, message)
+        entry = f'[{ts}] {message}'
         if self.restore_log:
             self.restore_log += '\n' + entry
         else:

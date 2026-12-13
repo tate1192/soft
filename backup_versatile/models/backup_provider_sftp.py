@@ -186,7 +186,7 @@ class BackupProviderSftp(models.Model):
         try:
             return self._test_connection_impl()
         except Exception as e:
-            error_msg = "Connection test failed: %s" % self._describe_connection_error(e)
+            error_msg = f"Connection test failed: {self._describe_connection_error(e)}"
 
             return {
                 'success': False,
@@ -201,18 +201,18 @@ class BackupProviderSftp(models.Model):
             # Test remote directory access
             try:
                 sftp.listdir(self.remote_directory)
-                directory_status = "Remote directory accessible: %s" % self.remote_directory
+                directory_status = f"Remote directory accessible: {self.remote_directory}"
             except OSError as e:
                 if not self._is_missing_path_error(e):
                     raise
                 if self.create_remote_dirs:
                     self._ensure_remote_directory(sftp, self.remote_directory)
-                    directory_status = "Remote directory created: %s" % self.remote_directory
+                    directory_status = f"Remote directory created: {self.remote_directory}"
                 else:
-                    raise UserError("Remote directory does not exist: %s" % self.remote_directory)
+                    raise UserError(f"Remote directory does not exist: {self.remote_directory}") from e
 
             # Test write permissions by creating a test file
-            test_file = "%s/.backup_test_%s" % (
+            test_file = "{}/.backup_test_{}".format(
                 self.remote_directory.rstrip('/'),
                 datetime.datetime.now().strftime('%Y%m%d_%H%M%S'),
             )
@@ -226,19 +226,18 @@ class BackupProviderSftp(models.Model):
 
                 write_status = "Write permissions: OK"
             except Exception as e:
-                raise UserError("No write permission in remote directory: %s" % str(e))
+                raise UserError(f"No write permission in remote directory: {str(e)}") from e
 
             # Get server information
             server_info = self._get_server_version(session.client)
 
             if session.pinned_fingerprint:
                 host_key_status = (
-                    "Host key pinned: %s\n"
-                    "Verify it matches your server: ssh-keyscan %s"
-                    % (session.pinned_fingerprint, self.hostname)
+                    f"Host key pinned: {session.pinned_fingerprint}\n"
+                    f"Verify it matches your server: ssh-keyscan {self.hostname}"
                 )
             elif self.verify_host_key and self.server_host_key:
-                host_key_status = "Host key verified: %s" % self.host_key_fingerprint
+                host_key_status = f"Host key verified: {self.host_key_fingerprint}"
             else:
                 host_key_status = "Host key verification: DISABLED (not recommended)"
 
@@ -271,7 +270,7 @@ class BackupProviderSftp(models.Model):
         except Exception as e:
             return {
                 'success': False,
-                'message': "Upload failed: %s" % self._describe_connection_error(e),
+                'message': f"Upload failed: {self._describe_connection_error(e)}",
                 'metadata': {}
             }
 
@@ -289,7 +288,7 @@ class BackupProviderSftp(models.Model):
         safe = os.path.basename(filename.rstrip('/'))
         if safe in ('', '.', '..'):
             raise UserError(
-                "Invalid filename: path components are not allowed (%r)" % filename
+                f"Invalid filename: path components are not allowed ({filename!r})"
             )
         return safe
 
@@ -303,11 +302,11 @@ class BackupProviderSftp(models.Model):
                 self._ensure_remote_directory(sftp, self.remote_directory)
 
             remote_filename = self._sanitize_remote_filename(remote_filename)
-            remote_path = "%s/%s" % (
+            remote_path = "{}/{}".format(
                 self.remote_directory.rstrip('/'),
                 remote_filename,
             )
-            part_path = "%s/.%s.%s.part" % (
+            part_path = "{}/.{}.{}.part".format(
                 self.remote_directory.rstrip('/'),
                 remote_filename,
                 uuid.uuid4().hex,
@@ -344,7 +343,7 @@ class BackupProviderSftp(models.Model):
 
             return {
                 'success': True,
-                'message': "Backup uploaded successfully to: %s" % remote_path,
+                'message': f"Backup uploaded successfully to: {remote_path}",
                 'metadata': {
                     'remote_path': remote_path,
                     'size_bytes': remote_stats.st_size,
@@ -356,7 +355,7 @@ class BackupProviderSftp(models.Model):
 
     def _get_destination_path(self):
         """Return the remote destination (used in job logs)."""
-        return "%s:%s" % (self.hostname or '?', self.remote_directory or '?')
+        return "{}:{}".format(self.hostname or '?', self.remote_directory or '?')
 
     def _preflight_check(self):
         """Open the connection and make sure the remote directory is usable.
@@ -390,7 +389,7 @@ class BackupProviderSftp(models.Model):
 
         return {
             'success': True,
-            'message': 'Remote destination is ready: %s' % self.remote_directory,
+            'message': f'Remote destination is ready: {self.remote_directory}',
         }
 
     @api.private
@@ -409,14 +408,14 @@ class BackupProviderSftp(models.Model):
         except Exception as e:
             return {
                 'success': False,
-                'message': "Download failed: %s" % self._describe_connection_error(e)
+                'message': f"Download failed: {self._describe_connection_error(e)}"
             }
 
     def _download_backup_impl(self, remote_filename, local_path):
         """Download backup file and verify the transferred size."""
         with self._sftp_session() as session:
             sftp = session.sftp
-            remote_path = "%s/%s" % (
+            remote_path = "{}/{}".format(
                 self.remote_directory.rstrip('/'),
                 self._sanitize_remote_filename(remote_filename),
             )
@@ -426,7 +425,7 @@ class BackupProviderSftp(models.Model):
                 remote_stats = sftp.stat(remote_path)
             except OSError as e:
                 if self._is_missing_path_error(e):
-                    raise UserError("Remote backup file not found: %s" % remote_path)
+                    raise UserError(f"Remote backup file not found: {remote_path}") from e
                 raise
 
             # Download file
@@ -442,7 +441,7 @@ class BackupProviderSftp(models.Model):
 
             return {
                 'success': True,
-                'message': "Backup downloaded successfully to: %s" % local_path
+                'message': f"Backup downloaded successfully to: {local_path}"
             }
 
     @api.private
@@ -484,7 +483,7 @@ class BackupProviderSftp(models.Model):
             if self._is_backup_file(filename):
                 try:
                     # Get file attributes separately
-                    file_path = "%s/%s" % (
+                    file_path = "{}/{}".format(
                         self.remote_directory.rstrip('/'),
                         self._sanitize_remote_filename(filename),
                     )
@@ -522,14 +521,14 @@ class BackupProviderSftp(models.Model):
         except Exception as e:
             return {
                 'success': False,
-                'message': "Delete failed: %s" % self._describe_connection_error(e)
+                'message': f"Delete failed: {self._describe_connection_error(e)}"
             }
 
     def _delete_backup_impl(self, remote_filename):
         """Delete a remote backup file."""
         with self._sftp_session() as session:
             sftp = session.sftp
-            remote_path = "%s/%s" % (
+            remote_path = "{}/{}".format(
                 self.remote_directory.rstrip('/'),
                 self._sanitize_remote_filename(remote_filename),
             )
@@ -538,13 +537,13 @@ class BackupProviderSftp(models.Model):
                 sftp.remove(remote_path)
                 return {
                     'success': True,
-                    'message': "Backup file deleted successfully: %s" % remote_path
+                    'message': f"Backup file deleted successfully: {remote_path}"
                 }
             except OSError as e:
                 if self._is_missing_path_error(e):
                     return {
                         'success': False,
-                        'message': "Backup file not found: %s" % remote_path
+                        'message': f"Backup file not found: {remote_path}"
                     }
                 raise
 
@@ -578,7 +577,7 @@ class BackupProviderSftp(models.Model):
             total_space = used_space = free_space = 0
             try:
                 quoted_dir = shlex.quote(self.remote_directory or '')
-                df_cmd = "df -B1 %s | tail -1" % quoted_dir
+                df_cmd = f"df -B1 {quoted_dir} | tail -1"
                 _, stdout, _ = session.client.exec_command(df_cmd)
                 if stdout.channel.recv_exit_status() == 0:
                     parts = stdout.read().decode('utf-8', 'replace').split()
@@ -612,9 +611,8 @@ class BackupProviderSftp(models.Model):
             'params': {
                 'title': 'Pinned host key removed',
                 'message': (
-                    'The next successful connection to %s will pin the new '
+                    f'The next successful connection to {self.hostname} will pin the new '
                     'server host key. Run "Test Connection" now to pin it.'
-                    % self.hostname
                 ),
                 'type': 'warning',
                 'sticky': False,
@@ -797,17 +795,17 @@ class BackupProviderSftp(models.Model):
         key_class = getattr(paramiko, class_name, None) if class_name else None
         if key_class is None:
             raise UserError(
-                "Unsupported pinned host key type %r. Use \"Reset Pinned Host "
-                "Key\" and test the connection again." % key_type
+                f"Unsupported pinned host key type {key_type!r}. Use \"Reset Pinned Host "
+                "Key\" and test the connection again."
             )
 
         try:
             return key_class(data=base64.b64decode(key_blob))
         except Exception as e:
             raise UserError(
-                "The pinned host key on this provider could not be read (%s). "
-                "Use \"Reset Pinned Host Key\" and test the connection again." % e
-            )
+                f"The pinned host key on this provider could not be read ({e}). "
+                "Use \"Reset Pinned Host Key\" and test the connection again."
+            ) from e
 
     def _pin_host_key(self, key):
         """Pin the server host key on the first successful connection (TOFU).
@@ -819,7 +817,7 @@ class BackupProviderSftp(models.Model):
 
         fingerprint = self._key_fingerprint(key)
         self.write({
-            'server_host_key': '%s %s' % (key.get_name(), key.get_base64()),
+            'server_host_key': f'{key.get_name()} {key.get_base64()}',
             'host_key_fingerprint': fingerprint,
         })
         _logger.info(
@@ -877,7 +875,7 @@ class BackupProviderSftp(models.Model):
         for part in parts:
             if part == '..':
                 raise UserError(
-                    "Invalid remote directory: '..' is not allowed (%r)" % path
+                    f"Invalid remote directory: '..' is not allowed ({path!r})"
                 )
             current = os.path.join(current, part) if current else part
             try:
@@ -909,21 +907,20 @@ class BackupProviderSftp(models.Model):
         )
         if is_host_key_issue and self.server_host_key:
             return (
-                "SECURITY WARNING: the host key presented by %s:%s does not "
-                "match the key pinned on the first connection (fingerprint %s). "
+                "SECURITY WARNING: the host key presented by {}:{} does not "
+                "match the key pinned on the first connection (fingerprint {}). "
                 "The connection was aborted. If the SFTP server was "
                 "legitimately reinstalled or migrated, use 'Reset Pinned Host "
                 "Key' on the provider and test the connection again. "
-                "Otherwise, this connection may be intercepted by an attacker."
-                % (self.hostname, self.port, self.host_key_fingerprint or 'unknown')
+                "Otherwise, this connection may be intercepted by an attacker.".format(self.hostname, self.port, self.host_key_fingerprint or 'unknown')
             )
         if 'permission denied' in error_text or 'errno 13' in error_text:
             return (
                 "Permission denied by the SFTP server while using Remote "
-                "Directory '%s'. Check that the directory exists, is writable "
+                "Directory '{}'. Check that the directory exists, is writable "
                 "by the SFTP user, and that the field is filled in (provider "
                 "form: Storage Settings > Directory Configuration). "
-                "Server said: %s" % (self.remote_directory or '(not set)', error)
+                "Server said: {}".format(self.remote_directory or '(not set)', error)
             )
         return str(error)
 

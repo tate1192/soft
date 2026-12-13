@@ -185,7 +185,7 @@ class TestProviderPreflight(TransactionCase):
         log = job.log_entries or ''
         self.assertIn('Pre-flight check passed', log)
         self.assertIn(
-            'Uploading to provider: %s -> %s' % (provider.name, directory), log)
+            f'Uploading to provider: {provider.name} -> {directory}', log)
 
         files = [name for name in os.listdir(directory) if name.endswith('.zip')]
         self.assertEqual(len(files), 1)
@@ -275,7 +275,7 @@ class TestProviderPreflight(TransactionCase):
         arch = self.env.ref('backup_versatile.view_backup_config_form').arch
         for field_name in ('local_provider_ids', 'sftp_provider_ids',
                            'cloud_provider_ids'):
-            start = arch.index('name="%s"' % field_name)
+            start = arch.index(f'name="{field_name}"')
             snippet = arch[start:start + 250]
             self.assertIn('no_quick_create', snippet, field_name)
             self.assertIn('no_create_edit', snippet, field_name)

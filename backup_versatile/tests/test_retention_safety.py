@@ -65,7 +65,7 @@ class TestRetentionSafety(TransactionCase):
     def _listing(self, filename, days=0, full_path=None):
         return {
             'filename': filename,
-            'full_path': full_path or '/tmp/bv_retention_owned/%s' % filename,
+            'full_path': full_path or f'/tmp/bv_retention_owned/{filename}',
             'size_bytes': 10,
             'created_date': datetime.datetime.now() - datetime.timedelta(days=days),
             'modified_date': datetime.datetime.now() - datetime.timedelta(days=days),
@@ -288,7 +288,7 @@ class TestRetentionSafety(TransactionCase):
         ):
             results = job._upload_to_providers_sequential('/tmp/source.zip', [provider])
         self.assertEqual(
-            list(results), ['backup.provider.local,%s' % provider.id])
+            list(results), [f'backup.provider.local,{provider.id}'])
         self.assertTrue(results[provider._provider_result_key()]['success'])
         artifact = self.env['backup.artifact'].browse(
             results[provider._provider_result_key()]['artifact_id']
