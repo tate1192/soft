@@ -34,19 +34,21 @@ import sys
 import tempfile
 import textwrap
 
-MODULE = 'backup_versatile'
-SFTP_SECRET = 'DRILL-PASS'
-KEY_SECRET = 'DRILL-KEY-BODY'
-PHRASE_SECRET = 'DRILL-PHRASE'
-CLOUD_SECRET = 'DRILL-CLOUD-SECRET'
-ARCHIVE_KEY = 'DRILL-ARCHIVE-KEY'
+MODULE = "backup_versatile"
+SFTP_SECRET = "DRILL-PASS"
+KEY_SECRET = "DRILL-KEY-BODY"
+PHRASE_SECRET = "DRILL-PHRASE"
+CLOUD_SECRET = "DRILL-CLOUD-SECRET"
+ARCHIVE_KEY = "DRILL-ARCHIVE-KEY"
 
 LEGACY_COLUMNS = {
-    'backup_provider_sftp': (
-        'password', 'private_key', 'private_key_passphrase',
+    "backup_provider_sftp": (
+        "password",
+        "private_key",
+        "private_key_passphrase",
     ),
-    'backup_provider_cloud': ('secret_access_key',),
-    'backup_config': ('encrypt_key',),
+    "backup_provider_cloud": ("secret_access_key",),
+    "backup_config": ("encrypt_key",),
 }
 
 SEED_SCRIPT = f"""\
@@ -124,116 +126,146 @@ print('DRILL OK: plain-text columns dropped, values readable, ciphertext in plac
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description='Install the base version of backup_versatile, then upgrade '
-                    'it with the current code and verify the credential '
-                    'encryption migration.',
+        description="Install the base version of backup_versatile, then upgrade "
+        "it with the current code and verify the credential "
+        "encryption migration.",
     )
-    parser.add_argument('--odoo-bin', required=True, help='path to odoo-bin')
-    parser.add_argument('--old-dir', required=True,
-                        help='addons directory holding a pre-encryption version '
-                             '(19.0.1.0.8 or earlier)')
-    parser.add_argument('--new-dir', required=True,
-                        help='addons directory holding the version to test')
-    parser.add_argument('--database', default='bv_upgrade_drill')
-    parser.add_argument('--conf', help='odoo.conf to read the database settings from')
-    parser.add_argument('--data-dir', help='filestore directory for the drill')
-    parser.add_argument('--extra-arg', action='append', default=[],
-                        help='extra argument for every odoo-bin call (repeatable)')
-    parser.add_argument('--keep', action='store_true',
-                        help='keep the database after a successful run')
+    parser.add_argument("--odoo-bin", required=True, help="path to odoo-bin")
+    parser.add_argument(
+        "--old-dir",
+        required=True,
+        help="addons directory holding a pre-encryption version "
+        "(19.0.1.0.8 or earlier)",
+    )
+    parser.add_argument(
+        "--new-dir", required=True, help="addons directory holding the version to test"
+    )
+    parser.add_argument("--database", default="bv_upgrade_drill")
+    parser.add_argument("--conf", help="odoo.conf to read the database settings from")
+    parser.add_argument("--data-dir", help="filestore directory for the drill")
+    parser.add_argument(
+        "--extra-arg",
+        action="append",
+        default=[],
+        help="extra argument for every odoo-bin call (repeatable)",
+    )
+    parser.add_argument(
+        "--keep", action="store_true", help="keep the database after a successful run"
+    )
     return parser
 
 
 def common_options(args, addons_dir):
     odoo_root = os.path.dirname(os.path.abspath(args.odoo_bin))
-    addons_path = ','.join([
-        os.path.abspath(addons_dir),
-        os.path.join(odoo_root, 'addons'),
-        os.path.join(odoo_root, 'odoo', 'addons'),
-    ])
-    options = [f'--addons-path={addons_path}']
+    addons_path = ",".join(
+        [
+            os.path.abspath(addons_dir),
+            os.path.join(odoo_root, "addons"),
+            os.path.join(odoo_root, "odoo", "addons"),
+        ]
+    )
+    options = [f"--addons-path={addons_path}"]
     if args.conf:
-        options += ['-c', args.conf]
+        options += ["-c", args.conf]
     if args.data_dir:
-        options += ['--data-dir', args.data_dir]
-    options += ['--no-http', *args.extra_arg]
+        options += ["--data-dir", args.data_dir]
+    options += ["--no-http", *args.extra_arg]
     return options
 
 
 def odoo_command(args, addons_dir, *extra):
     return [
-        sys.executable, args.odoo_bin,
+        sys.executable,
+        args.odoo_bin,
         *common_options(args, addons_dir),
         *extra,
     ]
 
 
-def run(command, stdin=None, label=''):
-    printable = ' '.join(command)
-    print(f'--- {label}: {printable}')
+def run(command, stdin=None, label=""):
+    printable = " ".join(command)
+    print(f"--- {label}: {printable}")
     result = subprocess.run(
-        command, input=stdin, text=True, capture_output=True,
+        command,
+        input=stdin,
+        text=True,
+        capture_output=True,
     )
     if result.returncode:
         sys.stderr.write(result.stdout)
         sys.stderr.write(result.stderr)
-        raise SystemExit(f'{label} failed with exit code {result.returncode}')
+        raise SystemExit(f"{label} failed with exit code {result.returncode}")
     return result.stdout
 
 
 def shell_command(args, addons_dir, database):
     return [
-        sys.executable, args.odoo_bin, 'shell',
+        sys.executable,
+        args.odoo_bin,
+        "shell",
         *common_options(args, addons_dir),
-        '-d', database,
+        "-d",
+        database,
     ]
 
 
 def drop_database(args):
-    command = [sys.executable, args.odoo_bin, 'db']
+    command = [sys.executable, args.odoo_bin, "db"]
     if args.conf:
-        command += ['-c', args.conf]
-    command += ['drop', args.database]
+        command += ["-c", args.conf]
+    command += ["drop", args.database]
     subprocess.run(command, capture_output=True, text=True)
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if not os.path.isdir(os.path.join(args.old_dir, MODULE)):
-        raise SystemExit(f'{args.old_dir} does not contain {MODULE}')
+        raise SystemExit(f"{args.old_dir} does not contain {MODULE}")
     if not os.path.isdir(os.path.join(args.new_dir, MODULE)):
-        raise SystemExit(f'{args.new_dir} does not contain {MODULE}')
+        raise SystemExit(f"{args.new_dir} does not contain {MODULE}")
 
-    workdir = args.data_dir or tempfile.mkdtemp(prefix='bv_drill_')
+    workdir = args.data_dir or tempfile.mkdtemp(prefix="bv_drill_")
     args.data_dir = workdir
-    args.extra_arg = [*args.extra_arg, '--without-demo=all']
+    args.extra_arg = [*args.extra_arg, "--without-demo=all"]
 
     drop_database(args)
     try:
         run(
             odoo_command(
-                args, args.old_dir, '-d', args.database,
-                '-i', MODULE, '--stop-after-init', '--log-level=warn',
+                args,
+                args.old_dir,
+                "-d",
+                args.database,
+                "-i",
+                MODULE,
+                "--stop-after-init",
+                "--log-level=warn",
             ),
-            label='install base version',
+            label="install base version",
         )
         seeded = run(
             shell_command(args, args.old_dir, args.database),
             stdin=textwrap.dedent(SEED_SCRIPT),
-            label='seed plain-text credentials',
+            label="seed plain-text credentials",
         )
         print(seeded.strip().splitlines()[-1])
         run(
             odoo_command(
-                args, args.new_dir, '-d', args.database,
-                '-u', MODULE, '--stop-after-init', '--log-level=info',
+                args,
+                args.new_dir,
+                "-d",
+                args.database,
+                "-u",
+                MODULE,
+                "--stop-after-init",
+                "--log-level=info",
             ),
-            label='upgrade with the tested code',
+            label="upgrade with the tested code",
         )
         verified = run(
             shell_command(args, args.new_dir, args.database),
             stdin=textwrap.dedent(VERIFY_SCRIPT),
-            label='verify',
+            label="verify",
         )
         print(verified.strip().splitlines()[-1])
     finally:
@@ -242,5 +274,5 @@ def main(argv=None):
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

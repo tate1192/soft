@@ -1,4 +1,3 @@
-
 import datetime
 import glob
 import json
@@ -31,21 +30,22 @@ _logger = logging.getLogger(__name__)
 # Optional: cryptography for AES-256-GCM encryption
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
     CRYPTOGRAPHY_AVAILABLE = True
 except ImportError:
     AESGCM = None
     CRYPTOGRAPHY_AVAILABLE = False
 
 
-_ENCRYPTION_MAGIC = b'BVENC'
+_ENCRYPTION_MAGIC = b"BVENC"
 _ENCRYPTION_VERSION = 2
 _ENCRYPTION_V2_PREFIX = _ENCRYPTION_MAGIC + bytes([_ENCRYPTION_VERSION])
 _ENCRYPTION_CHUNK_SIZE = 16 * 1024 * 1024
 _ENCRYPTION_NONCE_SIZE = 12
 _ENCRYPTION_TAG_SIZE = 16
-_ENCRYPTION_V2_HEADER = struct.Struct('<5sBIQ')
-_ENCRYPTION_CHUNK_INDEX = struct.Struct('<Q')
-_ENCRYPTION_AAD = struct.Struct('<IQII')
+_ENCRYPTION_V2_HEADER = struct.Struct("<5sBIQ")
+_ENCRYPTION_CHUNK_INDEX = struct.Struct("<Q")
+_ENCRYPTION_AAD = struct.Struct("<IQII")
 _PG_STDERR_LIMIT = 64 * 1024
 _FILENAME_MAX_BYTES = 255
 # Upper bound for the ``_2``, ``_3``… suffixes added when a name is taken.
@@ -55,137 +55,139 @@ _FILENAME_SUFFIX_LIMIT = 100
 class BackupJob(models.Model):
     """
     Backup job model representing individual backup executions.
-    
+
     This model tracks the execution of backup operations, including
     progress, results, and detailed logging.
     """
-    _name = 'backup.job'
-    _description = 'Backup Job'
-    _order = 'start_time desc, id desc'
-    _rec_name = 'display_name'
-    
+
+    _name = "backup.job"
+    _description = "Backup Job"
+    _order = "start_time desc, id desc"
+    _rec_name = "display_name"
+
     # Basic information
     config_id = fields.Many2one(
-        'backup.config',
-        string='Backup Configuration',
+        "backup.config",
+        string="Backup Configuration",
         required=True,
-        ondelete='cascade'
+        ondelete="cascade",
     )
     database_name = fields.Char(
-        string='Database Name',
+        string="Database Name",
         required=True,
-        help='Name of the database being backed up'
+        help="Name of the database being backed up",
     )
-    backup_format = fields.Selection([
-        ('zip', 'ZIP Archive'),
-        ('dump', 'PostgreSQL Dump'),
-    ], string='Backup Format', required=True)
+    backup_format = fields.Selection(
+        [
+            ("zip", "ZIP Archive"),
+            ("dump", "PostgreSQL Dump"),
+        ],
+        string="Backup Format",
+        required=True,
+    )
     is_manual = fields.Boolean(
-        string='Manual Backup',
+        string="Manual Backup",
         default=False,
-        help='True if this backup was triggered manually by a user'
+        help="True if this backup was triggered manually by a user",
     )
-    
+
     # Status and timing
-    status = fields.Selection([
-        ('pending', 'Pending'),
-        ('running', 'Running'),
-        ('success', 'Success'),
-        ('warning', 'Warning'),
-        ('error', 'Error'),
-    ], string='Status', required=True, default='pending')
-    start_time = fields.Datetime(
-        string='Start Time',
+    status = fields.Selection(
+        [
+            ("pending", "Pending"),
+            ("running", "Running"),
+            ("success", "Success"),
+            ("warning", "Warning"),
+            ("error", "Error"),
+        ],
+        string="Status",
         required=True,
-        default=fields.Datetime.now
+        default="pending",
     )
-    end_time = fields.Datetime(
-        string='End Time'
+    start_time = fields.Datetime(
+        string="Start Time", required=True, default=fields.Datetime.now
     )
+    end_time = fields.Datetime(string="End Time")
     duration = fields.Float(
-        string='Duration (seconds)',
-        compute='_compute_duration',
+        string="Duration (seconds)",
+        compute="_compute_duration",
         store=True,
-        help='Total backup duration in seconds'
+        help="Total backup duration in seconds",
     )
     duration_human = fields.Char(
-        string='Duration',
-        compute='_compute_duration_human',
-        help='Total backup duration in a human-readable format (e.g. "1h 2m 15s")'
+        string="Duration",
+        compute="_compute_duration_human",
+        help='Total backup duration in a human-readable format (e.g. "1h 2m 15s")',
     )
 
     # File information
     backup_filename = fields.Char(
-        string='Backup Filename',
-        help='Name of the generated backup file'
+        string="Backup Filename", help="Name of the generated backup file"
     )
     attempt = fields.Integer(
-        string='Attempt',
+        string="Attempt",
         default=1,
         readonly=True,
         copy=False,
-        help='How many times this job has been processed. A retry bumps it and '
-             'the filename carries a matching "_r<N>" suffix, so the earlier '
-             "attempt's stored file is never overwritten.",
+        help="How many times this job has been processed. A retry bumps it and "
+        'the filename carries a matching "_r<N>" suffix, so the earlier '
+        "attempt's stored file is never overwritten.",
     )
     backup_size_mb = fields.Float(
-        string='Backup Size (MB)',
+        string="Backup Size (MB)",
         digits=(20, 6),
-        help='Size of the backup file in megabytes (with sub-MB precision)'
+        help="Size of the backup file in megabytes (with sub-MB precision)",
     )
     backup_size_human = fields.Char(
-        string='Backup Size',
-        compute='_compute_backup_size_human',
-        help='Human-readable backup file size'
+        string="Backup Size",
+        compute="_compute_backup_size_human",
+        help="Human-readable backup file size",
     )
-    
+
     # Results and logging
     backup_details = fields.Text(
-        string='Backup Details',
-        help='Detailed information about the backup process'
+        string="Backup Details", help="Detailed information about the backup process"
     )
     error_message = fields.Text(
-        string='Error Message',
-        help='Error message if backup failed'
+        string="Error Message", help="Error message if backup failed"
     )
     log_entries = fields.Text(
-        string='Log Entries',
-        help='Detailed log of backup process'
+        string="Log Entries", help="Detailed log of backup process"
     )
-    
+
     # Provider results
     provider_results = fields.Text(
-        string='Provider Results',
-        help='JSON-encoded results from storage providers'
+        string="Provider Results", help="JSON-encoded results from storage providers"
     )
-    
+
     # Verification
-    verification_status = fields.Selection([
-        ('not_verified', 'Not Verified'),
-        ('verified', 'Verified'),
-        ('failed', 'Verification Failed'),
-    ], string='Verification Status', default='not_verified')
-    verification_details = fields.Text(
-        string='Verification Details'
+    verification_status = fields.Selection(
+        [
+            ("not_verified", "Not Verified"),
+            ("verified", "Verified"),
+            ("failed", "Verification Failed"),
+        ],
+        string="Verification Status",
+        default="not_verified",
     )
-    
+    verification_details = fields.Text(string="Verification Details")
+
     # Computed fields
     display_name = fields.Char(
-        string='Display Name',
-        compute='_compute_display_name',
-        store=True
+        string="Display Name", compute="_compute_display_name", store=True
     )
-    
-    @api.depends('config_id.name', 'start_time', 'status')
+
+    @api.depends("config_id.name", "start_time", "status")
     def _compute_display_name(self):
         """Compute display name for backup job."""
         for record in self:
             if record.config_id and record.start_time:
-                record.display_name = f"{record.config_id.name} - {record.start_time.strftime('%Y-%m-%d %H:%M')}"
+                started = record.start_time.strftime("%Y-%m-%d %H:%M")
+                record.display_name = f"{record.config_id.name} - {started}"
             else:
                 record.display_name = f"Backup Job #{record.id}"
-    
-    @api.depends('start_time', 'end_time')
+
+    @api.depends("start_time", "end_time")
     def _compute_duration(self):
         """Compute backup duration."""
         for record in self:
@@ -195,13 +197,13 @@ class BackupJob(models.Model):
             else:
                 record.duration = 0.0
 
-    @api.depends('duration')
+    @api.depends("duration")
     def _compute_duration_human(self):
         """Format duration as a compact human-readable string (e.g. "1h 2m 15s")."""
         for record in self:
             total = int(record.duration or 0)
             if total <= 0:
-                record.duration_human = '—'
+                record.duration_human = "—"
                 continue
             hours, remainder = divmod(total, 3600)
             minutes, seconds = divmod(remainder, 60)
@@ -212,26 +214,26 @@ class BackupJob(models.Model):
                 parts.append(f"{minutes}m")
             if seconds or not parts:
                 parts.append(f"{seconds}s")
-            record.duration_human = ' '.join(parts)
+            record.duration_human = " ".join(parts)
 
-    @api.depends('backup_size_mb')
+    @api.depends("backup_size_mb")
     def _compute_backup_size_human(self):
         """Compute human-readable backup size (auto-scales to KB / MB / GB)."""
         for record in self:
             if record.backup_size_mb and record.backup_size_mb > 0:
                 size_bytes = int(record.backup_size_mb * 1024 * 1024)
-                record.backup_size_human = tools.human_size(size_bytes) or ''
+                record.backup_size_human = tools.human_size(size_bytes) or ""
             else:
-                record.backup_size_human = ''
-    
+                record.backup_size_human = ""
+
     # Prefixes used for every temp dir this module creates under /tmp. The
     # safety sweep keys off these to avoid touching anything else.
-    _TEMP_DIR_PREFIXES = ('odoo_backup_', 'odoo_backup_dump_', 'backup_restore_')
+    _TEMP_DIR_PREFIXES = ("odoo_backup_", "odoo_backup_dump_", "backup_restore_")
 
     # Marker file written inside every temp dir with the creating process
     # PID, so the stale sweep can tell an in-progress backup (owner process
     # alive) from the leftover of a killed worker (owner process gone).
-    _TEMP_OWNER_MARKER = '.odoo_backup_owner'
+    _TEMP_OWNER_MARKER = ".odoo_backup_owner"
 
     def _process_backup(self):
         """
@@ -262,7 +264,7 @@ class BackupJob(models.Model):
         # method raised before returning, the outer finally saw temp_dir=None
         # and only the inner except (with ignore_errors=True) ran — silently
         # swallowing any cleanup failure.
-        temp_dir = tempfile.mkdtemp(prefix='odoo_backup_')
+        temp_dir = tempfile.mkdtemp(prefix="odoo_backup_")
         self._mark_temp_dir_owner(temp_dir)
         try:
             # Validate and generate the filename inside the job lifecycle so a
@@ -284,7 +286,10 @@ class BackupJob(models.Model):
             # Get backup file size and store as MB with sub-MB precision (Float)
             size_bytes = os.path.getsize(backup_file_path)
             self.backup_size_mb = size_bytes / (1024 * 1024)
-            self._log(f"Backup file created: {backup_file_path} ({tools.human_size(size_bytes)})")
+            self._log(
+                f"Backup file created: {backup_file_path} "
+                f"({tools.human_size(size_bytes)})"
+            )
 
             # Verify backup integrity if enabled
             if self.config_id.verify_backups:
@@ -295,18 +300,23 @@ class BackupJob(models.Model):
             self.provider_results = self._serialize_provider_results(provider_results)
 
             # Determine final status
-            successful_uploads = sum(1 for r in provider_results.values() if r.get('success'))
+            successful_uploads = sum(
+                1 for r in provider_results.values() if r.get("success")
+            )
             total_providers = len(self.config_id.all_providers)
 
             if successful_uploads == 0:
                 # All uploads failed
-                self.status = 'error'
+                self.status = "error"
                 self.error_message = "All storage provider uploads failed"
                 success = False
             elif successful_uploads < total_providers:
                 # Some uploads failed
-                self.status = 'warning'
-                self.error_message = f"Only {successful_uploads}/{total_providers} provider uploads succeeded"
+                self.status = "warning"
+                self.error_message = (
+                    f"Only {successful_uploads}/{total_providers} "
+                    "provider uploads succeeded"
+                )
                 success = True  # Partial success
             elif filestore_problems:
                 # The archive is complete for every file the filestore still
@@ -314,20 +324,18 @@ class BackupJob(models.Model):
                 # Say so loudly: a warning still sends the failure notification
                 # and keeps retention from pruning the last good copies.
                 problems = filestore_problems
-                self.status = 'warning'
+                self.status = "warning"
                 self.error_message = (
-                    'Backup stored with a partial filestore: %d missing file(s), '
-                    '%d size mismatch(es), %d unusable metadata row(s)'
-                    % (
-                        len(problems.get('missing_files') or []),
-                        len(problems.get('size_mismatch') or []),
-                        len(problems.get('invalid_metadata') or []),
-                    )
+                    "Backup stored with a partial filestore: "
+                    f"{len(problems.get('missing_files') or [])} missing file(s), "
+                    f"{len(problems.get('size_mismatch') or [])} size mismatch(es), "
+                    f"{len(problems.get('invalid_metadata') or [])} unusable "
+                    "metadata row(s)"
                 )
                 success = True
             else:
                 # All uploads succeeded
-                self.status = 'success'
+                self.status = "success"
                 success = True
 
             self.end_time = fields.Datetime.now()
@@ -335,30 +343,26 @@ class BackupJob(models.Model):
             self._commit_progress()
 
             return {
-                'success': success,
-                'message': self.error_message or 'Backup completed successfully',
-                'backup_job': self,
-                'provider_results': provider_results
+                "success": success,
+                "message": self.error_message or "Backup completed successfully",
+                "backup_job": self,
+                "provider_results": provider_results,
             }
         except Exception as e:
             error_message = self._format_backup_error(e)
-            self.status = 'error'
+            self.status = "error"
             self.end_time = fields.Datetime.now()
             self.error_message = error_message
             self._log(f"Backup process failed: {error_message}")
             self._commit_progress()
 
-            return {
-                'success': False,
-                'message': error_message,
-                'backup_job': self
-            }
+            return {"success": False, "message": error_message, "backup_job": self}
         finally:
             # Always clean up the temporary directory and its contents.
             # Uses _safe_rmtree so a failure to remove is logged (not silently
             # swallowed by ignore_errors=True) but never masks the original
             # exception by re-raising.
-            self._safe_rmtree(temp_dir, label='backup temp dir')
+            self._safe_rmtree(temp_dir, label="backup temp dir")
 
     def _commit_progress(self):
         """Commit the job row so progress survives a killed worker.
@@ -372,12 +376,12 @@ class BackupJob(models.Model):
         # Everything is inside the try so that even a broken flag lookup can
         # never take a backup down with it.
         try:
-            if tools.config['test_enable']:
+            if tools.config["test_enable"]:
                 return
             self.env.cr.commit()
         except Exception as e:  # a failed commit must never kill the backup
             _logger.warning("Could not commit backup job progress: %s", e)
-    
+
     def _generate_backup_filename(self):
         """Generate a unique, filesystem-safe filename from the template.
 
@@ -393,31 +397,31 @@ class BackupJob(models.Model):
         """
         template = self.config_id.backup_name_template
         if template is None or template is False:
-            template = '{database}_{timestamp}_{job}.{format}'
+            template = "{database}_{timestamp}_{job}.{format}"
         if not isinstance(template, str) or not template:
-            raise UserError('Backup name template must not be empty.')
-        if '\x00' in template:
-            raise UserError('Backup name template must not contain NUL bytes.')
+            raise UserError("Backup name template must not be empty.")
+        if "\x00" in template:
+            raise UserError("Backup name template must not contain NUL bytes.")
 
         timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
-            '%Y-%m-%d_%H-%M-%S'
+            "%Y-%m-%d_%H-%M-%S"
         )
-        job_id = self.id if isinstance(self.id, int) and self.id > 0 else 'new'
+        job_id = self.id if isinstance(self.id, int) and self.id > 0 else "new"
         attempt = self.attempt if isinstance(self.attempt, int) else 1
         attempt = max(attempt, 1)
         variables = {
-            'database': self.database_name,
-            'timestamp': timestamp,
-            'format': self.backup_format,
-            'config': self.config_id.name,
-            'job': str(job_id),
-            'attempt': str(attempt),
+            "database": self.database_name,
+            "timestamp": timestamp,
+            "format": self.backup_format,
+            "config": self.config_id.name,
+            "job": str(job_id),
+            "attempt": str(attempt),
         }
 
         try:
             parts = list(string.Formatter().parse(template))
         except ValueError as e:
-            raise UserError(f'Invalid backup name template: {e}') from e
+            raise UserError(f"Invalid backup name template: {e}") from e
 
         field_names = set()
         for _literal, field_name, format_spec, conversion in parts:
@@ -425,14 +429,14 @@ class BackupJob(models.Model):
                 continue
             if not field_name or field_name not in variables:
                 raise UserError(
-                    f'Unknown backup name template variable {{{field_name}}}. '
-                    'Available variables: {database}, {timestamp}, {job}, '
-                    '{format}, {config}, {attempt}.'
+                    f"Unknown backup name template variable {{{field_name}}}. "
+                    "Available variables: {database}, {timestamp}, {job}, "
+                    "{format}, {config}, {attempt}."
                 )
             if format_spec or conversion:
                 raise UserError(
-                    'Backup name template variables do not support format '
-                    'specifiers or conversions.'
+                    "Backup name template variables do not support format "
+                    "specifiers or conversions."
                 )
             field_names.add(field_name)
 
@@ -442,18 +446,18 @@ class BackupJob(models.Model):
         # Add the uniqueness components when omitted so retries and concurrent
         # jobs cannot overwrite one another at a storage provider.
         suffix = []
-        if 'timestamp' not in field_names:
+        if "timestamp" not in field_names:
             suffix.append(timestamp)
-        if 'job' not in field_names:
+        if "job" not in field_names:
             suffix.append(str(job_id))
-        if attempt > 1 and 'attempt' not in field_names:
+        if attempt > 1 and "attempt" not in field_names:
             # Retries reuse this record (and therefore its id), so the attempt
             # number is what keeps a second run from overwriting the first
             # file when both land in the same second.
-            suffix.append(f'r{attempt}')
+            suffix.append(f"r{attempt}")
         if suffix:
             stem, extension = os.path.splitext(filename)
-            filename = '{}_{}{}'.format(stem, '_'.join(suffix), extension)
+            filename = "{}_{}{}".format(stem, "_".join(suffix), extension)
 
         return self._unique_backup_filename(self._sanitize_filename(filename))
 
@@ -472,13 +476,16 @@ class BackupJob(models.Model):
 
         stem, extension = os.path.splitext(filename)
         for index in range(2, _FILENAME_SUFFIX_LIMIT):
-            candidate = f'{stem}_{index}{extension}'
+            candidate = f"{stem}_{index}{extension}"
             if not self._filename_is_taken(candidate):
                 return candidate
 
-        raise UserError(self.env._(
-            'Could not find a free backup filename for %s.', filename,
-        ))
+        raise UserError(
+            self.env._(
+                "Could not find a free backup filename for %s.",
+                filename,
+            )
+        )
 
     def _filename_is_taken(self, filename):
         """True when one of this configuration's targets already holds ``name``.
@@ -493,62 +500,72 @@ class BackupJob(models.Model):
         for provider in providers:
             if self._artifact_holds_filename(provider, filename):
                 return True
-            if provider._name == 'backup.provider.local':
+            if provider._name == "backup.provider.local":
                 target_dir = provider._get_target_directory()
-                if target_dir and os.path.exists(
-                    os.path.join(target_dir, filename)
-                ):
+                if target_dir and os.path.exists(os.path.join(target_dir, filename)):
                     return True
         return False
 
     def _artifact_holds_filename(self, provider, filename):
         """Check the durable artifact registry for this provider and name."""
-        return bool(self.env['backup.artifact'].sudo().search_count([
-            ('active', '=', True),
-            ('provider_model', '=', provider._name),
-            ('provider_id', '=', provider.id),
-            ('filename', '=', filename),
-        ], limit=1))
+        return bool(
+            self.env["backup.artifact"]
+            .sudo()
+            .search_count(
+                [
+                    ("active", "=", True),
+                    ("provider_model", "=", provider._name),
+                    ("provider_id", "=", provider.id),
+                    ("filename", "=", filename),
+                ],
+                limit=1,
+            )
+        )
 
     def _sanitize_filename(self, filename):
         """Sanitize and validate a single backup filename."""
         if not isinstance(filename, str) or not filename:
-            raise UserError('Backup filename must not be empty.')
-        if '\x00' in filename:
-            raise UserError('Backup filename must not contain NUL bytes.')
+            raise UserError("Backup filename must not be empty.")
+        if "\x00" in filename:
+            raise UserError("Backup filename must not contain NUL bytes.")
         if any(ord(char) < 32 or ord(char) == 127 for char in filename):
-            raise UserError('Backup filename must not contain control characters.')
+            raise UserError("Backup filename must not contain control characters.")
 
         # Remove or replace invalid characters. Path separators are replaced,
         # never stripped, so the result is always a single path component.
-        filename = re.sub(r'[<>:"/\\|?*]', '_', filename)
-        filename = filename.strip().strip('_')
-        if not filename or filename in ('.', '..'):
-            raise UserError('Backup filename must not be empty or a dot path.')
-        if len(filename.encode('utf-8')) > _FILENAME_MAX_BYTES:
+        filename = re.sub(r'[<>:"/\\|?*]', "_", filename)
+        filename = filename.strip().strip("_")
+        if not filename or filename in (".", ".."):
+            raise UserError("Backup filename must not be empty or a dot path.")
+        if len(filename.encode("utf-8")) > _FILENAME_MAX_BYTES:
             raise UserError(
-                'Backup filename must not exceed %d bytes.' % _FILENAME_MAX_BYTES
+                f"Backup filename must not exceed {_FILENAME_MAX_BYTES} bytes."
             )
         return filename
-    
+
     def _create_backup_file(self, temp_dir):
         """Create the actual backup file inside `temp_dir`.
 
         The caller owns `temp_dir` and is responsible for its cleanup (see
         _process_backup), so this method does not create or remove it.
         """
-        self._log(f"Creating {self.backup_format.upper()} backup of database: {self.database_name}")
+        self._log(
+            f"Creating {self.backup_format.upper()} backup of database: "
+            f"{self.database_name}"
+        )
 
         backup_file_path = os.path.join(temp_dir, self.backup_filename)
         filestore_problems = {}
         try:
-            with open(backup_file_path, 'wb') as backup_file:
+            with open(backup_file_path, "wb") as backup_file:
                 filestore_problems = self._create_database_dump(backup_file) or {}
 
             self._log(f"Backup file created successfully: {backup_file_path}")
             return backup_file_path, filestore_problems
         except Exception as e:
-            raise UserError(f"Failed to create backup file: {self._format_backup_error(e)}") from e
+            raise UserError(
+                f"Failed to create backup file: {self._format_backup_error(e)}"
+            ) from e
 
     @staticmethod
     def _format_backup_error(e):
@@ -565,20 +582,26 @@ class BackupJob(models.Model):
         # rewrite them into a generic hint.
         if isinstance(e, UserError):
             max_len = 500
-            return msg if len(msg) <= max_len else msg[:max_len] + ' … (message truncated)'
-        if 'No space left on device' in msg or 'Errno 28' in msg:
-            return ("No space left on device while writing temporary files. "
-                    "Free up disk space (typically on /tmp) and retry.")
-        if 'Permission denied' in msg or 'Errno 13' in msg:
-            return ("Permission denied while writing temporary files. "
-                    "Check that the Odoo user can write to /tmp and to the "
-                    "configured local backup paths.")
+            return (
+                msg if len(msg) <= max_len else msg[:max_len] + " … (message truncated)"
+            )
+        if "No space left on device" in msg or "Errno 28" in msg:
+            return (
+                "No space left on device while writing temporary files. "
+                "Free up disk space (typically on /tmp) and retry."
+            )
+        if "Permission denied" in msg or "Errno 13" in msg:
+            return (
+                "Permission denied while writing temporary files. "
+                "Check that the Odoo user can write to /tmp and to the "
+                "configured local backup paths."
+            )
         # Generic fallback: cap length so the email stays readable
         max_len = 500
         if len(msg) > max_len:
-            return msg[:max_len] + ' … (message truncated)'
+            return msg[:max_len] + " … (message truncated)"
         return msg
-    
+
     def _create_database_dump(self, stream):
         """
         Create database dump.
@@ -600,17 +623,21 @@ class BackupJob(models.Model):
         # trusting ``is_manual``, which is a caller-controlled context flag
         # (defaults to True) and provides no real authorization. ``is_manual``
         # is kept purely as audit metadata on the job.
-        cron_user = self.env.ref('backup_versatile.backup_cron').user_id
+        cron_user = self.env.ref("backup_versatile.backup_cron").user_id
         is_cron_user = self.env.user.id == cron_user.id
-        is_backup_admin = self.env.user.has_group('backup_versatile.group_backup_admin')
+        is_backup_admin = self.env.user.has_group("backup_versatile.group_backup_admin")
 
         if not is_cron_user and not is_backup_admin:
             raise AccessDenied("Database dumps require backup administrator rights")
 
-        self._log(f"Creating {self.backup_format} dump of database: {self.database_name}")
+        self._log(
+            f"Creating {self.backup_format} dump of database: {self.database_name}"
+        )
 
         try:
-            problems = self._dump_db(self.database_name, stream, self.backup_format) or {}
+            problems = (
+                self._dump_db(self.database_name, stream, self.backup_format) or {}
+            )
             self._log("Database dump created successfully")
             return problems
         except Exception as e:
@@ -627,28 +654,34 @@ class BackupJob(models.Model):
         Replicates ``odoo.service.db.dump_db_manifest`` so that we are
         not affected by the ``@check_db_management_enabled`` decorator.
         """
-        pg_version = "%d.%d" % divmod(cr._obj.connection.server_version / 100, 100)
-        cr.execute("SELECT name, latest_version FROM ir_module_module WHERE state = 'installed'")
+        pg_major, pg_minor = divmod(cr._obj.connection.server_version / 100, 100)
+        pg_version = f"{int(pg_major)}.{int(pg_minor)}"
+        cr.execute(
+            "SELECT name, latest_version FROM ir_module_module "
+            "WHERE state = 'installed'"
+        )
         modules = dict(cr.fetchall())
         return {
-            'odoo_dump': '1',
-            'db_name': cr.dbname,
-            'version': odoo.release.version,
-            'version_info': odoo.release.version_info,
-            'major_version': odoo.release.major_version,
-            'pg_version': pg_version,
-            'modules': modules,
+            "odoo_dump": "1",
+            "db_name": cr.dbname,
+            "version": odoo.release.version,
+            "version_info": odoo.release.version_info,
+            "major_version": odoo.release.major_version,
+            "pg_version": pg_version,
+            "modules": modules,
         }
 
     @staticmethod
     def _validate_filestore_path(path):
         """Validate a database filestore path before using it in a ZIP."""
         if not isinstance(path, str) or not path:
-            raise UserError('Invalid empty filestore path in attachment metadata.')
-        if '\x00' in path or '\\' in path or ':' in path:
-            raise UserError(f'Invalid filestore path in attachment metadata: {path!r}')
-        if path.startswith('/') or any(part in ('', '.', '..') for part in path.split('/')):
-            raise UserError(f'Invalid filestore path in attachment metadata: {path!r}')
+            raise UserError("Invalid empty filestore path in attachment metadata.")
+        if "\x00" in path or "\\" in path or ":" in path:
+            raise UserError(f"Invalid filestore path in attachment metadata: {path!r}")
+        if path.startswith("/") or any(
+            part in ("", ".", "..") for part in path.split("/")
+        ):
+            raise UserError(f"Invalid filestore path in attachment metadata: {path!r}")
         return path
 
     def _get_filestore_manifest(self, cr):
@@ -659,11 +692,13 @@ class BackupJob(models.Model):
         authority for deciding whether an absent or unmounted filestore is a
         legitimate empty one or an incomplete backup source.
         """
-        cr.execute(SQL(
-            "SELECT store_fname, file_size FROM ir_attachment "
-            "WHERE type = 'binary' AND store_fname IS NOT NULL "
-            "AND store_fname <> '' ORDER BY store_fname"
-        ))
+        cr.execute(
+            SQL(
+                "SELECT store_fname, file_size FROM ir_attachment "
+                "WHERE type = 'binary' AND store_fname IS NOT NULL "
+                "AND store_fname <> '' ORDER BY store_fname"
+            )
+        )
         expected = {}
         invalid = []
         for store_fname, file_size in cr.fetchall():
@@ -676,7 +711,11 @@ class BackupJob(models.Model):
                 # archiving everything the metadata does describe.
                 invalid.append(str(store_fname))
                 continue
-            if not isinstance(file_size, int) or isinstance(file_size, bool) or file_size < 0:
+            if (
+                not isinstance(file_size, int)
+                or isinstance(file_size, bool)
+                or file_size < 0
+            ):
                 invalid.append(path)
                 continue
             if path in expected and expected[path] != file_size:
@@ -685,49 +724,60 @@ class BackupJob(models.Model):
             expected[path] = file_size
 
         return {
-            'file_count': len(expected),
-            'total_size': sum(expected.values()),
-            'files': [
-                {'path': path, 'size': expected[path]}
-                for path in sorted(expected)
+            "file_count": len(expected),
+            "total_size": sum(expected.values()),
+            "files": [
+                {"path": path, "size": expected[path]} for path in sorted(expected)
             ],
-            'invalid_metadata': sorted(invalid),
+            "invalid_metadata": sorted(invalid),
         }
 
     @classmethod
     def _parse_filestore_manifest(cls, value):
         """Validate manifest filestore metadata and return path -> size."""
         if not isinstance(value, dict):
-            raise UserError('Invalid filestore metadata in backup manifest.')
-        files = value.get('files')
-        file_count = value.get('file_count')
-        total_size = value.get('total_size')
+            raise UserError("Invalid filestore metadata in backup manifest.")
+        files = value.get("files")
+        file_count = value.get("file_count")
+        total_size = value.get("total_size")
         if not isinstance(files, list):
-            raise UserError('Backup manifest is missing filestore files metadata.')
-        if not isinstance(file_count, int) or isinstance(file_count, bool) or file_count < 0:
-            raise UserError('Invalid filestore file count in backup manifest.')
-        if not isinstance(total_size, int) or isinstance(total_size, bool) or total_size < 0:
-            raise UserError('Invalid filestore total size in backup manifest.')
+            raise UserError("Backup manifest is missing filestore files metadata.")
+        if (
+            not isinstance(file_count, int)
+            or isinstance(file_count, bool)
+            or file_count < 0
+        ):
+            raise UserError("Invalid filestore file count in backup manifest.")
+        if (
+            not isinstance(total_size, int)
+            or isinstance(total_size, bool)
+            or total_size < 0
+        ):
+            raise UserError("Invalid filestore total size in backup manifest.")
 
         expected = {}
         for entry in files:
             if not isinstance(entry, dict):
-                raise UserError('Invalid filestore file entry in backup manifest.')
-            path = cls._validate_filestore_path(entry.get('path'))
-            size = entry.get('size')
+                raise UserError("Invalid filestore file entry in backup manifest.")
+            path = cls._validate_filestore_path(entry.get("path"))
+            size = entry.get("size")
             if not isinstance(size, int) or isinstance(size, bool) or size < 0:
-                raise UserError('Invalid filestore file size in backup manifest.')
+                raise UserError("Invalid filestore file size in backup manifest.")
             if path in expected:
-                raise UserError(f'Duplicate filestore path in backup manifest: {path}')
+                raise UserError(f"Duplicate filestore path in backup manifest: {path}")
             expected[path] = size
 
         if file_count != len(expected):
-            raise UserError('Filestore file count does not match backup manifest entries.')
+            raise UserError(
+                "Filestore file count does not match backup manifest entries."
+            )
         if total_size != sum(expected.values()):
-            raise UserError('Filestore total size does not match backup manifest entries.')
+            raise UserError(
+                "Filestore total size does not match backup manifest entries."
+            )
         return expected
 
-    def _dump_db(self, db_name, stream, backup_format='zip'):
+    def _dump_db(self, db_name, stream, backup_format="zip"):
         """Dump *db_name* into the file-like *stream*.
 
         This is a faithful copy of ``odoo.service.db.dump_db`` **without**
@@ -735,13 +785,15 @@ class BackupJob(models.Model):
         work regardless of the ``list_db`` setting.
         """
         _logger.info(
-            'DUMP DB: %s format %s with filestore', db_name, backup_format,
+            "DUMP DB: %s format %s with filestore",
+            db_name,
+            backup_format,
         )
 
-        cmd = [find_pg_tool('pg_dump'), '--no-owner', db_name]
+        cmd = [find_pg_tool("pg_dump"), "--no-owner", db_name]
         env = exec_pg_environ()
 
-        if backup_format == 'zip':
+        if backup_format == "zip":
             # Manual mkdtemp + try/finally instead of `with TemporaryDirectory()`:
             # if rmtree fails (e.g. disk full mid-write leaves partial state),
             # TemporaryDirectory.__exit__ swallows the rmtree error and leaks
@@ -755,24 +807,25 @@ class BackupJob(models.Model):
             # zipping, which makes it exist twice on disk at peak (a full copy
             # under /tmp *and* inside the growing zip). On a shared/contended
             # disk that doubled footprint is exactly what runs /tmp out of space.
-            dump_dir = tempfile.mkdtemp(prefix='odoo_backup_dump_')
+            dump_dir = tempfile.mkdtemp(prefix="odoo_backup_dump_")
             self._mark_temp_dir_owner(dump_dir)
             try:
                 # Generate manifest, including the database's authoritative
                 # list of file-backed attachments.  The ZIP writer uses this
                 # to distinguish an empty filestore from a missing mount and to
                 # fail closed if any referenced file disappears.
-                with open(os.path.join(dump_dir, 'manifest.json'), 'w') as fh:
+                with open(os.path.join(dump_dir, "manifest.json"), "w") as fh:
                     db = odoo.sql_db.db_connect(db_name)
                     with db.cursor() as cr:
                         manifest = self._dump_db_manifest(cr)
-                        manifest['filestore'] = self._get_filestore_manifest(cr)
+                        manifest["filestore"] = self._get_filestore_manifest(cr)
                         json.dump(manifest, fh, indent=4)
 
                 # Run pg_dump -> dump.sql (kept in the temp dir)
-                cmd.insert(-1, '--file=' + os.path.join(dump_dir, 'dump.sql'))
+                cmd.insert(-1, "--file=" + os.path.join(dump_dir, "dump.sql"))
                 subprocess.run(
-                    cmd, env=env,
+                    cmd,
+                    env=env,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.STDOUT,
                     check=True,
@@ -781,9 +834,9 @@ class BackupJob(models.Model):
                 # Build the zip directly into the output stream
                 return self._write_backup_zip(stream, dump_dir, db_name)
             finally:
-                self._safe_rmtree(dump_dir, label='dump_dir')
+                self._safe_rmtree(dump_dir, label="dump_dir")
         else:
-            cmd.insert(-1, '--format=c')
+            cmd.insert(-1, "--format=c")
             # Stream stdout directly into the caller's file.  Capturing the
             # whole custom dump with stdout=PIPE would require a second copy
             # of a potentially multi-gigabyte backup in worker memory.
@@ -813,7 +866,9 @@ class BackupJob(models.Model):
                     del stderr[:-_PG_STDERR_LIMIT]
 
         reader = threading.Thread(
-            target=read_stderr, name='backup-pg-dump-stderr', daemon=True,
+            target=read_stderr,
+            name="backup-pg-dump-stderr",
+            daemon=True,
         )
         reader.start()
         try:
@@ -834,13 +889,12 @@ class BackupJob(models.Model):
 
         returncode = process.wait()
         if returncode:
-            detail = stderr.decode('utf-8', errors='replace').strip()
+            detail = stderr.decode("utf-8", errors="replace").strip()
             if detail:
                 raise UserError(
-                    'pg_dump failed with exit code %d: %s'
-                    % (returncode, detail)
+                    f"pg_dump failed with exit code {returncode}: {detail}"
                 )
-            raise UserError('pg_dump failed with exit code %d.' % returncode)
+            raise UserError(f"pg_dump failed with exit code {returncode}.")
 
     def _write_backup_zip(self, stream, dump_dir, db_name):
         """Write a restore-compatible backup zip into *stream*.
@@ -865,32 +919,39 @@ class BackupJob(models.Model):
         """
         filestore = odoo.tools.config.filestore(db_name)
         if os.path.islink(filestore):
-            raise UserError(f'Filestore root is an unsupported symbolic link: {filestore}')
-        with open(os.path.join(dump_dir, 'manifest.json')) as manifest_file:
+            raise UserError(
+                f"Filestore root is an unsupported symbolic link: {filestore}"
+            )
+        with open(os.path.join(dump_dir, "manifest.json")) as manifest_file:
             manifest = json.load(manifest_file)
-        filestore_metadata = manifest.get('filestore')
+        filestore_metadata = manifest.get("filestore")
         expected = (
             self._parse_filestore_manifest(filestore_metadata)
-            if filestore_metadata is not None else None
+            if filestore_metadata is not None
+            else None
         )
 
         with zipfile.ZipFile(
-            stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True,
+            stream,
+            "w",
+            compression=zipfile.ZIP_STORED,
+            allowZip64=True,
         ) as zf:
             # dump.sql must remain first for Odoo's restore fast path.  The
             # manifest is written after the filestore walk so it describes
             # exactly the entries that were archived, including harmless
             # orphan files left behind by attachment garbage collection.
             zf.write(
-                os.path.join(dump_dir, 'dump.sql'), 'dump.sql',
+                os.path.join(dump_dir, "dump.sql"),
+                "dump.sql",
                 compress_type=zipfile.ZIP_DEFLATED,
             )
 
             if expected and not os.path.isdir(filestore):
                 raise UserError(
-                    'Filestore directory is missing or unmounted, but the '
-                    'database references %d filestore file(s): %s'
-                    % (len(expected), filestore)
+                    "Filestore directory is missing or unmounted, but the "
+                    f"database references {len(expected)} filestore file(s): "
+                    f"{filestore}"
                 )
 
             archived = {}
@@ -902,21 +963,27 @@ class BackupJob(models.Model):
                     raise error
 
                 for dirpath, dirnames, filenames in os.walk(
-                    filestore, onerror=raise_walk_error,
+                    filestore,
+                    onerror=raise_walk_error,
                 ):
                     dirnames.sort()
                     for fname in sorted(filenames):
                         fpath = os.path.join(dirpath, fname)
-                        relative = os.path.relpath(fpath, filestore).replace(os.sep, '/')
+                        relative = os.path.relpath(fpath, filestore).replace(
+                            os.sep, "/"
+                        )
                         self._validate_filestore_path(relative)
                         if os.path.islink(fpath):
                             raise UserError(
-                                f'Filestore contains an unsupported symbolic link: {fpath}'
+                                "Filestore contains an unsupported symbolic "
+                                f"link: {fpath}"
                             )
                         file_stat = os.stat(fpath)
                         if not stat.S_ISREG(file_stat.st_mode):
-                            raise UserError(f'Filestore entry is not a regular file: {fpath}')
-                        arcname = 'filestore/' + relative
+                            raise UserError(
+                                f"Filestore entry is not a regular file: {fpath}"
+                            )
+                        arcname = "filestore/" + relative
                         try:
                             zf.write(fpath, arcname)
                         except FileNotFoundError:
@@ -939,153 +1006,164 @@ class BackupJob(models.Model):
                 # error) still fail the backup.
                 missing = sorted(set(expected) - set(archived))
                 wrong_size = sorted(
-                    path for path in expected
+                    path
+                    for path in expected
                     if path in archived and archived[path] != expected[path]
                 )
-                invalid_metadata = list(database_filestore_metadata.get('invalid_metadata') or [])
+                invalid_metadata = list(
+                    database_filestore_metadata.get("invalid_metadata") or []
+                )
                 if missing:
-                    problems['missing_files'] = missing
+                    problems["missing_files"] = missing
                 if wrong_size:
-                    problems['size_mismatch'] = wrong_size
+                    problems["size_mismatch"] = wrong_size
                 if invalid_metadata:
-                    problems['invalid_metadata'] = invalid_metadata
+                    problems["invalid_metadata"] = invalid_metadata
                 if problems:
                     self._log(
-                        'Filestore archived partially: %d missing, %d size mismatch, '
-                        '%d unusable metadata row(s); backup continues as warning'
-                        % (len(missing), len(wrong_size), len(invalid_metadata))
+                        f"Filestore archived partially: {len(missing)} missing, "
+                        f"{len(wrong_size)} size mismatch, "
+                        f"{len(invalid_metadata)} unusable metadata row(s); "
+                        "backup continues as warning"
                     )
 
             filestore_metadata = {
-                'file_count': len(archived),
-                'total_size': sum(archived.values()),
-                'files': [
-                    {'path': path, 'size': archived[path]}
-                    for path in sorted(archived)
+                "file_count": len(archived),
+                "total_size": sum(archived.values()),
+                "files": [
+                    {"path": path, "size": archived[path]} for path in sorted(archived)
                 ],
             }
             if expected is not None:
-                filestore_metadata['database_file_count'] = len(expected)
-                filestore_metadata['database_total_size'] = sum(expected.values())
+                filestore_metadata["database_file_count"] = len(expected)
+                filestore_metadata["database_total_size"] = sum(expected.values())
                 filestore_metadata.update(problems)
-            manifest['filestore'] = filestore_metadata
-            manifest_path = os.path.join(dump_dir, 'manifest.json')
-            with open(manifest_path, 'w') as manifest_file:
+            manifest["filestore"] = filestore_metadata
+            manifest_path = os.path.join(dump_dir, "manifest.json")
+            with open(manifest_path, "w") as manifest_file:
                 json.dump(manifest, manifest_file, indent=4)
             zf.write(
-                manifest_path, 'manifest.json',
+                manifest_path,
+                "manifest.json",
                 compress_type=zipfile.ZIP_DEFLATED,
             )
         return problems
-    
+
     def _verify_backup_integrity(self, backup_file_path):
         """Verify backup file integrity."""
         self._log("Verifying backup integrity")
-        
+
         try:
             # Basic file checks
             if not os.path.exists(backup_file_path):
                 raise UserError("Backup file does not exist")
-            
+
             file_size = os.path.getsize(backup_file_path)
             if file_size == 0:
                 raise UserError("Backup file is empty")
-            
+
             # Format-specific verification
-            if self.backup_format == 'zip':
+            if self.backup_format == "zip":
                 self._verify_zip_backup(backup_file_path)
             else:
                 self._verify_dump_backup(backup_file_path)
-            
-            self.verification_status = 'verified'
-            self.verification_details = f"Backup verified successfully. File size: {tools.human_size(file_size)}"
+
+            self.verification_status = "verified"
+            self.verification_details = (
+                "Backup verified successfully. File size: "
+                f"{tools.human_size(file_size)}"
+            )
             self._log("Backup integrity verification passed")
         except Exception as e:
-            self.verification_status = 'failed'
+            self.verification_status = "failed"
             self.verification_details = f"Verification failed: {e}"
             self._log(f"Backup integrity verification failed: {e}")
             raise UserError(f"Backup verification failed: {e}") from e
-    
+
     def _verify_zip_backup(self, backup_file_path):
         """Verify ZIP backup integrity."""
         try:
-            with zipfile.ZipFile(backup_file_path, 'r') as zip_file:
+            with zipfile.ZipFile(backup_file_path, "r") as zip_file:
                 # Test ZIP file integrity — testzip() returns the name of the
                 # first corrupt entry, or None when all CRCs are valid.
                 bad_file = zip_file.testzip()
                 if bad_file:
                     raise UserError(f"Corrupt entry in ZIP backup: {bad_file}")
-                
+
                 # Check required files
                 file_list = zip_file.namelist()
-                if 'dump.sql' not in file_list:
+                if "dump.sql" not in file_list:
                     raise UserError("ZIP backup missing dump.sql file")
-                
-                if 'manifest.json' not in file_list:
+
+                if "manifest.json" not in file_list:
                     raise UserError("ZIP backup missing manifest.json file")
-                
+
                 # Validate manifest
-                with zip_file.open('manifest.json') as manifest_file:
+                with zip_file.open("manifest.json") as manifest_file:
                     manifest = json.loads(manifest_file.read().decode())
-                    if manifest.get('db_name') != self.database_name:
+                    if manifest.get("db_name") != self.database_name:
                         raise UserError("Manifest database name mismatch")
 
-                filestore_metadata = manifest.get('filestore')
+                filestore_metadata = manifest.get("filestore")
                 if filestore_metadata is not None:
                     expected = self._parse_filestore_manifest(filestore_metadata)
                     archived = {}
                     for info in zip_file.infolist():
-                        if not info.filename.startswith('filestore/') or info.is_dir():
+                        if not info.filename.startswith("filestore/") or info.is_dir():
                             continue
                         path = self._validate_filestore_path(
-                            info.filename[len('filestore/'):]
+                            info.filename[len("filestore/") :]
                         )
                         if path in archived:
-                            raise UserError(f'Duplicate filestore entry in ZIP: {path}')
+                            raise UserError(f"Duplicate filestore entry in ZIP: {path}")
                         archived[path] = info.file_size
 
-                    if len(archived) != filestore_metadata['file_count']:
+                    if len(archived) != filestore_metadata["file_count"]:
                         raise UserError(
-                            'ZIP filestore count mismatch: expected %d, found %d'
-                            % (filestore_metadata['file_count'], len(archived))
+                            "ZIP filestore count mismatch: expected "
+                            f"{filestore_metadata['file_count']}, "
+                            f"found {len(archived)}"
                         )
                     missing = sorted(set(expected) - set(archived))
                     if missing:
                         raise UserError(
-                            'ZIP backup is missing expected filestore file(s): {}'.format(', '.join(missing[:10]))
+                            "ZIP backup is missing expected filestore "
+                            f"file(s): {', '.join(missing[:10])}"
                         )
                     unexpected = sorted(set(archived) - set(expected))
                     if unexpected:
                         raise UserError(
-                            'ZIP backup contains unexpected filestore file(s): {}'.format(', '.join(unexpected[:10]))
+                            "ZIP backup contains unexpected filestore "
+                            f"file(s): {', '.join(unexpected[:10])}"
                         )
                     wrong_size = [
-                        path for path in expected
-                        if archived[path] != expected[path]
+                        path for path in expected if archived[path] != expected[path]
                     ]
                     if wrong_size:
                         raise UserError(
-                            'ZIP filestore file size mismatch for: {}'.format(', '.join(sorted(wrong_size)[:10]))
+                            "ZIP filestore file size mismatch for: {}".format(
+                                ", ".join(sorted(wrong_size)[:10])
+                            )
                         )
         except zipfile.BadZipFile:
             raise UserError("Backup file is not a valid ZIP archive") from None
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise UserError(f"Invalid manifest in ZIP backup: {e}") from e
-    
+
     def _verify_dump_backup(self, backup_file_path):
         """Verify a PostgreSQL custom dump with ``pg_restore --list``."""
         try:
-            with open(backup_file_path, 'rb') as f:
+            with open(backup_file_path, "rb") as f:
                 header = f.read(5)
                 # PostgreSQL custom format dumps start with 'PGDMP'.  This is
                 # only a cheap pre-check; pg_restore below validates the
                 # archive structure and table of contents.
-                if header != b'PGDMP':
+                if header != b"PGDMP":
                     raise UserError("File is not a valid PostgreSQL dump")
 
             with tempfile.TemporaryFile() as stderr_file:
                 result = subprocess.run(
-                    [find_pg_tool('pg_restore'), '--list', backup_file_path],
+                    [find_pg_tool("pg_restore"), "--list", backup_file_path],
                     env=exec_pg_environ(),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
@@ -1096,21 +1174,24 @@ class BackupJob(models.Model):
                     stderr_file.seek(0, os.SEEK_END)
                     size = stderr_file.tell()
                     stderr_file.seek(max(0, size - _PG_STDERR_LIMIT))
-                    detail = stderr_file.read(_PG_STDERR_LIMIT).decode(
-                        'utf-8', errors='replace',
-                    ).strip()
-                    raise UserError(
-                        'pg_restore --list failed with exit code %d%s'
-                        % (
-                            result.returncode,
-                            f': {detail}' if detail else '.',
+                    detail = (
+                        stderr_file.read(_PG_STDERR_LIMIT)
+                        .decode(
+                            "utf-8",
+                            errors="replace",
                         )
+                        .strip()
+                    )
+                    suffix = f": {detail}" if detail else "."
+                    raise UserError(
+                        "pg_restore --list failed with exit code "
+                        f"{result.returncode}{suffix}"
                     )
         except UserError:
             raise
         except Exception as e:
             raise UserError(f"Failed to verify dump file: {e}") from e
-    
+
     def _preflight_database(self):
         """Raise before the dump when the configured database is missing.
 
@@ -1128,30 +1209,32 @@ class BackupJob(models.Model):
         """
         self.ensure_one()
 
-        if (
-            self.database_name != self.env.cr.dbname
-            and not self.env.user.has_group('base.group_system')
+        if self.database_name != self.env.cr.dbname and not self.env.user.has_group(
+            "base.group_system"
         ):
             raise AccessDenied(
                 "Cross-database backups require system administrator rights."
             )
 
         self.env.cr.execute(
-            "SELECT 1 FROM pg_database WHERE datname = %s",
-            (self.database_name,))
+            "SELECT 1 FROM pg_database WHERE datname = %s", (self.database_name,)
+        )
         if self.env.cr.fetchone():
-            self._log(
-                f"Pre-flight check passed for database '{self.database_name}'")
+            self._log(f"Pre-flight check passed for database '{self.database_name}'")
             return True
 
-        hint = ''
+        hint = ""
         served = self.env.cr.dbname
         if self.database_name != served:
-            hint = (" This configuration was created on another database — "
-                    f"this instance serves '{served}'.")
+            hint = (
+                " This configuration was created on another database — "
+                f"this instance serves '{served}'."
+            )
         raise UserError(
-            f"Database '{self.database_name}' does not exist on this server.{hint} Update the "
-            "'Database Name' field on the backup configuration.")
+            f"Database '{self.database_name}' does not exist on this "
+            f"server.{hint} Update the 'Database Name' field on the "
+            "backup configuration."
+        )
 
     def _preflight_providers(self):
         """Raise before the dump if any configured provider is not usable.
@@ -1164,12 +1247,16 @@ class BackupJob(models.Model):
 
         for provider in self.config_id.all_providers:
             result = provider._preflight_check()
-            if not result.get('success'):
+            if not result.get("success"):
                 raise UserError(
-                    "Storage provider '{}' is not ready: {}".format(provider.name, result.get('message') or 'unknown reason')
+                    "Storage provider '{}' is not ready: {}".format(
+                        provider.name, result.get("message") or "unknown reason"
+                    )
                 )
             self._log(
-                "Pre-flight check passed for provider '{}' -> {}".format(provider.name, result.get('message') or 'ready')
+                "Pre-flight check passed for provider '{}' -> {}".format(
+                    provider.name, result.get("message") or "ready"
+                )
             )
 
         return True
@@ -1188,14 +1275,15 @@ class BackupJob(models.Model):
     def _decode_encryption_key(key_raw):
         """Decode and validate a base64-encoded AES-256 key."""
         import base64
+
         try:
             key = base64.b64decode(key_raw, validate=True)
         except Exception as e:
-            raise UserError(f'Invalid encryption key (not valid base64): {e}') from e
+            raise UserError(f"Invalid encryption key (not valid base64): {e}") from e
         if len(key) != 32:
             raise UserError(
-                'Encryption key must be exactly 32 bytes '
-                '(got %d bytes after base64 decode).' % len(key)
+                "Encryption key must be exactly 32 bytes "
+                f"(got {len(key)} bytes after base64 decode)."
             )
         return key
 
@@ -1203,8 +1291,8 @@ class BackupJob(models.Model):
     def _validate_encryption_chunk_size(cls, chunk_size):
         if not 1 <= chunk_size <= _ENCRYPTION_CHUNK_SIZE:
             raise UserError(
-                'Invalid encrypted chunk size %d; expected a value between '
-                '1 and %d bytes.' % (chunk_size, _ENCRYPTION_CHUNK_SIZE)
+                f"Invalid encrypted chunk size {chunk_size}; expected a value between "
+                f"1 and {_ENCRYPTION_CHUNK_SIZE} bytes."
             )
 
     def _encrypt_backup_file(self, backup_file_path):
@@ -1222,62 +1310,68 @@ class BackupJob(models.Model):
         """
         if not CRYPTOGRAPHY_AVAILABLE:
             raise UserError(
-                'Encryption requires the ``cryptography`` package.\n'
-                'Install it with: pip install cryptography'
+                "Encryption requires the ``cryptography`` package.\n"
+                "Install it with: pip install cryptography"
             )
 
         key_raw = self.config_id.encrypt_key
         if not key_raw:
             raise UserError(
-                'Encryption is enabled but no encryption key is set. '
-                'Go to the backup configuration and click '
+                "Encryption is enabled but no encryption key is set. "
+                "Go to the backup configuration and click "
                 '"Generate Encryption Key".'
             )
 
         key = self._decode_encryption_key(key_raw)
         aesgcm = AESGCM(key)
         chunk_size = _ENCRYPTION_CHUNK_SIZE
-        enc_path = backup_file_path + '.enc'
+        enc_path = backup_file_path + ".enc"
         output_dir = os.path.dirname(os.path.abspath(enc_path))
-        fd, temp_path = tempfile.mkstemp(prefix='.bv_encrypt_', dir=output_dir)
+        fd, temp_path = tempfile.mkstemp(prefix=".bv_encrypt_", dir=output_dir)
 
-        self._log('Encrypting backup with AES-256-GCM')
+        self._log("Encrypting backup with AES-256-GCM")
         try:
-            with os.fdopen(fd, 'wb') as fout:
+            with os.fdopen(fd, "wb") as fout:
                 fd = None
-                with open(backup_file_path, 'rb') as fin:
+                with open(backup_file_path, "rb") as fin:
                     source_size = os.fstat(fin.fileno()).st_size
                     bytes_read = 0
                     total_chunks = max(
-                        1, (source_size + chunk_size - 1) // chunk_size,
+                        1,
+                        (source_size + chunk_size - 1) // chunk_size,
                     )
-                    fout.write(_ENCRYPTION_V2_HEADER.pack(
-                        _ENCRYPTION_MAGIC,
-                        _ENCRYPTION_VERSION,
-                        chunk_size,
-                        total_chunks,
-                    ))
+                    fout.write(
+                        _ENCRYPTION_V2_HEADER.pack(
+                            _ENCRYPTION_MAGIC,
+                            _ENCRYPTION_VERSION,
+                            chunk_size,
+                            total_chunks,
+                        )
+                    )
 
                     for index in range(total_chunks):
                         chunk = fin.read(chunk_size)
                         bytes_read += len(chunk)
                         final = index == total_chunks - 1
                         if not final and len(chunk) != chunk_size:
-                            raise UserError('Backup file changed while encrypting.')
+                            raise UserError("Backup file changed while encrypting.")
                         nonce = os.urandom(_ENCRYPTION_NONCE_SIZE)
                         aad = _ENCRYPTION_V2_PREFIX + _ENCRYPTION_AAD.pack(
-                            index, chunk_size, total_chunks, int(final),
+                            index,
+                            chunk_size,
+                            total_chunks,
+                            int(final),
                         )
                         ciphertext = aesgcm.encrypt(nonce, chunk, aad)
                         fout.write(_ENCRYPTION_CHUNK_INDEX.pack(index))
                         fout.write(nonce)
-                        fout.write(len(ciphertext).to_bytes(4, 'little'))
+                        fout.write(len(ciphertext).to_bytes(4, "little"))
                         fout.write(ciphertext)
 
                     if fin.read(1):
-                        raise UserError('Backup file changed while encrypting.')
+                        raise UserError("Backup file changed while encrypting.")
                     if bytes_read != source_size:
-                        raise UserError('Backup file changed while encrypting.')
+                        raise UserError("Backup file changed while encrypting.")
                 fout.flush()
                 os.fsync(fout.fileno())
             os.replace(temp_path, enc_path)
@@ -1291,9 +1385,9 @@ class BackupJob(models.Model):
                 os.unlink(temp_path)
             if isinstance(e, UserError):
                 raise
-            raise UserError(f'Encryption failed: {e}') from e
+            raise UserError(f"Encryption failed: {e}") from e
 
-        self._log(f'Encryption complete: {enc_path}')
+        self._log(f"Encryption complete: {enc_path}")
         return enc_path
 
     @staticmethod
@@ -1301,13 +1395,13 @@ class BackupJob(models.Model):
         """Decrypt and strictly validate a version-2 encrypted stream."""
         header = fin.read(_ENCRYPTION_V2_HEADER.size)
         if len(header) != _ENCRYPTION_V2_HEADER.size:
-            raise UserError('Truncated encrypted file header.')
+            raise UserError("Truncated encrypted file header.")
         magic, version, chunk_size, total_chunks = _ENCRYPTION_V2_HEADER.unpack(header)
         if magic != _ENCRYPTION_MAGIC or version != _ENCRYPTION_VERSION:
-            raise UserError('Unsupported encrypted backup format.')
+            raise UserError("Unsupported encrypted backup format.")
         BackupJob._validate_encryption_chunk_size(chunk_size)
         if total_chunks < 1:
-            raise UserError('Encrypted backup has an invalid chunk count.')
+            raise UserError("Encrypted backup has an invalid chunk count.")
 
         file_size = os.fstat(fin.fileno()).st_size
         min_chunk_wire_size = (
@@ -1320,53 +1414,61 @@ class BackupJob(models.Model):
         minimum_size = _ENCRYPTION_V2_HEADER.size + total_chunks * min_chunk_wire_size
         maximum_size = _ENCRYPTION_V2_HEADER.size + total_chunks * max_chunk_wire_size
         if not minimum_size <= file_size <= maximum_size:
-            raise UserError('Encrypted backup length does not match its chunk count.')
+            raise UserError("Encrypted backup length does not match its chunk count.")
 
         for expected_index in range(total_chunks):
             index_bytes = fin.read(_ENCRYPTION_CHUNK_INDEX.size)
             if len(index_bytes) != _ENCRYPTION_CHUNK_INDEX.size:
-                raise UserError('Truncated chunk index in encrypted file.')
+                raise UserError("Truncated chunk index in encrypted file.")
             index = _ENCRYPTION_CHUNK_INDEX.unpack(index_bytes)[0]
             if index != expected_index:
                 raise UserError(
-                    'Encrypted backup chunk order mismatch: expected %d, found %d.'
-                    % (expected_index, index)
+                    "Encrypted backup chunk order mismatch: expected "
+                    f"{expected_index}, found {index}."
                 )
 
             nonce = fin.read(_ENCRYPTION_NONCE_SIZE)
             if len(nonce) != _ENCRYPTION_NONCE_SIZE:
-                raise UserError('Truncated nonce in encrypted file.')
+                raise UserError("Truncated nonce in encrypted file.")
             ct_len_bytes = fin.read(4)
             if len(ct_len_bytes) != 4:
-                raise UserError('Truncated ciphertext length.')
-            ct_len = int.from_bytes(ct_len_bytes, 'little')
+                raise UserError("Truncated ciphertext length.")
+            ct_len = int.from_bytes(ct_len_bytes, "little")
             final = index == total_chunks - 1
-            if ct_len < _ENCRYPTION_TAG_SIZE or ct_len > chunk_size + _ENCRYPTION_TAG_SIZE:
-                raise UserError('Invalid ciphertext length in encrypted file.')
+            if (
+                ct_len < _ENCRYPTION_TAG_SIZE
+                or ct_len > chunk_size + _ENCRYPTION_TAG_SIZE
+            ):
+                raise UserError("Invalid ciphertext length in encrypted file.")
             if not final and ct_len != chunk_size + _ENCRYPTION_TAG_SIZE:
-                raise UserError('Non-final encrypted chunk has an invalid length.')
+                raise UserError("Non-final encrypted chunk has an invalid length.")
 
             ciphertext = fin.read(ct_len)
             if len(ciphertext) != ct_len:
-                raise UserError('Truncated ciphertext.')
+                raise UserError("Truncated ciphertext.")
             aad = _ENCRYPTION_V2_PREFIX + _ENCRYPTION_AAD.pack(
-                index, chunk_size, total_chunks, int(final),
+                index,
+                chunk_size,
+                total_chunks,
+                int(final),
             )
             plaintext = aesgcm.decrypt(nonce, ciphertext, aad)
             if not final and len(plaintext) != chunk_size:
-                raise UserError('Non-final encrypted chunk has an invalid plaintext size.')
+                raise UserError(
+                    "Non-final encrypted chunk has an invalid plaintext size."
+                )
             fout.write(plaintext)
 
         if fin.read(1):
-            raise UserError('Trailing data after the final encrypted chunk.')
+            raise UserError("Trailing data after the final encrypted chunk.")
 
     @staticmethod
     def _decrypt_v1(fin, fout, aesgcm):
         """Decrypt the legacy unauthenticated chunk format when possible."""
         chunk_size_bytes = fin.read(4)
         if len(chunk_size_bytes) != 4:
-            raise UserError('Truncated encrypted file.')
-        chunk_size = int.from_bytes(chunk_size_bytes, 'little')
+            raise UserError("Truncated encrypted file.")
+        chunk_size = int.from_bytes(chunk_size_bytes, "little")
         BackupJob._validate_encryption_chunk_size(chunk_size)
 
         while True:
@@ -1374,16 +1476,16 @@ class BackupJob(models.Model):
             if not nonce:
                 break
             if len(nonce) != _ENCRYPTION_NONCE_SIZE:
-                raise UserError('Truncated nonce in encrypted file.')
+                raise UserError("Truncated nonce in encrypted file.")
             ct_len_bytes = fin.read(4)
             if len(ct_len_bytes) != 4:
-                raise UserError('Truncated ciphertext length.')
-            ct_len = int.from_bytes(ct_len_bytes, 'little')
+                raise UserError("Truncated ciphertext length.")
+            ct_len = int.from_bytes(ct_len_bytes, "little")
             if not _ENCRYPTION_TAG_SIZE <= ct_len <= chunk_size + _ENCRYPTION_TAG_SIZE:
-                raise UserError('Invalid ciphertext length in encrypted file.')
+                raise UserError("Invalid ciphertext length in encrypted file.")
             ciphertext = fin.read(ct_len)
             if len(ciphertext) != ct_len:
-                raise UserError('Truncated ciphertext.')
+                raise UserError("Truncated ciphertext.")
             fout.write(aesgcm.decrypt(nonce, ciphertext, None))
 
     @staticmethod
@@ -1396,23 +1498,23 @@ class BackupJob(models.Model):
         A failed decryption never replaces or leaves a partial output file.
         """
         if not CRYPTOGRAPHY_AVAILABLE:
-            raise UserError('Decryption requires ``cryptography`` package.')
+            raise UserError("Decryption requires ``cryptography`` package.")
 
         key = BackupJob._decode_encryption_key(key_raw)
         aesgcm = AESGCM(key)
         output_dir = os.path.dirname(os.path.abspath(output_path))
-        fd, temp_path = tempfile.mkstemp(prefix='.bv_decrypt_', dir=output_dir)
+        fd, temp_path = tempfile.mkstemp(prefix=".bv_decrypt_", dir=output_dir)
 
         try:
-            with os.fdopen(fd, 'wb') as fout:
+            with os.fdopen(fd, "wb") as fout:
                 fd = None
-                with open(enc_path, 'rb') as fin:
+                with open(enc_path, "rb") as fin:
                     prefix = fin.read(len(_ENCRYPTION_V2_PREFIX))
                     fin.seek(0)
                     if prefix == _ENCRYPTION_V2_PREFIX:
                         BackupJob._decrypt_v2(fin, fout, aesgcm)
                     elif prefix.startswith(_ENCRYPTION_MAGIC):
-                        raise UserError('Unsupported encrypted backup version.')
+                        raise UserError("Unsupported encrypted backup version.")
                     else:
                         BackupJob._decrypt_v1(fin, fout, aesgcm)
                 fout.flush()
@@ -1429,64 +1531,72 @@ class BackupJob(models.Model):
             raise
 
         return output_path
-    
+
     @staticmethod
     def _provider_result_key_for(provider):
         """Canonical provider key, tolerating providers without the helper."""
-        helper = getattr(provider, '_provider_result_key', None)
+        helper = getattr(provider, "_provider_result_key", None)
         if callable(helper):
             return helper()
-        return f'{provider._name}:{provider.id}'
+        return f"{provider._name}:{provider.id}"
 
     def _upload_to_providers_sequential(self, backup_file_path, providers):
         """Upload to providers sequentially."""
         results = {}
-        
+
         for provider in providers:
             destination = provider._get_destination_path()
-            label = f"{provider.name} -> {destination}" if destination else provider.name
+            label = (
+                f"{provider.name} -> {destination}" if destination else provider.name
+            )
             self._log(f"Uploading to provider: {label}")
-            
+
             try:
                 result = provider.upload_backup(backup_file_path, self.backup_filename)
-                if result.get('success') and self.config_id and self.backup_filename:
+                if result.get("success") and self.config_id and self.backup_filename:
                     # Artifact rows are the durable ownership proof retention
                     # relies on; an unsaved job (shell or test call) has neither
                     # config nor filename and must not create a row.
-                    metadata = result.get('metadata') or {}
-                    artifact = self.env['backup.artifact'].create({
-                        'job_id': self.id,
-                        'config_id': self.config_id.id,
-                        'provider_model': provider._name,
-                        'provider_id': provider.id,
-                        'filename': self.backup_filename,
-                        'object_path': (
-                            metadata.get('file_path')
-                            or metadata.get('remote_path')
-                            or ''
-                        ),
-                        'size_bytes': metadata.get('size_bytes') or False,
-                    })
-                    result['artifact_id'] = artifact.id
+                    metadata = result.get("metadata") or {}
+                    artifact = self.env["backup.artifact"].create(
+                        {
+                            "job_id": self.id,
+                            "config_id": self.config_id.id,
+                            "provider_model": provider._name,
+                            "provider_id": provider.id,
+                            "filename": self.backup_filename,
+                            "object_path": (
+                                metadata.get("file_path")
+                                or metadata.get("remote_path")
+                                or ""
+                            ),
+                            "size_bytes": metadata.get("size_bytes") or False,
+                        }
+                    )
+                    result["artifact_id"] = artifact.id
                 results[self._provider_result_key_for(provider)] = result
-                
-                if result.get('success'):
+
+                if result.get("success"):
                     self._log(f"Upload to {label} successful")
                 else:
-                    self._log(f"Upload to {label} failed: {result.get('message', 'Unknown error')}")
+                    self._log(
+                        f"Upload to {label} failed: "
+                        f"{result.get('message', 'Unknown error')}"
+                    )
             except Exception as e:
                 error_msg = f"Upload to {label} failed with exception: {e}"
                 self._log(error_msg)
                 results[self._provider_result_key_for(provider)] = {
-                    'success': False,
-                    'message': str(e),
-                    'metadata': {}
+                    "success": False,
+                    "message": str(e),
+                    "metadata": {},
                 }
-        
+
         return results
-    
+
     def _serialize_provider_results(self, provider_results):
         """Serialize provider results to JSON, handling datetime objects."""
+
         def datetime_serializer(obj):
             """JSON serializer function for datetime objects."""
             if isinstance(obj, datetime.datetime):
@@ -1494,19 +1604,19 @@ class BackupJob(models.Model):
             elif isinstance(obj, datetime.date):
                 return obj.isoformat()
             raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
-        
+
         try:
             return json.dumps(provider_results, indent=2, default=datetime_serializer)
         except Exception as e:
             # Fallback - convert to string representation
             _logger.warning("Failed to serialize provider results to JSON: %s", str(e))
             return str(provider_results)
-    
+
     def _log(self, message):
         """Add entry to backup job log."""
-        timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         log_entry = f"[{timestamp}] {message}"
-        
+
         if self.log_entries:
             self.log_entries += f"\n{log_entry}"
         else:
@@ -1516,16 +1626,14 @@ class BackupJob(models.Model):
         # runs on every step, so a chatty backup must not grow the row forever.
         max_log_length = 200000
         if len(self.log_entries) > max_log_length:
-            self.log_entries = (
-                '[log truncated]\n' + self.log_entries[-max_log_length:]
-            )
-        
+            self.log_entries = "[log truncated]\n" + self.log_entries[-max_log_length:]
+
         # Also log to system logger. Use %s (not %d) so this also works on
         # non-persisted records (.new()), where self.id is a NewId.
-        _logger.info("Backup Job %s: %s", self.id or 'new', message)
+        _logger.info("Backup Job %s: %s", self.id or "new", message)
 
     @staticmethod
-    def _safe_rmtree(path, label='temp dir'):
+    def _safe_rmtree(path, label="temp dir"):
         """Remove a directory tree, logging the reason if it can't be fully
         removed, then retrying with ignore_errors=True so we never leave
         behind a partially-cleaned path *and* never mask the original
@@ -1538,7 +1646,9 @@ class BackupJob(models.Model):
         except Exception as e:
             _logger.warning(
                 "Could not fully remove %s %s: %s — retrying with ignore_errors",
-                label, path, e,
+                label,
+                path,
+                e,
             )
             shutil.rmtree(path, ignore_errors=True)
             if os.path.exists(path):
@@ -1553,7 +1663,7 @@ class BackupJob(models.Model):
         dirs whose owner process is gone (SIGKILL, OOM, restart).
         """
         try:
-            with open(os.path.join(path, cls._TEMP_OWNER_MARKER), 'w') as fh:
+            with open(os.path.join(path, cls._TEMP_OWNER_MARKER), "w") as fh:
                 fh.write(str(os.getpid()))
         except OSError as e:
             # Never fail a backup over the marker; the sweep falls back to
@@ -1586,8 +1696,9 @@ class BackupJob(models.Model):
         return cls._pid_is_alive(pid)
 
     @classmethod
-    def _cleanup_stale_temp_files(cls, max_age_seconds=2 * 3600,
-                                  hard_max_age_seconds=24 * 3600):
+    def _cleanup_stale_temp_files(
+        cls, max_age_seconds=2 * 3600, hard_max_age_seconds=24 * 3600
+    ):
         """Sweep the system temp dir for leftover backup temp dirs and remove
         the ones that no longer belong to a running backup.
 
@@ -1612,7 +1723,7 @@ class BackupJob(models.Model):
         cutoff = now - max_age_seconds
         removed = []
         for prefix in cls._TEMP_DIR_PREFIXES:
-            for path in glob.glob(os.path.join(tmp_root, prefix + '*')):
+            for path in glob.glob(os.path.join(tmp_root, prefix + "*")):
                 try:
                     mtime = os.path.getmtime(path)
                     if mtime >= cutoff:
@@ -1627,12 +1738,15 @@ class BackupJob(models.Model):
                         removed.append(path)
                 except Exception as e:
                     _logger.warning(
-                        "Could not remove stale backup temp path %s: %s", path, e,
+                        "Could not remove stale backup temp path %s: %s",
+                        path,
+                        e,
                     )
         if removed:
             _logger.info(
                 "Backup temp sweep removed %d stale path(s): %s",
-                len(removed), ', '.join(removed),
+                len(removed),
+                ", ".join(removed),
             )
 
     @api.model
@@ -1645,33 +1759,38 @@ class BackupJob(models.Model):
         Called from the daily cleanup cron (backup.config.cleanup_old_backups).
         """
         cutoff = fields.Datetime.now() - datetime.timedelta(hours=max_age_hours)
-        stuck = self.search([
-            ('status', 'in', ('running', 'pending')),
-            ('start_time', '<', cutoff),
-        ], limit=batch_limit)
+        stuck = self.search(
+            [
+                ("status", "in", ("running", "pending")),
+                ("start_time", "<", cutoff),
+            ],
+            limit=batch_limit,
+        )
         for job in stuck:
-            job.write({
-                'status': 'error',
-                'end_time': fields.Datetime.now(),
-                'error_message': 'Backup was interrupted: the worker stopped '
-                                 'before the backup could finish. Check the '
-                                 'system log and retry.',
-            })
+            job.write(
+                {
+                    "status": "error",
+                    "end_time": fields.Datetime.now(),
+                    "error_message": "Backup was interrupted: the worker stopped "
+                    "before the backup could finish. Check the "
+                    "system log and retry.",
+                }
+            )
             job._log(
-                'Marked as failed: no completion within %d hour(s).' % max_age_hours
+                f"Marked as failed: no completion within {max_age_hours} hour(s)."
             )
         if stuck:
-            _logger.warning(
-                "Marked %d interrupted backup job(s) as failed", len(stuck)
-            )
+            _logger.warning("Marked %d interrupted backup job(s) as failed", len(stuck))
         return len(stuck)
 
     def _assert_backup_admin(self):
         """Reject backup execution for read-only users."""
-        if not self.env.user.has_group('backup_versatile.group_backup_admin'):
-            raise AccessDenied(self.env._(
-                'Backup administrator rights are required for this operation.'
-            ))
+        if not self.env.user.has_group("backup_versatile.group_backup_admin"):
+            raise AccessDenied(
+                self.env._(
+                    "Backup administrator rights are required for this operation."
+                )
+            )
 
     def retry_backup(self):
         """Retry a failed backup job.
@@ -1687,15 +1806,15 @@ class BackupJob(models.Model):
         self.ensure_one()
 
         if not self._claim_for_retry():
-            if self.status in ('pending', 'running'):
-                raise UserError(self.env._(
-                    'This backup job is already running or was retried '
-                    'moments ago. Refresh the view and check its status '
-                    'before retrying.'
-                ))
-            raise UserError(self.env._(
-                'Can only retry failed or warning backups.'
-            ))
+            if self.status in ("pending", "running"):
+                raise UserError(
+                    self.env._(
+                        "This backup job is already running or was retried "
+                        "moments ago. Refresh the view and check its status "
+                        "before retrying."
+                    )
+                )
+            raise UserError(self.env._("Can only retry failed or warning backups."))
 
         # Process the backup
         return self._process_backup()
@@ -1744,28 +1863,28 @@ class BackupJob(models.Model):
         claimed = self.env.cr.fetchone() is not None
         self.invalidate_recordset()
         return claimed
-    
+
     def view_provider_results(self):
         """View detailed provider results."""
         self.ensure_one()
-        
+
         if not self.provider_results:
             raise UserError("No provider results available")
-        
+
         try:
             results = json.loads(self.provider_results)
             formatted_results = json.dumps(results, indent=2)
         except Exception:
             formatted_results = self.provider_results
-        
+
         return {
-            'type': 'ir.actions.act_window',
-            'name': 'Provider Results',
-            'res_model': 'backup.job',
-            'view_mode': 'form',
-            'res_id': self.id,
-            'target': 'new',
-            'context': {
-                'default_provider_results': formatted_results,
+            "type": "ir.actions.act_window",
+            "name": "Provider Results",
+            "res_model": "backup.job",
+            "view_mode": "form",
+            "res_id": self.id,
+            "target": "new",
+            "context": {
+                "default_provider_results": formatted_results,
             },
         }

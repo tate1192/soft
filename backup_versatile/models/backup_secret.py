@@ -34,11 +34,11 @@ except ImportError:  # pragma: no cover - declared dependency, guarded anyway
 
 _logger = logging.getLogger(__name__)
 
-ENV_VAR = 'ODOO_BACKUP_SECRET_KEY'
-TOKEN_PREFIX = 'bvs1:'
+ENV_VAR = "ODOO_BACKUP_SECRET_KEY"
+TOKEN_PREFIX = "bvs1:"
 NONCE_SIZE = 12
-_DERIVATION_SALT = b'backup_versatile-secret-store-v1'
-_ADMIN_GROUP = 'backup_versatile.group_backup_admin'
+_DERIVATION_SALT = b"backup_versatile-secret-store-v1"
+_ADMIN_GROUP = "backup_versatile.group_backup_admin"
 
 _cached_key = None
 _warned_plaintext = set()
@@ -53,7 +53,12 @@ def reset_cache():
 
 def _derive_from_admin_password(password):
     return hashlib.scrypt(
-        password.encode(), salt=_DERIVATION_SALT, n=2 ** 14, r=8, p=1, dklen=32,
+        password.encode(),
+        salt=_DERIVATION_SALT,
+        n=2**14,
+        r=8,
+        p=1,
+        dklen=32,
     )
 
 
@@ -66,13 +71,16 @@ def _key_from_env():
         key = base64.b64decode(raw.strip(), validate=True)
     except (ValueError, TypeError):
         _logger.error(
-            '%s is not valid base64: stored credentials cannot be '
-            'decrypted until it is fixed', ENV_VAR,
+            "%s is not valid base64: stored credentials cannot be "
+            "decrypted until it is fixed",
+            ENV_VAR,
         )
         return None
     if len(key) != 32:
         _logger.error(
-            '%s must decode to 32 bytes, got %d', ENV_VAR, len(key),
+            "%s must decode to 32 bytes, got %d",
+            ENV_VAR,
+            len(key),
         )
         return None
     return key
@@ -94,7 +102,7 @@ def get_master_key():
     if os.environ.get(ENV_VAR):
         _cached_key = _key_from_env()
         return _cached_key
-    admin_password = config.get('admin_passwd') or ''
+    admin_password = config.get("admin_passwd") or ""
     if not admin_password:
         return None
     _cached_key = _derive_from_admin_password(admin_password)
@@ -109,15 +117,15 @@ def key_source():
     ``odoo.conf`` and rotating it makes every stored credential unreadable.
     """
     if os.environ.get(ENV_VAR):
-        return 'env' if _key_from_env() is not None else None
-    if config.get('admin_passwd'):
-        return 'admin_passwd'
+        return "env" if _key_from_env() is not None else None
+    if config.get("admin_passwd"):
+        return "admin_passwd"
     return None
 
 
 def aad(model_name, field_name):
     """Bind a ciphertext to the field it was written for."""
-    return f'{model_name}.{field_name}'.encode()
+    return f"{model_name}.{field_name}".encode()
 
 
 def encrypt_value(value, associated_data, key=None):
@@ -127,17 +135,17 @@ def encrypt_value(value, associated_data, key=None):
     if AESGCM is None:
         raise UserError(
             'The "cryptography" package is required to store provider '
-            'credentials encrypted.'
+            "credentials encrypted."
         )
     key = key or get_master_key()
     if key is None:
         raise UserError(
-            'No usable key is available to encrypt the provider credentials. '
-            f'Set {ENV_VAR} (base64 of 32 random bytes) in the environment of '
-            'the Odoo service; if it is already set, it is not valid base64 or '
-            'does not decode to 32 bytes, and an invalid value is never '
-            'replaced by the admin_passwd fallback. Check the service '
-            'environment, then save the credentials again.'
+            "No usable key is available to encrypt the provider credentials. "
+            f"Set {ENV_VAR} (base64 of 32 random bytes) in the environment of "
+            "the Odoo service; if it is already set, it is not valid base64 or "
+            "does not decode to 32 bytes, and an invalid value is never "
+            "replaced by the admin_passwd fallback. Check the service "
+            "environment, then save the credentials again."
         )
     nonce = os.urandom(NONCE_SIZE)
     sealed = AESGCM(key).encrypt(nonce, value.encode(), associated_data)
@@ -155,27 +163,27 @@ def decrypt_value(token, associated_data, key=None):
         if marker not in _warned_plaintext:
             _warned_plaintext.add(marker)
             _logger.warning(
-                '%s holds a plain-text secret: re-save it to store it '
-                'encrypted', marker,
+                "%s holds a plain-text secret: re-save it to store it encrypted",
+                marker,
             )
         return token
     key = key or get_master_key()
     if key is None or AESGCM is None:
         return False
     try:
-        blob = base64.b64decode(token[len(TOKEN_PREFIX):], validate=True)
+        blob = base64.b64decode(token[len(TOKEN_PREFIX) :], validate=True)
         nonce, sealed = blob[:NONCE_SIZE], blob[NONCE_SIZE:]
         return AESGCM(key).decrypt(nonce, sealed, associated_data).decode()
     except Exception:
         _logger.warning(
-            'Could not decrypt %s: the master key changed (admin_passwd '
-            'rotation?) or the value was copied from another field',
+            "Could not decrypt %s: the master key changed (admin_passwd "
+            "rotation?) or the value was copied from another field",
             associated_data.decode(),
         )
         return False
 
 
-def secret_field(name, storage_name, label, *, field_type='char', help_text=None):
+def secret_field(name, storage_name, label, *, field_type="char", help_text=None):
     """Build a masked, non-stored field backed by an encrypted column.
 
     Reading decrypts ``storage_name``; writing re-encrypts it, so call sites
@@ -191,19 +199,19 @@ def secret_field(name, storage_name, label, *, field_type='char', help_text=None
 
     def inverse(records):
         for record in records:
-            value = record[name] or ''
+            value = record[name] or ""
             record[storage_name] = (
                 encrypt_value(value, aad(record._name, name)) if value else False
             )
 
     kwargs = {
-        'compute': compute,
-        'inverse': inverse,
-        'store': False,
-        'groups': _ADMIN_GROUP,
-        'help': help_text,
+        "compute": compute,
+        "inverse": inverse,
+        "store": False,
+        "groups": _ADMIN_GROUP,
+        "help": help_text,
     }
-    if field_type == 'text':
+    if field_type == "text":
         return fields.Text(string=label, **kwargs)
     return fields.Char(string=label, **kwargs)
 
@@ -221,11 +229,14 @@ def encrypt_legacy_column(cr, model_name, field_name, table, key):
     """
     if not column_exists(cr, table, field_name):
         return 0
-    storage = field_name + '_enc'
+    storage = field_name + "_enc"
     if not column_exists(cr, table, storage):
         _logger.error(
-            '%s.%s exists but %s does not: recreate the column with an '
-            'upgrade before encrypting it', table, field_name, storage,
+            "%s.%s exists but %s does not: recreate the column with an "
+            "upgrade before encrypting it",
+            table,
+            field_name,
+            storage,
         )
         return 0
     table_sql = SQL.identifier(table)
@@ -233,8 +244,12 @@ def encrypt_legacy_column(cr, model_name, field_name, table, key):
     storage_sql = SQL.identifier(storage)
     cr.execute(
         SQL(
-            'SELECT id, %s FROM %s WHERE %s IS NOT NULL AND %s != %s',
-            column_sql, table_sql, column_sql, column_sql, '',
+            "SELECT id, %s FROM %s WHERE %s IS NOT NULL AND %s != %s",
+            column_sql,
+            table_sql,
+            column_sql,
+            column_sql,
+            "",
         )
     )
     rows = cr.fetchall()
@@ -244,12 +259,13 @@ def encrypt_legacy_column(cr, model_name, field_name, table, key):
             continue
         cr.execute(
             SQL(
-                'UPDATE %s SET %s = %s WHERE id = %s',
-                table_sql, storage_sql,
+                "UPDATE %s SET %s = %s WHERE id = %s",
+                table_sql,
+                storage_sql,
                 encrypt_value(current, aad(model_name, field_name), key=key),
                 record_id,
             )
         )
         converted += 1
-    cr.execute(SQL('ALTER TABLE %s DROP COLUMN %s', table_sql, column_sql))
+    cr.execute(SQL("ALTER TABLE %s DROP COLUMN %s", table_sql, column_sql))
     return converted

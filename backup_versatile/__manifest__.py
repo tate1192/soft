@@ -1,19 +1,23 @@
 {
-    'name': "Backup Versatile",
-
-    'summary': "Automated database backups with Local + SFTP storage, retention policies, integrity verification, and monitoring",
-
-    'description': """
+    "name": "Backup Versatile",
+    "summary": (
+        "Automated database backups with Local + SFTP storage, "
+        "retention policies, integrity verification, and monitoring"
+    ),
+    "description": """
         Backup Versatile - Flexible Database Backup Solution
         ====================================================
 
         A reliable database backup solution for Odoo with local and SFTP
-        remote storage, automated scheduling, retention policies, and comprehensive monitoring.
+        remote storage, automated scheduling, retention policies, and
+        comprehensive monitoring.
 
         Core Features
         -------------
-        * **Local Storage**: Store backups on local filesystem or network-mounted drives
-        * **SFTP Remote Storage**: Securely transfer backups to remote servers via SSH/SFTP
+        * **Local Storage**: Store backups on local filesystem or
+          network-mounted drives
+        * **SFTP Remote Storage**: Securely transfer backups to remote
+          servers via SSH/SFTP
         * **Backup Formats**: ZIP archives (with filestore) or PostgreSQL dumps
         * **Integrity Verification**: Automatic verification after backup creation
         * **Flexible Scheduling**: Automated backups via configurable cron jobs
@@ -38,47 +42,38 @@
         * Secure credential storage
         * Granular model-level permissions
     """,
-
-    'author': "Softteknik Bilişim",
-    'website': "https://softteknik.com",
-    'category': 'Administration',
-    'version': '19.0.1.0.11',
-
+    "author": "Softteknik Bilişim",
+    "website": "https://softteknik.com",
+    "category": "Administration",
+    "version": "19.0.1.0.11",
     # Module dependencies
-    'depends': ['base'],
-
+    "depends": ["base"],
     # External dependencies
-    'external_dependencies': {
-        'python': ['paramiko', 'cryptography'],
+    "external_dependencies": {
+        "python": ["paramiko", "cryptography"],
     },
-
     # Data files
-    'data': [
+    "data": [
         # Security
-        'security/backup_security.xml',
-        'security/ir.model.access.csv',
-
+        "security/backup_security.xml",
+        "security/ir.model.access.csv",
         # Data
-        'data/backup_cron.xml',
-        'data/backup_provider_data.xml',
-
+        "data/backup_cron.xml",
+        "data/backup_provider_data.xml",
         # Views
-        'views/backup_config_views.xml',
-        'views/backup_job_views.xml',
-        'views/backup_provider_views.xml',
-        'views/backup_provider_cloud_views.xml',
-        'views/backup_restore_wizard_views.xml',
-        'views/menus.xml'
+        "views/backup_config_views.xml",
+        "views/backup_job_views.xml",
+        "views/backup_provider_views.xml",
+        "views/backup_provider_cloud_views.xml",
+        "views/backup_restore_wizard_views.xml",
+        "views/menus.xml",
     ],
-
-    'installable': True,
-    'auto_install': False,
-    'application': True,
-
-    'license': 'LGPL-3',
-
+    "installable": True,
+    "auto_install": False,
+    "application": True,
+    "license": "LGPL-3",
     # Images
-    'images': [
-        'static/description/banner.png',
+    "images": [
+        "static/description/banner.png",
     ],
 }

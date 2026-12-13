@@ -12,12 +12,12 @@ _logger = logging.getLogger(__name__)
 # (model name used in the AAD, table, columns to encrypt)
 LEGACY_COLUMNS = (
     (
-        'backup.provider.sftp',
-        'backup_provider_sftp',
-        ('password', 'private_key', 'private_key_passphrase'),
+        "backup.provider.sftp",
+        "backup_provider_sftp",
+        ("password", "private_key", "private_key_passphrase"),
     ),
-    ('backup.provider.cloud', 'backup_provider_cloud', ('secret_access_key',)),
-    ('backup.config', 'backup_config', ('encrypt_key',)),
+    ("backup.provider.cloud", "backup_provider_cloud", ("secret_access_key",)),
+    ("backup.config", "backup_config", ("encrypt_key",)),
 )
 
 
@@ -37,18 +37,19 @@ def migrate(cr, version):
     key = get_master_key()
     if key is None:
         raise UserError(
-            'backup_versatile: the provider credentials cannot be encrypted '
-            'because no master key is available. Set ODOO_BACKUP_SECRET_KEY '
-            '(base64 of 32 random bytes) in the environment of the Odoo '
-            'service, or configure admin_passwd, then run the upgrade again. '
-            'The upgrade stops here on purpose: leaving the plain-text '
-            'credential columns in place would keep every secret readable in '
-            'the database and in every dump of it.'
+            "backup_versatile: the provider credentials cannot be encrypted "
+            "because no master key is available. Set ODOO_BACKUP_SECRET_KEY "
+            "(base64 of 32 random bytes) in the environment of the Odoo "
+            "service, or configure admin_passwd, then run the upgrade again. "
+            "The upgrade stops here on purpose: leaving the plain-text "
+            "credential columns in place would keep every secret readable in "
+            "the database and in every dump of it."
         )
     converted = 0
     for model_name, table, columns in LEGACY_COLUMNS:
         for column in columns:
             converted += encrypt_legacy_column(cr, model_name, column, table, key)
     _logger.info(
-        'backup_versatile: encrypted %s stored credential value(s)', converted,
+        "backup_versatile: encrypted %s stored credential value(s)",
+        converted,
     )

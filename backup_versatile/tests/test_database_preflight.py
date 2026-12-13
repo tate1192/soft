@@ -19,16 +19,16 @@ from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
 
-@tagged('backup_versatile', 'standard')
+@tagged("backup_versatile", "standard")
 class TestDatabasePreflight(TransactionCase):
     """The source database must exist before anything is dumped."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.Provider = cls.env['backup.provider.local']
-        cls.Config = cls.env['backup.config']
-        cls.Job = cls.env['backup.job']
+        cls.Provider = cls.env["backup.provider.local"]
+        cls.Config = cls.env["backup.config"]
+        cls.Job = cls.env["backup.job"]
 
     def setUp(self):
         super().setUp()
@@ -41,37 +41,41 @@ class TestDatabasePreflight(TransactionCase):
 
     # ---------------------------------------------------------------- helpers
     def _provider(self):
-        path = tempfile.mkdtemp(prefix='bv_dbpreflight_')
+        path = tempfile.mkdtemp(prefix="bv_dbpreflight_")
         self.temp_dirs.append(path)
-        return self.Provider.create({
-            'name': 'Database preflight provider',
-            'backup_directory': path,
-            'create_subdirectories': False,
-            'check_disk_space': True,
-            'min_free_space_gb': 0.0001,
-        })
+        return self.Provider.create(
+            {
+                "name": "Database preflight provider",
+                "backup_directory": path,
+                "create_subdirectories": False,
+                "check_disk_space": True,
+                "min_free_space_gb": 0.0001,
+            }
+        )
 
     def _config(self, database_name, provider=None):
-        return self.Config.create({
-            'name': 'Database preflight config',
-            'database_name': database_name,
-            'backup_format': 'zip',
-            'local_provider_ids': [(4, (provider or self._provider()).id)],
-        })
+        return self.Config.create(
+            {
+                "name": "Database preflight config",
+                "database_name": database_name,
+                "backup_format": "zip",
+                "local_provider_ids": [(4, (provider or self._provider()).id)],
+            }
+        )
 
     def _job(self, database_name):
-        return self.Job.create({
-            'config_id': self._config(database_name).id,
-            'database_name': database_name,
-            'backup_format': 'zip',
-        })
+        return self.Job.create(
+            {
+                "config_id": self._config(database_name).id,
+                "database_name": database_name,
+                "backup_format": "zip",
+            }
+        )
 
     def _missing_name(self):
-        name = f'bv_missing_{uuid.uuid4().hex[:8]}'
-        self.env.cr.execute(
-            "SELECT 1 FROM pg_database WHERE datname = %s", (name,))
-        self.assertFalse(
-            self.env.cr.fetchone(), 'scratch database name must be free')
+        name = f"bv_missing_{uuid.uuid4().hex[:8]}"
+        self.env.cr.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,))
+        self.assertFalse(self.env.cr.fetchone(), "scratch database name must be free")
         return name
 
     # ------------------------------------------------------------- preflight
@@ -81,21 +85,21 @@ class TestDatabasePreflight(TransactionCase):
 
         job = config.with_context(manual_execution=False).create_backup()
 
-        self.assertEqual(job.status, 'error')
-        message = job.error_message or ''
+        self.assertEqual(job.status, "error")
+        message = job.error_message or ""
         self.assertIn(missing, message)
-        self.assertIn('does not exist on this server', message)
+        self.assertIn("does not exist on this server", message)
         # The message names the field to fix, not just the PostgreSQL error
-        self.assertIn('Database Name', message)
+        self.assertIn("Database Name", message)
         # A carried-over configuration: say which database this instance serves
         self.assertIn(self.env.cr.dbname, message)
 
-        log = job.log_entries or ''
+        log = job.log_entries or ""
         # The whole point: nothing was dumped and no provider was probed, so
         # the log cannot suggest that storage was the problem
-        self.assertNotIn('DUMP DB', log)
-        self.assertNotIn('Pre-flight check passed for provider', log)
-        self.assertIn('Backup process failed', log)
+        self.assertNotIn("DUMP DB", log)
+        self.assertNotIn("Pre-flight check passed for provider", log)
+        self.assertIn("Backup process failed", log)
 
     def test_configured_database_passes_preflight(self):
         job = self._job(self.env.cr.dbname)
@@ -103,7 +107,8 @@ class TestDatabasePreflight(TransactionCase):
         self.assertTrue(job._preflight_database())
         self.assertIn(
             f"Pre-flight check passed for database '{self.env.cr.dbname}'",
-            job.log_entries or '')
+            job.log_entries or "",
+        )
 
     def test_other_existing_database_is_allowed(self):
         """Backing up a database other than the served one stays supported.
@@ -112,7 +117,7 @@ class TestDatabasePreflight(TransactionCase):
         exists — not whether it is the current database.  ``postgres`` always
         exists and is never the database a test run serves.
         """
-        job = self._job('postgres')
+        job = self._job("postgres")
 
         self.assertTrue(job._preflight_database())
         self.assertNotIn(self.env.cr.dbname, job.database_name)
@@ -129,7 +134,7 @@ class TestDatabasePreflight(TransactionCase):
             "Database 'uzman_v19' does not exist on this server. This "
             "configuration was created on another database — this instance "
             "serves 'uzman_v19_test_loc'. Update the 'Database Name' field on "
-            "the backup configuration.")
+            "the backup configuration."
+        )
 
-        self.assertEqual(
-            self.Job._format_backup_error(UserError(message)), message)
+        self.assertEqual(self.Job._format_backup_error(UserError(message)), message)
