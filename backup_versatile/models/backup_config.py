@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 
 import datetime
 import json
 import logging
 import re
 
-from odoo import _, models, fields, api
+from odoo import api, fields, models
 from odoo.exceptions import AccessDenied, UserError, ValidationError
 from odoo.tools import SQL
 
@@ -454,8 +453,8 @@ class BackupConfig(models.Model):
                 'before deliberately clearing this field and generating a new key.'
             )
         try:
-            import secrets
             import base64
+            import secrets
             key = secrets.token_bytes(32)  # 256 bits
             encoded = base64.b64encode(key).decode()
             self.encrypt_key = encoded

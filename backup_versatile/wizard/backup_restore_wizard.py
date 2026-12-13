@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import json
 import logging
@@ -14,12 +13,10 @@ import zipfile
 from datetime import datetime
 
 import odoo
-import odoo.api
 import odoo.modules.neutralize
 import odoo.modules.registry
 import odoo.sql_db
-
-from odoo import models, fields, api, _
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessDenied, UserError
 from odoo.tools import config
 from odoo.tools.misc import exec_pg_environ, find_pg_tool
@@ -619,7 +616,7 @@ class BackupRestoreWizard(models.TransientModel):
     def _strip_dump_restrict(self, dump_path):
         """Write a copy of *dump_path* without pg_dump >= 18 guard lines."""
         stripped_path = dump_path + '.norestrict'
-        with open(dump_path, 'r', encoding='utf-8', errors='surrogateescape') as source, \
+        with open(dump_path, encoding='utf-8', errors='surrogateescape') as source, \
                 open(stripped_path, 'w', encoding='utf-8', errors='surrogateescape') as target:
             for line in source:
                 if self._DUMP_RESTRICT_RE.match(line):

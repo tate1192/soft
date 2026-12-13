@@ -17,7 +17,6 @@ from odoo.tests.common import TransactionCase, tagged
 
 import odoo.addons.backup_versatile.models.backup_job as backup_job_module
 from odoo.addons.backup_versatile.models.backup_job import (
-    CRYPTOGRAPHY_AVAILABLE,
     _ENCRYPTION_CHUNK_SIZE,
     _ENCRYPTION_MAGIC,
     _ENCRYPTION_NONCE_SIZE,
@@ -25,6 +24,7 @@ from odoo.addons.backup_versatile.models.backup_job import (
     _ENCRYPTION_V2_HEADER,
     _ENCRYPTION_VERSION,
     _PG_STDERR_LIMIT,
+    CRYPTOGRAPHY_AVAILABLE,
 )
 
 

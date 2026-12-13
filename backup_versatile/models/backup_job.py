@@ -1,20 +1,19 @@
-# -*- coding: utf-8 -*-
 
-import os
 import datetime
 import glob
+import json
+import logging
+import os
 import re
+import shutil
+import stat
 import string
+import struct
 import subprocess
 import tempfile
 import threading
 import time
-import json
-import shutil
-import stat
-import struct
 import zipfile
-import logging
 
 try:
     import odoo.release
@@ -22,10 +21,10 @@ try:
 except ImportError:
     pass
 
-from odoo import models, fields, api, tools
-from odoo.exceptions import UserError, AccessDenied
-from odoo.tools.misc import exec_pg_environ, find_pg_tool
+from odoo import api, fields, models, tools
+from odoo.exceptions import AccessDenied, UserError
 from odoo.tools import SQL
+from odoo.tools.misc import exec_pg_environ, find_pg_tool
 
 _logger = logging.getLogger(__name__)
 

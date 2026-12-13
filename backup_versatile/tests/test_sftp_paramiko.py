@@ -195,11 +195,11 @@ class TestSftpParamikoProvider(TransactionCase):
             provider._is_missing_path_error(FileNotFoundError('x')))
         self.assertTrue(
             provider._is_missing_path_error(
-                IOError(errno.ENOENT, 'No such file')))
+                OSError(errno.ENOENT, 'No such file')))
         self.assertTrue(
-            provider._is_missing_path_error(IOError('No such file')))
+            provider._is_missing_path_error(OSError('No such file')))
         self.assertFalse(
-            provider._is_missing_path_error(IOError(errno.EACCES, 'denied')))
+            provider._is_missing_path_error(OSError(errno.EACCES, 'denied')))
 
     def test_authentication_error_message(self):
         provider = self._provider()
@@ -274,7 +274,7 @@ class TestSftpParamikoProvider(TransactionCase):
             local.flush()
             sftp = MagicMock()
             sftp.stat.return_value = MagicMock(st_size=32, st_mode=0o100600)
-            sftp.rename.side_effect = IOError('simulated rename failure')
+            sftp.rename.side_effect = OSError('simulated rename failure')
             with self._use_session(sftp):
                 result = provider.upload_backup(local.name, 'db.zip')
         self.assertFalse(result['success'])

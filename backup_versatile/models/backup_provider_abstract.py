@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 
 import logging
-
 from abc import abstractmethod
-from odoo import models, fields, api
+
+from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 
 _logger = logging.getLogger(__name__)

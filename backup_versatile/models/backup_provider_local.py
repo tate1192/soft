@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 
-import hashlib
-import os
-import shutil
 import datetime
 import errno
+import hashlib
 import logging
+import os
+import shutil
 import tempfile
 
-from odoo import _, models, fields, api
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import base64
 import contextlib
@@ -12,7 +11,7 @@ import tempfile
 import types
 import uuid
 
-from odoo import models, fields, api
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .backup_secret import secret_field, secret_storage_field
@@ -203,7 +202,7 @@ class BackupProviderSftp(models.Model):
             try:
                 sftp.listdir(self.remote_directory)
                 directory_status = "Remote directory accessible: %s" % self.remote_directory
-            except (IOError, OSError) as e:
+            except OSError as e:
                 if not self._is_missing_path_error(e):
                     raise
                 if self.create_remote_dirs:
@@ -425,7 +424,7 @@ class BackupProviderSftp(models.Model):
             # Check if remote file exists
             try:
                 remote_stats = sftp.stat(remote_path)
-            except (IOError, OSError) as e:
+            except OSError as e:
                 if self._is_missing_path_error(e):
                     raise UserError("Remote backup file not found: %s" % remote_path)
                 raise
@@ -469,7 +468,7 @@ class BackupProviderSftp(models.Model):
         """Build the backup file list for an open SFTP session."""
         try:
             filenames = sftp.listdir(self.remote_directory)
-        except (IOError, OSError) as e:
+        except OSError as e:
             if self._is_missing_path_error(e):
                 return []
             raise
@@ -541,7 +540,7 @@ class BackupProviderSftp(models.Model):
                     'success': True,
                     'message': "Backup file deleted successfully: %s" % remote_path
                 }
-            except (IOError, OSError) as e:
+            except OSError as e:
                 if self._is_missing_path_error(e):
                     return {
                         'success': False,
@@ -883,7 +882,7 @@ class BackupProviderSftp(models.Model):
             current = os.path.join(current, part) if current else part
             try:
                 sftp.stat(current)
-            except (IOError, OSError) as e:
+            except OSError as e:
                 if not self._is_missing_path_error(e):
                     raise
                 sftp.mkdir(current)

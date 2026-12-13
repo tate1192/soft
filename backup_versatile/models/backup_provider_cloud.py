@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import json
 import logging
@@ -11,7 +10,7 @@ import tempfile
 import uuid
 from datetime import datetime
 
-from odoo import models, fields, api
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from .backup_secret import secret_field, secret_storage_field
@@ -19,7 +18,7 @@ from .backup_secret import secret_field, secret_storage_field
 _logger = logging.getLogger(__name__)
 
 try:
-    import boto3
+    import boto3  # noqa: F401  (probe only: the calls import boto3 as b3)
     BOTO3_AVAILABLE = True
 except ImportError:
     BOTO3_AVAILABLE = False

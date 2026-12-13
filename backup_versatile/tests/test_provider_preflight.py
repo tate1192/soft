@@ -244,7 +244,7 @@ class TestProviderPreflight(TransactionCase):
 
     def test_sftp_permission_denied_is_actionable(self):
         provider = self._sftp_provider()
-        error = IOError(13, 'Permission denied', '/data/backups')
+        error = OSError(13, 'Permission denied', '/data/backups')
 
         message = provider._describe_connection_error(error)
 
