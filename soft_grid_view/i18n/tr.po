@@ -86,6 +86,17 @@ msgstr "%(model)s modelinde %(field)s alanı bulunmuyor."
 #. odoo-python
 #: code:addons/soft_grid_view/models/base.py:0
 #, python-format
+msgid ""
+"Field %(field)s of model %(model)s is not stored and cannot be used in a "
+"grid view."
+msgstr ""
+"Model %(model)s alanı %(field)s saklanmıyor (stored değil) ve grid "
+"görünümünde kullanılamaz."
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
 msgid "Field %s does not exist on model %s."
 msgstr "%s alanı %s modelinde bulunmuyor."
 
@@ -180,7 +191,7 @@ msgstr "Hayır"
 
 #. module: soft_grid_view
 #. odoo-javascript
-#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
 msgid "No data to display."
 msgstr "Gösterilecek veri yok."
 
@@ -275,6 +286,13 @@ msgid "The measure field %s must be a numeric field."
 msgstr "%s ölçü alanı sayısal bir alan olmalıdır."
 
 #. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+#, python-format
+msgid "The readonly field %s must be a numeric field."
+msgstr "Salt okunur alan %s sayısal bir alan olmalıdır."
+
+#. module: soft_grid_view
 #: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
 msgid "This Month"
 msgstr "Bu Ay"
@@ -297,7 +315,7 @@ msgstr ""
 
 #. module: soft_grid_view
 #. odoo-javascript
-#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
 msgid "Total"
 msgstr "Toplam"
 
@@ -346,6 +364,6 @@ msgstr "Grid satır sınırı pozitif bir sayı olmalıdır."
 
 #. module: soft_grid_view
 #. odoo-javascript
-#: code:addons/soft_grid_view/static/src/js/grid_renderer.xml:0
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
 msgid "Only the first %(limit)s rows are displayed."
 msgstr "Yalnızca ilk %(limit)s satır gösteriliyor."

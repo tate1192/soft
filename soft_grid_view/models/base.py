@@ -11,13 +11,14 @@ behind that cell.  This module builds the matrix with a single
 
 from datetime import datetime, timedelta
 
+import babel
 import pytz
 from babel.dates import format_date
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import get_lang
+from odoo.tools import date_utils, get_lang
 
 GRID_SPANS = ("day", "week", "month", "year")
 GRID_STEPS = ("day", "week", "month", "year")
@@ -47,10 +48,15 @@ def _grid_add(day, step, count=1):
     return day + relativedelta(years=count)
 
 
-def _grid_start_of_period(day, span):
-    """Return the first day of the ``span`` period containing ``day``."""
+def _grid_start_of_period(day, span, week_start=0):
+    """Return the first day of the ``span`` period containing ``day``.
+
+    ``week_start`` uses the weekday numbering of :meth:`datetime.date.weekday`
+    (0 = Monday) and follows the language of the environment, like the
+    ``week`` granularity of ``formatted_read_group``.
+    """
     if span == "week":
-        return day - timedelta(days=day.weekday())
+        return day - timedelta(days=(day.weekday() - week_start) % 7)
     if span == "month":
         return day.replace(day=1)
     if span == "year":
@@ -89,6 +95,21 @@ def _grid_leaf(field, key):
     if field.type == "many2many":
         return [(field.name, "in", [key])] if key else [(field.name, "not any", [])]
     return [(field.name, "=", key if key is not False else False)]
+
+
+def _grid_key(value):
+    """Return the client side key of a column value.
+
+    The web client reads a cell with ``row.cells[column.key]``: the key must be
+    the string produced by JavaScript's ``String(value)``, where booleans are
+    lower case (``"true"``, ``"false"``), and not Python's ``str(True)`` or
+    ``str(False)``.
+    """
+    if value is True:
+        return "true"
+    if value is False or value is None:
+        return "false"
+    return str(value)
 
 
 def _grid_match_column(columns, field, raw):
@@ -161,6 +182,16 @@ class Base(models.AbstractModel):
         )
         if not row_limit or row_limit < 1:
             raise UserError(_("The grid row limit must be a positive number."))
+        if not prepared["temporal"]:
+            # Every row holds one group per distinct column value: the columns
+            # must be known before the read so that the group limit below
+            # covers ``row_limit + 1`` complete rows.
+            col_groups = self.formatted_read_group(
+                read_domain,
+                [prepared["col_name"]],
+                [],
+            )
+            columns = self._grid_value_columns(prepared["col_field"], col_groups)
         # Read one row more than allowed to detect a truncation.
         group_limit = (row_limit + 1) * max(len(columns), 1)
         groups = self.formatted_read_group(
@@ -170,8 +201,6 @@ class Base(models.AbstractModel):
             order=", ".join(prepared["groupby"]),
             limit=group_limit,
         )
-        if not prepared["temporal"]:
-            columns = self._grid_value_columns(prepared["col_field"], groups)
         rows = self._grid_build_rows(prepared, columns, groups)
         truncated = len(rows) > row_limit
         if truncated:
@@ -217,11 +246,23 @@ class Base(models.AbstractModel):
             )
 
         for spec in row_specs + [col_field, measure_field, readonly_field or ""]:
-            if spec and spec.split(":")[0] not in self._fields:
+            if not spec:
+                continue
+            field_name = spec.split(":")[0]
+            if field_name not in self._fields:
                 raise UserError(
                     _(
                         "Field %(field)s does not exist on model %(model)s.",
-                        field=spec.split(":")[0],
+                        field=field_name,
+                        model=self._name,
+                    )
+                )
+            if not self._fields[field_name].store:
+                raise UserError(
+                    _(
+                        "Field %(field)s of model %(model)s is not stored and "
+                        "cannot be used in a grid view.",
+                        field=field_name,
                         model=self._name,
                     )
                 )
@@ -259,6 +300,10 @@ class Base(models.AbstractModel):
         readonly_spec = None
         if readonly_field:
             readonly_obj = self._fields[readonly_field]
+            if readonly_obj.type not in NUMERIC_TYPES:
+                raise UserError(
+                    _("The readonly field %s must be a numeric field.", readonly_field)
+                )
             readonly_spec = f"{readonly_field}:{readonly_obj.aggregator or 'sum'}"
             aggregates.append(readonly_spec)
 
@@ -274,6 +319,24 @@ class Base(models.AbstractModel):
             "groupby": row_specs + [f"{col_name}:{step}" if is_temporal else col_name],
         }
 
+    def _grid_week_start(self):
+        """Return the first day of week of the language (0 = Monday)."""
+        return int(get_lang(self.env).week_start) - 1
+
+    def _grid_server_bound(self, field, day):
+        """Return ``day`` as the server value of ``field`` (UTC datetimes).
+
+        A datetime day boundary is converted from the user's timezone to UTC,
+        like the domains built by ``formatted_read_group``.  An unknown
+        timezone falls back to UTC instead of raising.
+        """
+        if field.type != "datetime":
+            return day.strftime(SERVER_FMT["date"])
+        tz_name = self.env.context.get("tz")
+        tz = pytz.timezone(tz_name) if tz_name in pytz.all_timezones_set else pytz.UTC
+        local = tz.localize(datetime.combine(day, datetime.min.time()))
+        return local.astimezone(pytz.utc).strftime(SERVER_FMT["datetime"])
+
     def _grid_read_period(self, domain, prepared, start, span, step):
         """Return the displayed period, its columns and the restricted domain."""
         read_domain = list(domain or [])
@@ -282,11 +345,20 @@ class Base(models.AbstractModel):
         start_day = (
             fields.Date.to_date(start) if start else fields.Date.context_today(self)
         )
-        start_day = _grid_start_of_period(start_day, span)
+        start_day = _grid_start_of_period(start_day, span, self._grid_week_start())
+        period_end = _grid_add(start_day, span)
         columns = self._grid_columns(prepared["col_field"], start_day, span, step)
         read_domain += [
-            (prepared["col_name"], ">=", columns[0]["start"]),
-            (prepared["col_name"], "<", columns[-1]["end"]),
+            (
+                prepared["col_name"],
+                ">=",
+                self._grid_server_bound(prepared["col_field"], start_day),
+            ),
+            (
+                prepared["col_name"],
+                "<",
+                self._grid_server_bound(prepared["col_field"], period_end),
+            ),
         ]
         return start_day, columns, self._grid_period_label(start_day, span), read_domain
 
@@ -334,9 +406,11 @@ class Base(models.AbstractModel):
                 columns, prepared["col_field"], group[prepared["groupby"][-1]]
             )
         else:
-            key = _grid_value(
-                self.env, prepared["col_field"], group[prepared["col_name"]]
-            )[0]
+            key = _grid_key(
+                _grid_value(
+                    self.env, prepared["col_field"], group[prepared["col_name"]]
+                )[0]
+            )
         return next((column for column in columns if column["key"] == key), None)
 
     def _grid_complete(self, rows, columns):
@@ -375,24 +449,27 @@ class Base(models.AbstractModel):
 
     def _grid_columns(self, field, start_day, span, step):
         """Return the column descriptions of the period starting at ``start_day``."""
-        is_datetime = field.type == "datetime"
-        tz = pytz.timezone(self.env.context.get("tz") or "UTC")
-        fmt = SERVER_FMT[field.type]
+        period_end = _grid_add(start_day, span)
+        cursor = start_day
+        if step == "week":
+            # Week buckets follow the ``week`` granularity of
+            # ``formatted_read_group``: they start on the first day of week of
+            # the language, which can be before the first day of the period.
+            cursor = _grid_start_of_period(start_day, "week", self._grid_week_start())
         locale = get_lang(self.env).code
         today = fields.Date.context_today(self)
-        period_end = _grid_add(start_day, span)
-
-        def to_server(day):
-            if not is_datetime:
-                return day.strftime(fmt)
-            local = tz.localize(datetime.combine(day, datetime.min.time()))
-            return local.astimezone(pytz.utc).strftime(fmt)
 
         columns = []
-        cursor = start_day
         while cursor < period_end:
-            bucket_end = min(_grid_add(cursor, step), period_end)
-            start_str, end_str = to_server(cursor), to_server(bucket_end)
+            bucket_end = _grid_add(cursor, step)
+            start_str = self._grid_server_bound(field, cursor)
+            end_str = self._grid_server_bound(field, bucket_end)
+            # The column domain is clipped to the displayed period: a partial
+            # week must not select records outside of it when a cell is written.
+            domain_start = self._grid_server_bound(
+                field, max(cursor, start_day)
+            )
+            domain_end = self._grid_server_bound(field, min(bucket_end, period_end))
             columns.append(
                 {
                     "key": start_str,
@@ -404,8 +481,8 @@ class Base(models.AbstractModel):
                     "is_today": cursor <= today < bucket_end,
                     "is_weekend": step == "day" and cursor.weekday() >= 5,
                     "domain": [
-                        (field.name, ">=", start_str),
-                        (field.name, "<", end_str),
+                        (field.name, ">=", domain_start),
+                        (field.name, "<", domain_end),
                     ],
                 }
             )
@@ -417,7 +494,8 @@ class Base(models.AbstractModel):
         columns = []
         seen = set()
         for group in groups:
-            key, label = _grid_value(self.env, field, group[field.name])
+            raw_key, label = _grid_value(self.env, field, group[field.name])
+            key = _grid_key(raw_key)
             if key in seen:
                 continue
             seen.add(key)
@@ -429,7 +507,7 @@ class Base(models.AbstractModel):
                     "end": False,
                     "is_today": False,
                     "is_weekend": False,
-                    "domain": _grid_leaf(field, key),
+                    "domain": _grid_leaf(field, raw_key),
                 }
             )
         return columns
@@ -437,8 +515,10 @@ class Base(models.AbstractModel):
     def _grid_period_label(self, start_day, span):
         locale = get_lang(self.env).code
         if span == "week":
-            iso = start_day.isocalendar()
-            return f"W{iso[1]:02d} {iso[0]}"
+            year, week = date_utils.weeknumber(
+                babel.Locale.parse(locale), start_day
+            )
+            return f"W{week:02d} {year}"
         if span == "month":
             return format_date(start_day, format="MMMM yyyy", locale=locale)
         if span == "day":

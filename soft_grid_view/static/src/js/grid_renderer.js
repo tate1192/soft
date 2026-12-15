@@ -51,6 +51,21 @@ export class SoftGridRenderer extends Component {
         return _t;
     }
 
+    /** Labels translated in JavaScript so the i18n export extracts them. */
+    get totalLabel() {
+        return _t("Total");
+    }
+
+    get emptyLabel() {
+        return _t("No data to display.");
+    }
+
+    get truncationNotice() {
+        return _t("Only the first %(limit)s rows are displayed.", {
+            limit: this.model.state.rowLimit,
+        });
+    }
+
     // ------------------------------------------------------------------
     // Formatting
     // ------------------------------------------------------------------
@@ -165,6 +180,11 @@ export class SoftGridRenderer extends Component {
     // Keyboard navigation
     // ------------------------------------------------------------------
     onCellKeydown(ev, row, column) {
+        if (ev.target.closest(".o_soft_grid_input")) {
+            // The cell input keeps its own key handling (text cursor, Enter,
+            // Escape); arrow keys must not move the focus to another cell.
+            return;
+        }
         const cell = ev.target.closest("td");
         if (!cell) {
             return;

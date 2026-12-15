@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:29+0000\n"
-"PO-Revision-Date: 2026-12-10 08:29+0000\n"
+"POT-Creation-Date: 2026-12-15 17:13+0000\n"
+"PO-Revision-Date: 2026-12-15 17:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -78,6 +78,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/soft_grid_view/models/base.py:0
 msgid "Field %(field)s does not exist on model %(model)s."
+msgstr ""
+
+#. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid ""
+"Field %(field)s of model %(model)s is not stored and cannot be used in a "
+"grid view."
 msgstr ""
 
 #. module: soft_grid_view
@@ -175,9 +183,21 @@ msgid "No"
 msgstr ""
 
 #. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
+msgid "No data to display."
+msgstr ""
+
+#. module: soft_grid_view
 #. odoo-python
 #: code:addons/soft_grid_view/models/base.py:0
 msgid "None"
+msgstr ""
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
+msgid "Only the first %(limit)s rows are displayed."
 msgstr ""
 
 #. module: soft_grid_view
@@ -268,6 +288,12 @@ msgid "The measure field %s must be a numeric field."
 msgstr ""
 
 #. module: soft_grid_view
+#. odoo-python
+#: code:addons/soft_grid_view/models/base.py:0
+msgid "The readonly field %s must be a numeric field."
+msgstr ""
+
+#. module: soft_grid_view
 #: model_terms:ir.ui.view,arch_db:soft_grid_view.view_soft_grid_demo_search
 msgid "This Month"
 msgstr ""
@@ -283,6 +309,12 @@ msgstr ""
 msgid ""
 "This cell does not contain any record of %(model)s yet. Override "
 "'grid_update_cell' on the model to define how a new record must be created."
+msgstr ""
+
+#. module: soft_grid_view
+#. odoo-javascript
+#: code:addons/soft_grid_view/static/src/js/grid_renderer.js:0
+msgid "Total"
 msgstr ""
 
 #. module: soft_grid_view

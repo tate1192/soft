@@ -1,10 +1,11 @@
 # Copyright 2026 Softteknik Bilisim
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 
-from datetime import date
+from datetime import date, timedelta
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import get_lang
 
 
 @tagged("post_install", "-at_install")
@@ -51,20 +52,21 @@ class TestSoftGrid(TransactionCase):
         model = self.demo.with_context(lang=lang) if lang else self.demo
         return model.soft_grid_read(**values)
 
+    def _week_start_day(self, day):
+        """Return the first day of the week containing ``day`` in the env language."""
+        first_week_day = int(get_lang(self.env).week_start) - 1
+        return day - timedelta(days=(day.weekday() - first_week_day) % 7)
+
     def test_week_matrix(self):
         data = self._read()
+        first_day = self._week_start_day(date(2026, 3, 2))
         self.assertEqual(
             [column["key"] for column in data["columns"]],
             [
-                "2026-03-02",
-                "2026-03-03",
-                "2026-03-04",
-                "2026-03-05",
-                "2026-03-06",
-                "2026-03-07",
-                "2026-03-08",
+                (first_day + timedelta(days=offset)).isoformat() for offset in range(7)
             ],
         )
+        self.assertEqual(data["range"]["start"], first_day.isoformat())
         self.assertEqual(data["range"]["label"], "W10 2026")
         self.assertEqual(len(data["rows"]), 2, "Only rows with records are displayed")
         self.assertEqual(
@@ -82,8 +84,9 @@ class TestSoftGrid(TransactionCase):
         self.assertAlmostEqual(data["grand_total"], 6.0)
         self.assertFalse(data["empty"])
         self.assertFalse(data["truncated"])
-        self.assertFalse(data["columns"][0]["is_weekend"])
-        self.assertTrue(data["columns"][5]["is_weekend"])
+        for column in data["columns"]:
+            day = date.fromisoformat(column["key"])
+            self.assertEqual(column["is_weekend"], day.weekday() >= 5)
 
     def test_cell_domain_selects_the_cell_records(self):
         data = self._read()
@@ -155,16 +158,84 @@ class TestSoftGrid(TransactionCase):
         line.tag_ids = [(6, 0, [tag_a.id, tag_b.id])]
         data = self._read(col_field="tag_ids", start=False)
         keys = [column["key"] for column in data["columns"]]
-        self.assertIn(tag_a.id, keys, "one column per tag")
-        self.assertIn(tag_b.id, keys)
-        self.assertIn(False, keys, "lines without tags get their own column")
+        self.assertIn(str(tag_a.id), keys, "one column per tag")
+        self.assertIn(str(tag_b.id), keys)
+        self.assertIn("false", keys, "lines without tags get their own column")
         alice = data["rows"][0]
         self.assertEqual(alice["cells"][str(tag_a.id)]["value"], 2.5)
         self.assertEqual(alice["cells"][str(tag_b.id)]["value"], 2.5)
+        self.assertEqual(alice["cells"]["false"]["value"], 3.0)
         # The cell domain must select the tagged line only.
         self.assertEqual(
             self.demo.search(alice["cells"][str(tag_a.id)]["domain"]), line
         )
+
+    def test_boolean_column_keys(self):
+        """Boolean column keys are the strings JavaScript's String() produces."""
+        partner_true = self.env["res.partner"].create(
+            {"name": "Grid Bool True", "is_company": True}
+        )
+        partner_false = self.env["res.partner"].create(
+            {"name": "Grid Bool False", "is_company": False}
+        )
+        data = self.env["res.partner"].soft_grid_read(
+            [("id", "in", [partner_true.id, partner_false.id])],
+            ["country_id"],
+            "is_company",
+            "id",
+        )
+        columns = {column["key"]: column for column in data["columns"]}
+        self.assertEqual(set(columns), {"true", "false"})
+        row = data["rows"][0]
+        self.assertEqual(row["cells"]["true"]["count"], 1)
+        self.assertEqual(row["cells"]["false"]["count"], 1)
+        self.assertAlmostEqual(data["column_totals"]["true"], float(partner_true.id))
+        self.assertAlmostEqual(data["column_totals"]["false"], float(partner_false.id))
+        self.assertEqual(columns["true"]["domain"], [("is_company", "=", True)])
+
+    def test_value_columns_row_limit(self):
+        carol = self.env["res.partner"].create({"name": "Carol Grid"})
+        self._line(self.alice, "2026-03-04", 1.0, category="support")
+        self._line(self.bob, "2026-03-04", 2.0, category="analysis")
+        self._line(carol, "2026-03-04", 3.0, category="analysis")
+        data = self._read(col_field="category", start=False, row_limit=2)
+        self.assertEqual(
+            [column["key"] for column in data["columns"]],
+            ["analysis", "development", "support"],
+        )
+        self.assertTrue(data["truncated"])
+        self.assertEqual(data["row_limit"], 2)
+        self.assertEqual(len(data["rows"]), 2)
+        for row in data["rows"]:
+            self.assertEqual(set(row["cells"]), {"analysis", "development", "support"})
+        full = self._read(col_field="category", start=False, row_limit=10)
+        self.assertFalse(full["truncated"])
+        self.assertEqual(len(full["rows"]), 3)
+        self.assertAlmostEqual(full["column_totals"]["analysis"], 5.0)
+        self.assertAlmostEqual(full["column_totals"]["development"], 11.0)
+        self.assertAlmostEqual(full["column_totals"]["support"], 1.0)
+
+    def test_week_step_columns_follow_the_language(self):
+        self._line(self.alice, "2026-06-01", 4.0)
+        data = self._read(start="2026-06-01", span="month", step="week")
+        period_start = date(2026, 6, 1)
+        expected_first = self._week_start_day(period_start)
+        first_column = data["columns"][0]
+        self.assertEqual(first_column["key"], expected_first.isoformat())
+        self.assertEqual(first_column["domain"][0], ("date", ">=", "2026-06-01"))
+        row = data["rows"][0]
+        self.assertEqual(row["cells"][first_column["key"]]["value"], 4.0)
+        self.assertAlmostEqual(data["grand_total"], 4.0)
+
+    def test_invalid_readonly_field(self):
+        with self.assertRaises(UserError):
+            self._read(readonly_field="name")
+
+    def test_unstored_field_is_rejected(self):
+        partners = self.env["res.partner"]
+        self.assertFalse(partners._fields["display_name"].store)
+        with self.assertRaises(UserError):
+            partners.soft_grid_read([], ["display_name"], "category_id", "id")
 
     def test_integer_measure(self):
         data = self._read(measure_field="id")

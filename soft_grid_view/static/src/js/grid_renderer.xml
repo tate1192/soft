@@ -29,7 +29,7 @@
                 </div>
             </div>
             <div t-if="model.state.truncated" class="o_soft_grid_notice"
-                 t-out="_t('Only the first %(limit)s rows are displayed.', { limit: model.state.rowLimit })"/>
+                 t-out="truncationNotice"/>
             <div class="o_soft_grid_table_wrapper">
                 <table class="o_soft_grid_table" t-ref="table">
                     <thead>
@@ -44,7 +44,7 @@
                                 <span t-out="column.label"/>
                             </th>
                             <th t-if="!archInfo.hideLineTotal" class="o_soft_grid_total_column"
-                                t-out="_t('Total')"/>
+                                t-out="totalLabel"/>
                         </tr>
                     </thead>
                     <tbody>
@@ -81,7 +81,7 @@
                     </tbody>
                     <tfoot t-if="!archInfo.hideColumnTotal and model.state.rows.length">
                         <tr>
-                            <th class="o_soft_grid_row_header" t-out="_t('Total')"/>
+                            <th class="o_soft_grid_row_header" t-out="totalLabel"/>
                             <td t-foreach="model.state.columns" t-as="column" t-key="column.key"
                                 class="o_soft_grid_cell o_soft_grid_column_total"
                                 t-out="format(model.state.columnTotals[column.key])"/>
@@ -95,7 +95,7 @@
                     <div class="o_soft_grid_spinner"/>
                 </div>
                 <div t-if="model.state.empty and !model.state.loading" class="o_soft_grid_empty">
-                    <p t-out="_t('No data to display.')"/>
+                    <p t-out="emptyLabel"/>
                 </div>
             </div>
         </div>

@@ -111,8 +111,9 @@ each cell carries the domain of the cell.
   `GRID_ROW_LIMIT` rows (500 by default, `row_limit` argument); the answer
   carries `truncated: true` and the client shows a notice when the matrix was
   cut. There is no pager.
-* Aggregates are computed with `formatted_read_group`, so the measure field must
-  be storable (or have a valid `aggregator`).
+* Aggregates are computed with `formatted_read_group`, so every field used by
+  the grid (row, column, measure and readonly) must be stored and the measure
+  field must carry a valid `aggregator`.
 * Only the light theme is themed: Odoo 19 Community has no dark mode.
 
 ## Demo / reference model
