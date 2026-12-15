@@ -32,7 +32,7 @@
                     <button name="action_won" type="object" string="Won" invisible="state != 'submitted'"/>
                     <button name="action_lost" type="object" string="Lost" invisible="state != 'submitted'"/>
                     <button name="action_cancel" type="object" string="Cancelled" invisible="state in ('won', 'lost', 'cancelled')"/>
-                    <button name="action_reset_draft" type="object" string="Back to Draft" invisible="state == 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Back to Draft" invisible="state != 'submitted'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,ready,submitted,won"/>
                 </header>
                 <sheet>

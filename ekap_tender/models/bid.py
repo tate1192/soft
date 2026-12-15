@@ -55,7 +55,9 @@ class EkapBid(models.Model):
     abnormally_low = fields.Boolean(
         compute="_compute_controls", string="Abnormally Low Bid", store=True
     )
-    abnormally_low_status = fields.Char(compute="_compute_controls", string="Abnormally Low Status", store=True)
+    abnormally_low_status = fields.Char(
+        compute="_compute_controls", string="Abnormally Low Status", store=True
+    )
     explanation_ready = fields.Boolean(
         string="Explanation Ready",
         help="A bid below the limit value does not count as submitted before the "
@@ -68,8 +70,12 @@ class EkapBid(models.Model):
     final_security_basis = fields.Char(
         compute="_compute_securities", string="Final Security Basis"
     )
-    award_stamp_duty = fields.Monetary(compute="_compute_stamp_duty", string="Award Stamp Duty")
-    contract_stamp_duty = fields.Monetary(compute="_compute_stamp_duty", string="Contract Stamp Duty")
+    award_stamp_duty = fields.Monetary(
+        compute="_compute_stamp_duty", string="Award Stamp Duty"
+    )
+    contract_stamp_duty = fields.Monetary(
+        compute="_compute_stamp_duty", string="Contract Stamp Duty"
+    )
     tax_warning = fields.Char(compute="_compute_stamp_duty", string="Tax Check")
 
     submitted_on = fields.Datetime(string="Submission Date", readonly=True, copy=False)
@@ -150,7 +156,10 @@ class EkapBid(models.Model):
         Params = self.env["ekap.parameter"]
         for bid in self:
             rate = Params.get_value_or_false(
-                "VAT", date=bid._get_rate_date(), company=bid.company_id
+                "VAT",
+                date=bid._get_rate_date(),
+                company=bid.company_id,
+                fallback=True,
             )
             if not bid.bid_total or rate is False:
                 bid.vat_amount = 0.0
@@ -171,7 +180,11 @@ class EkapBid(models.Model):
     @api.model
     def _is_monthly_uom(self, uom):
         name = (uom.name or "").lower().replace("i̇", "i").replace("ı", "i")
-        return name.startswith(("ay", "month")) or "adam/ay" in name or "person-month" in name
+        return (
+            name.startswith(("ay", "month"))
+            or "adam/ay" in name
+            or "person-month" in name
+        )
 
     @api.depends(
         "bid_total",
@@ -182,6 +195,7 @@ class EkapBid(models.Model):
         "line_ids.item_id.uom_id",
         "tender_id.reject_without_explanation",
         "tender_id.labor_calc_id.minimum_unit_cost",
+        "tender_id.labor_calc_id.parameter_warning",
     )
     def _compute_controls(self):
         for bid in self:
@@ -201,11 +215,15 @@ class EkapBid(models.Model):
             if bid.personnel_based:
                 labor = bid.tender_id.labor_calc_id
                 if not labor:
-                    bid.labor_warning = _("No labour calculation; the minimum cost could not be checked.")
+                    bid.labor_warning = _(
+                        "No labour calculation; the minimum cost could not be checked."
+                    )
+                elif labor.parameter_warning:
+                    bid.labor_warning = labor.parameter_warning
                 else:
-                    items = bid.line_ids.filtered(lambda l: l.item_id.uom_id)
+                    items = bid.line_ids.filtered(lambda line: line.item_id.uom_id)
                     monthly_items = items.filtered(
-                        lambda l: self._is_monthly_uom(l.item_id.uom_id)
+                        lambda line: self._is_monthly_uom(line.item_id.uom_id)
                     )
                     if not monthly_items:
                         bid.labor_warning = _(
@@ -215,7 +233,7 @@ class EkapBid(models.Model):
                         continue
                     minimum = labor.minimum_unit_cost
                     below = monthly_items.filtered(
-                        lambda l, minimum=minimum: l.offer_unit_price < minimum
+                        lambda line, minimum=minimum: line.offer_unit_price < minimum
                     )
                     if below:
                         bid.labor_warning = _(
@@ -253,7 +271,12 @@ class EkapBid(models.Model):
                 codes.append("FINAL_SECURITY_BELOW_LIMIT")
             date = bid._get_rate_date()
             rates = {
-                code: Params.get_value_or_false(code, date=date, company=bid.company_id)
+                code: Params.get_value_or_false(
+                    code,
+                    date=date,
+                    company=bid.company_id,
+                    fallback=True,
+                )
                 for code in codes
             }
             missing = [code for code, value in rates.items() if value is False]
@@ -290,10 +313,16 @@ class EkapBid(models.Model):
                 continue
             date = bid._get_rate_date()
             award_rate = Params.get_value_or_false(
-                "STAMP_DUTY_AWARD", date=date, company=bid.company_id
+                "STAMP_DUTY_AWARD",
+                date=date,
+                company=bid.company_id,
+                fallback=True,
             )
             contract_rate = Params.get_value_or_false(
-                "STAMP_DUTY_CONTRACT", date=date, company=bid.company_id
+                "STAMP_DUTY_CONTRACT",
+                date=date,
+                company=bid.company_id,
+                fallback=True,
             )
             missing = [
                 code
@@ -341,7 +370,9 @@ class EkapBid(models.Model):
         """Rewrite every unit price as the public one minus the discount."""
         for bid in self:
             if not 0.0 <= bid.bulk_discount_rate <= 100.0:
-                raise UserError(_("The discount rate must be between 0 and 100."))
+                raise UserError(
+                    _("The discount rate must be between 0 and 100.")
+                )
             rounding = bid.currency_id.rounding
             for line in bid.line_ids:
                 if line.item_id.authority_unit_price:
@@ -386,10 +417,12 @@ class EkapBid(models.Model):
             and self.bid_total < self.limit_value
         ):
             codes.append("FINAL_SECURITY_BELOW_LIMIT")
+        if self.personnel_based and self.tender_id.labor_calc_id:
+            codes.extend(self.tender_id.labor_calc_id._rate_codes())
         Params = self.env["ekap.parameter"]
         date = self._get_rate_date()
         for code in codes:
-            Params.get_value(code, date=date, company=self.company_id)
+            Params.get_value_for_date(code, date=date, company=self.company_id)
 
     def action_submit(self):
         """Mark the bid as submitted — the submission itself happens on EKAP."""
@@ -400,9 +433,13 @@ class EkapBid(models.Model):
                 )
             bid._check_required_parameters()
             if not bid.line_ids:
-                raise UserError(_("A bid cannot be marked as submitted before its items exist."))
+                raise UserError(
+                    _("A bid cannot be marked as submitted before its items exist.")
+                )
             if not bid.bid_total:
-                raise UserError(_("A bid with a zero total cannot be marked as submitted."))
+                raise UserError(
+                    _("A bid with a zero total cannot be marked as submitted.")
+                )
             if bid.abnormally_low and bid.tender_id.reject_without_explanation:
                 raise UserError(
                     _(
@@ -443,31 +480,41 @@ class EkapBid(models.Model):
             # A lost bid does not make the tender lost while another bid of
             # the same tender has won.
             other_won = bid.tender_id.bid_ids.filtered(
-                lambda other: other.id != bid.id and other.state == "won"
-            )
+                lambda other: other.state == "won"
+            ) - bid
             if not other_won:
                 bid.tender_id.write({"state": "lost"})
         return True
+
+    def _restore_tender_state(self):
+        """Return a submitted tender to preparation when no live bid remains."""
+        for bid in self:
+            tender = bid.tender_id
+            if tender.state != "submitted":
+                continue
+            live_bids = tender.bid_ids.filtered(
+                lambda other, current=bid: other.id != current.id
+                and other.state in ("submitted", "won")
+            )
+            if not live_bids:
+                tender.write({"state": "in_preparation"})
 
     def action_cancel(self):
         for bid in self:
             if bid.state in ("won", "lost", "cancelled"):
                 raise UserError(_("A concluded bid cannot be cancelled."))
         self.write({"state": "cancelled"})
+        self._restore_tender_state()
+        return True
 
     def action_reset_draft(self):
         for bid in self:
             if bid.state == "draft":
                 raise UserError(_("The bid is already in draft."))
-            bid.write({"state": "draft", "submitted_on": False, "ekey_sent": False})
-            if (
-                bid.tender_id.state == "submitted"
-                and not bid.tender_id.bid_ids.filtered(
-                    lambda other: other.id != bid.id
-                    and other.state in ("submitted", "won")
-                )
-            ):
-                bid.tender_id.write({"state": "in_preparation"})
+            if bid.state != "submitted":
+                raise UserError(_("Only a submitted bid can be reset to draft."))
+        self.write({"state": "draft", "submitted_on": False, "ekey_sent": False})
+        self._restore_tender_state()
         return True
 
 
@@ -505,7 +552,11 @@ class EkapBidLine(models.Model):
     @api.constrains("item_id", "bid_id")
     def _check_item_belongs_to_bid_tender(self):
         for line in self:
-            if line.item_id and line.bid_id and line.item_id.tender_id != line.bid_id.tender_id:
+            if (
+                line.item_id
+                and line.bid_id
+                and line.item_id.tender_id != line.bid_id.tender_id
+            ):
                 raise ValidationError(
                     _("The bid line must use a work item of the same tender.")
                 )

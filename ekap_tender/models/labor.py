@@ -124,17 +124,32 @@ class EkapLaborCalc(models.Model):
     overtime_coefficient = fields.Float(string="Overtime Coefficient", digits=(4, 2), default=1.5)
     monthly_working_hours = fields.Integer(string="Monthly Working Hours", default=225)
 
-    employer_social_security = fields.Monetary(compute="_compute_cost", string="Employer Social Security")
+    employer_social_security = fields.Monetary(
+        compute="_compute_cost", string="Employer Social Security"
+    )
     meal = fields.Monetary(compute="_compute_cost", string="Meal")
-    clothing_monthly = fields.Monetary(compute="_compute_cost", string="Clothing (Monthly)")
+    clothing_monthly = fields.Monetary(
+        compute="_compute_cost", string="Clothing (Monthly)"
+    )
     overtime = fields.Monetary(compute="_compute_cost", string="Overtime")
-    total_without_profit = fields.Monetary(compute="_compute_cost", string="Total Without Profit")
-    contract_overhead = fields.Monetary(compute="_compute_cost", string="Contract + Overhead (3%)")
+    total_without_profit = fields.Monetary(
+        compute="_compute_cost", string="Total Without Profit"
+    )
+    contract_overhead = fields.Monetary(
+        compute="_compute_cost", string="Contract + Overhead (3%)"
+    )
     minimum_unit_cost = fields.Monetary(
         compute="_compute_cost", string="Minimum Monthly Cost (worker/month)"
     )
-    minimum_hourly_cost = fields.Monetary(compute="_compute_cost", string="Minimum Hourly Cost")
-    total_minimum_cost = fields.Monetary(compute="_compute_cost", string="Total Minimum Cost")
+    minimum_hourly_cost = fields.Monetary(
+        compute="_compute_cost", string="Minimum Hourly Cost"
+    )
+    total_minimum_cost = fields.Monetary(
+        compute="_compute_cost", string="Total Minimum Cost"
+    )
+    parameter_warning = fields.Char(
+        compute="_compute_cost", string="Parameter Check"
+    )
 
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company, index=True
@@ -159,7 +174,8 @@ class EkapLaborCalc(models.Model):
     _extra_costs_non_negative = models.Constraint(
         "CHECK(transport_monthly >= 0 AND clothing_yearly >= 0 "
         "AND overtime_hours_monthly >= 0 AND overtime_coefficient >= 0)",
-        "Transport, clothing, overtime hours and overtime coefficient cannot be negative.",
+        "Transport, clothing, overtime hours and overtime coefficient cannot be "
+        "negative.",
     )
 
     @api.constrains("company_id", "tender_id")
@@ -167,7 +183,10 @@ class EkapLaborCalc(models.Model):
         for calc in self:
             if calc.tender_id and calc.company_id != calc.tender_id.company_id:
                 raise ValidationError(
-                    _("The labour calculation must belong to the same company as the tender.")
+                    _(
+                        "The labour calculation must belong to the same company "
+                        "as the tender."
+                    )
                 )
 
     @api.model
@@ -191,25 +210,45 @@ class EkapLaborCalc(models.Model):
                 "months": calc.month_count,
             }
 
-    def _rates(self):
+    def _rate_codes(self):
         self.ensure_one()
-        Params = self.env["ekap.parameter"]
-        codes = (
-            "EMPLOYER_SS_REDUCED",
-            "EMPLOYER_SS_FULL",
+        employer_code = (
+            "EMPLOYER_SS_REDUCED"
+            if self.employer_ss_reduction
+            else "EMPLOYER_SS_FULL"
+        )
+        return (
+            employer_code,
             "EMPLOYER_UNEMPLOYMENT",
             "MEAL_RATE",
             "CONTRACT_OVERHEAD",
         )
+
+    def _rates(self):
+        """Read the labour parameters on the tender's rate date.
+
+        Missing values come back as ``False`` so the screen stays readable; the
+        hard submission check is in ``ekap.bid._check_required_parameters``.
+        """
+        self.ensure_one()
+        Params = self.env["ekap.parameter"]
         date = (
             self.tender_id._get_rate_date()
             if self.tender_id
             else fields.Date.context_today(self)
         )
         return {
-            code: Params.get_value(code, date=date, company=self.company_id)
-            for code in codes
+            code: Params.get_value_or_false(
+                code, date=date, company=self.company_id, fallback=True
+            )
+            for code in self._rate_codes()
         }
+
+    def _zero_costs(self):
+        self.employer_social_security = self.meal = self.clothing_monthly = 0.0
+        self.overtime = self.total_without_profit = self.contract_overhead = 0.0
+        self.minimum_unit_cost = self.minimum_hourly_cost = 0.0
+        self.total_minimum_cost = 0.0
 
     @api.depends(
         "rate_id.gross_minimum_wage",
@@ -228,14 +267,21 @@ class EkapLaborCalc(models.Model):
     )
     def _compute_cost(self):
         for calc in self:
+            calc.parameter_warning = False
             if not calc.rate_id or not calc.worker_count or not calc.month_count:
-                calc.employer_social_security = calc.meal = calc.clothing_monthly = calc.overtime = 0.0
-                calc.total_without_profit = calc.contract_overhead = 0.0
-                calc.minimum_unit_cost = calc.minimum_hourly_cost = calc.total_minimum_cost = 0.0
+                calc._zero_costs()
+                continue
+            rates = calc._rates()
+            missing = [code for code, value in rates.items() if value is False]
+            if missing:
+                calc._zero_costs()
+                calc.parameter_warning = _("Missing parameter(s): %s.") % ", ".join(
+                    sorted(missing)
+                )
                 continue
             result = labor_cost(
                 calc.rate_id.gross_minimum_wage,
-                calc._rates(),
+                rates,
                 worker_count=calc.worker_count,
                 month_count=calc.month_count,
                 employer_ss_reduction=calc.employer_ss_reduction,

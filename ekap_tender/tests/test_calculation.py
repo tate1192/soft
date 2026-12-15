@@ -113,8 +113,6 @@ class TestLabour(BaseCase):
     """KGT 79.7 — the labour floor must match the KİK tool's arithmetic."""
 
     RATES = {
-        "EMPLOYEE_SOCIAL_SECURITY": 0.14,
-        "EMPLOYEE_UNEMPLOYMENT": 0.01,
         "EMPLOYER_SS_REDUCED": 0.1575,
         "EMPLOYER_SS_FULL": 0.2075,
         "EMPLOYER_UNEMPLOYMENT": 0.02,

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:47+0000\n"
-"PO-Revision-Date: 2026-12-15 14:47+0000\n"
+"POT-Creation-Date: 2026-12-15 15:36+0000\n"
+"PO-Revision-Date: 2026-12-15 15:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -200,6 +200,7 @@ msgstr ""
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
+#: code:addons/ekap_tender/models/tender.py:0
 msgid "A submitted or concluded bid cannot be deleted."
 msgstr ""
 
@@ -760,16 +761,6 @@ msgid "EKAP client + e-signature"
 msgstr ""
 
 #. module: ekap_tender
-#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__employee_social_security
-msgid "Employee social security share"
-msgstr ""
-
-#. module: ekap_tender
-#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__employee_unemployment
-msgid "Employee unemployment insurance share"
-msgstr ""
-
-#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__employer_social_security
 msgid "Employer Social Security"
 msgstr ""
@@ -1224,6 +1215,7 @@ msgstr ""
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
+#: code:addons/ekap_tender/models/labor.py:0
 msgid "Missing parameter(s): %s."
 msgstr ""
 
@@ -1452,6 +1444,12 @@ msgid "Only a submitted bid can be marked as won."
 msgstr ""
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be reset to draft."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__method__open
 msgid "Open Procedure"
 msgstr ""
@@ -1479,6 +1477,11 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__overtime_coefficient
 msgid "Overtime Coefficient"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__parameter_warning
+msgid "Parameter Check"
 msgstr ""
 
 #. module: ekap_tender
@@ -1587,9 +1590,9 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_analysis__profit_overhead_rate
 msgid ""
-"Rate added on top of the total of a public analysis (default: parameter "
-"ANALYSIS_PROFIT_OVERHEAD = 25%). New unit prices use the caps of YİGŞ art.22"
-" instead."
+"Rate added on top of the total of a public or company analysis (default: "
+"parameter ANALYSIS_PROFIT_OVERHEAD = 25%). Not used for new unit prices: "
+"those read NEW_UNIT_PRICE_PROFIT and NEW_UNIT_PRICE_OVERHEAD (YİGŞ art.22)."
 msgstr ""
 
 #. module: ekap_tender

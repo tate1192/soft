@@ -73,6 +73,9 @@
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not parameter_warning">
+                        <field name="parameter_warning" readonly="1"/>
+                    </div>
                     <group>
                         <group string="Inputs">
                             <field name="tender_id"/>

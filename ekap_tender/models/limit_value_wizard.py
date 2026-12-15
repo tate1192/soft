@@ -60,17 +60,31 @@ class EkapLimitValueWizard(models.TransientModel):
             and not res.get("n_coefficient")
             and tender.tender_type == "works"
         ):
-            res["n_coefficient"] = tender.n_coefficient or Params.get_value_or_false(
-                "WORKS_N_OTHER", date=date, company=tender.company_id
-            ) or 0.0
+            res["n_coefficient"] = (
+                tender.n_coefficient
+                or Params.get_value_or_false(
+                    "WORKS_N_OTHER",
+                    date=date,
+                    company=tender.company_id,
+                    fallback=True,
+                )
+                or 0.0
+            )
         if (
             "r_coefficient" in fields_list
             and not res.get("r_coefficient")
             and tender.tender_type == "services"
         ):
-            res["r_coefficient"] = tender.r_coefficient or Params.get_value_or_false(
-                "SERVICE_R_OTHER", date=date, company=tender.company_id
-            ) or 0.0
+            res["r_coefficient"] = (
+                tender.r_coefficient
+                or Params.get_value_or_false(
+                    "SERVICE_R_OTHER",
+                    date=date,
+                    company=tender.company_id,
+                    fallback=True,
+                )
+                or 0.0
+            )
         return res
 
     @api.model

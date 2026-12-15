@@ -68,6 +68,13 @@
             <field name="date_from">2020-01-01</field>
             <field name="source">Law 488 Stamp Duty Law table (1) I/A-1 (9.48 per mille)</field>
         </record>
+        <record id="param_vat_18" model="ekap.parameter">
+            <field name="code">VAT</field>
+            <field name="value">0.18</field>
+            <field name="date_from">2012-01-01</field>
+            <field name="date_to">2023-07-09</field>
+            <field name="source">Law 3065 VAT Law general rate (18%)</field>
+        </record>
         <record id="param_vat" model="ekap.parameter">
             <field name="code">VAT</field>
             <field name="value">0.20</field>
@@ -79,18 +86,6 @@
             <field name="value">0.03</field>
             <field name="date_from">2003-01-04</field>
             <field name="source">KGT 79.7 (3% contract and overhead in the labour calculation)</field>
-        </record>
-        <record id="param_employee_social_security" model="ekap.parameter">
-            <field name="code">EMPLOYEE_SOCIAL_SECURITY</field>
-            <field name="value">0.14</field>
-            <field name="date_from">2008-10-01</field>
-            <field name="source">Law 5510 (employee share 14% — verify)</field>
-        </record>
-        <record id="param_employee_unemployment" model="ekap.parameter">
-            <field name="code">EMPLOYEE_UNEMPLOYMENT</field>
-            <field name="value">0.01</field>
-            <field name="date_from">2008-10-01</field>
-            <field name="source">Law 4447 (employee unemployment insurance 1%)</field>
         </record>
         <record id="param_employer_ss_reduced" model="ekap.parameter">
             <field name="code">EMPLOYER_SS_REDUCED</field>

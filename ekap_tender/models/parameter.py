@@ -16,8 +16,6 @@ PARAMETER_CODES = [
     ("STAMP_DUTY_CONTRACT", "Stamp duty rate of the contract"),
     ("VAT", "Value added tax rate"),
     ("CONTRACT_OVERHEAD", "Contract and overhead rate (in the labour calculation)"),
-    ("EMPLOYEE_SOCIAL_SECURITY", "Employee social security share"),
-    ("EMPLOYEE_UNEMPLOYMENT", "Employee unemployment insurance share"),
     ("EMPLOYER_SS_REDUCED", "Employer social security share (5-point reduction)"),
     ("EMPLOYER_SS_FULL", "Employer social security share (no reduction)"),
     ("EMPLOYER_UNEMPLOYMENT", "Employer unemployment insurance share"),
@@ -168,14 +166,57 @@ class EkapParameter(models.Model):
         return params.value
 
     @api.model
-    def get_value_or_false(self, code, date=None, company=None):
+    def get_value_for_date(self, code, date=None, company=None):
+        """Value valid on ``date``, falling back to known history when the date
+        predates the first parameter record.
+
+        Historical tenders can be dated before a parameter table starts (for
+        example a service coefficient defined from 2026). There is no value
+        "valid then", but failing the whole bid is worse than using the closest
+        available definition; the user can add the historical row with its real
+        source. If the code has no active record at all, the original error is
+        still raised so a truly missing rate is never invented.
+        """
+        date = date or fields.Date.context_today(self)
+        if hasattr(date, "date"):
+            date = date.date()
+        try:
+            return self.get_value(code, date=date, company=company)
+        except UserError:
+            company = company or self.env.company
+            future_domain = [
+                ("code", "=", code),
+                ("active", "=", True),
+                ("date_from", ">", date),
+            ]
+            fallback = self.search(
+                future_domain + [("company_id", "=", company.id)],
+                order="date_from asc",
+                limit=1,
+            )
+            if not fallback:
+                fallback = self.search(
+                    future_domain + [("company_id", "=", False)],
+                    order="date_from asc",
+                    limit=1,
+                )
+            if not fallback:
+                raise
+            return fallback.value
+
+    @api.model
+    def get_value_or_false(self, code, date=None, company=None, fallback=False):
         """Same as :meth:`get_value` but returns ``False`` instead of raising.
 
         Used by the informational fields on screen (a wrong rate must block a
-        saved calculation, not the rendering of an empty record).
+        saved calculation, not the rendering of an empty record). With
+        ``fallback=True`` a date before the parameter history uses
+        :meth:`get_value_for_date` instead of returning ``False``.
         """
         self = self.sudo()
         try:
+            if fallback:
+                return self.get_value_for_date(code, date=date, company=company)
             return self.get_value(code, date=date, company=company)
         except UserError:
             return False

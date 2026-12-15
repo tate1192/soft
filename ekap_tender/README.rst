@@ -42,7 +42,10 @@ Where the numbers come from
 No rate is hard-coded. Every rate or coefficient is an ``ekap.parameter`` row
 with an effective date, a source and an optional company. Rates are read on the
 tender's rate date (``rate_date``; otherwise the bid deadline, announcement date
-or today):
+or today). If that date predates the first record of a parameter (for example an
+old tender before a service coefficient was defined), the earliest available
+active value is used; add the historical row with its real source for an exact
+replay.
 
 * construction works limit value coefficient (KGT 45.1.1.1) — ``WORKS_N_*``;
 * service limit value coefficients (KGT 79.1.2) — ``SERVICE_R_*``, per KİK year;
@@ -108,7 +111,7 @@ Tests
 The suite covers the two limit value formulas, the abnormally low bid states,
 the labour floor arithmetic, securities, stamp duty, VAT, the amount parser,
 access rights, company-specific parameters, the tender → items → bid → controls
-flow, the lowest-bid selection and the award result/history. **65 tests.**
+flow, the lowest-bid selection and the award result/history. **72 tests.**
 
 License
 -------

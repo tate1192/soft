@@ -60,8 +60,9 @@ class EkapTender(models.Model):
     )
     rate_date = fields.Date(
         string="Rate Date",
-        help="Date on which the parameter rates (coefficients, securities, taxes) are read. "
-        "Left empty, the bid deadline (then the announcement date, then today) is used.",
+        help="Date on which the parameter rates (coefficients, securities, taxes) "
+        "are read. Left empty, the bid deadline (then the announcement date, "
+        "then today) is used.",
     )
 
     approximate_cost = fields.Monetary(string="Approximate Cost", tracking=True)
@@ -196,15 +197,26 @@ class EkapTender(models.Model):
                 continue
             if calc.company_id != tender.company_id:
                 raise ValidationError(
-                    _("The labour calculation must belong to the same company as the tender.")
+                    _(
+                        "The labour calculation must belong to the same company "
+                        "as the tender."
+                    )
                 )
             if calc.tender_id and calc.tender_id != tender:
                 raise ValidationError(
                     _("The labour calculation is linked to another tender.")
                 )
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_has_locked_bid(self):
+        """A direct tender delete must not bypass the submitted-bid guard."""
+        if any(
+            bid.state in ("submitted", "won", "lost") for bid in self.bid_ids
+        ):
+            raise UserError(_("A submitted or concluded bid cannot be deleted."))
+
     def _get_rate_date(self):
-        """Date used to read dated rates: explicit rate date, bid deadline, announcement, today."""
+        """Date used to read dated rates: rate date, deadline, announcement or today."""
         self.ensure_one()
         if self.rate_date:
             return self.rate_date
@@ -256,7 +268,9 @@ class EkapTender(models.Model):
             if messages:
                 tender.check_message = " ".join(messages)
                 rejected = bid.abnormally_low and tender.reject_without_explanation
-                tender.check_status = "risk" if bid.labor_warning or rejected else "warning"
+                tender.check_status = (
+                    "risk" if bid.labor_warning or rejected else "warning"
+                )
             else:
                 tender.check_message = _("The bid checks are OK.")
                 tender.check_status = "ok"
@@ -371,11 +385,17 @@ class EkapTender(models.Model):
         Params = self.env["ekap.parameter"]
         if self.tender_type == "works" and not self.n_coefficient:
             self.n_coefficient = Params.get_value_or_false(
-                "WORKS_N_OTHER", date=self._get_rate_date(), company=self.company_id
+                "WORKS_N_OTHER",
+                date=self._get_rate_date(),
+                company=self.company_id,
+                fallback=True,
             ) or 0.0
         if self.tender_type == "services" and not self.r_coefficient:
             self.r_coefficient = Params.get_value_or_false(
-                "SERVICE_R_OTHER", date=self._get_rate_date(), company=self.company_id
+                "SERVICE_R_OTHER",
+                date=self._get_rate_date(),
+                company=self.company_id,
+                fallback=True,
             ) or 0.0
 
     def _check_state(self, allowed, message):
@@ -391,7 +411,8 @@ class EkapTender(models.Model):
 
     def action_state_in_preparation(self):
         self._check_state(
-            ("draft", "following"), _("Bid preparation can only start from draft or following.")
+            ("draft", "following"),
+            _("Bid preparation can only start from draft or following."),
         )
         self.write({"state": "in_preparation"})
 
@@ -417,7 +438,9 @@ class EkapTender(models.Model):
         """Create a draft bid for this tender (one is enough in practice)."""
         self.ensure_one()
         if self.state in ("won", "lost", "cancelled"):
-            raise UserError(_("A bid cannot be created for a concluded or cancelled tender."))
+            raise UserError(
+                _("A bid cannot be created for a concluded or cancelled tender.")
+            )
         if not self.item_ids:
             raise UserError(_("The tender has no work item; add them first."))
         bid = self.env["ekap.bid"].create({"tender_id": self.id})
@@ -459,14 +482,21 @@ class EkapTenderItem(models.Model):
     uom_id = fields.Many2one("uom.uom", string="Unit")
     okas_code = fields.Char(string="OKAS Code")
     quantity = fields.Float(
-        string="Quantity", digits="Product Unit of Measure", help="The quantity stated in the tender documents."
+        string="Quantity",
+        digits="Product Unit of Measure",
+        help="The quantity stated in the tender documents.",
     )
     authority_unit_price = fields.Monetary(
-        string="Authority Unit Price", help="The unit price of the authority's schedule, when there is one."
+        string="Authority Unit Price",
+        help="The unit price of the authority's schedule, when there is one.",
     )
     offer_unit_price = fields.Monetary(string="Offer Unit Price")
-    price_subtotal = fields.Monetary(compute="_compute_subtotals", store=True, string="Bid Amount")
-    authority_amount = fields.Monetary(compute="_compute_subtotals", store=True, string="Authority Amount")
+    price_subtotal = fields.Monetary(
+        compute="_compute_subtotals", store=True, string="Bid Amount"
+    )
+    authority_amount = fields.Monetary(
+        compute="_compute_subtotals", store=True, string="Authority Amount"
+    )
     analysis_id = fields.Many2one("ekap.analysis", string="Analysis")
     currency_id = fields.Many2one(related="tender_id.currency_id", string="Currency")
     company_id = fields.Many2one(related="tender_id.company_id", store=True, index=True)
@@ -488,7 +518,10 @@ class EkapTenderItem(models.Model):
     @api.constrains("analysis_id", "tender_id")
     def _check_analysis_company(self):
         for item in self:
-            if item.analysis_id and item.analysis_id.company_id != item.tender_id.company_id:
+            if (
+                item.analysis_id
+                and item.analysis_id.company_id != item.tender_id.company_id
+            ):
                 raise ValidationError(
                     _("The analysis must belong to the same company as the tender.")
                 )

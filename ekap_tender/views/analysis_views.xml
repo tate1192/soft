@@ -10,7 +10,7 @@
                 <field name="uom_id"/>
                 <field name="kind"/>
                 <field name="total_without_profit"/>
-                <field name="profit_overhead_rate"/>
+                <field name="profit_overhead_rate" invisible="kind == 'new_unit_price'"/>
                 <field name="total_amount"/>
             </list>
         </field>
@@ -35,7 +35,7 @@
                         </group>
                         <group>
                             <field name="total_without_profit"/>
-                            <field name="profit_overhead_rate"/>
+                            <field name="profit_overhead_rate" invisible="kind == 'new_unit_price'"/>
                             <field name="total_amount"/>
                             <field name="active"/>
                         </group>

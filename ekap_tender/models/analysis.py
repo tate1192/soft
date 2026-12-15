@@ -38,9 +38,10 @@ class EkapAnalysis(models.Model):
         string="Profit and overhead",
         digits=(6, 4),
         default=lambda self: self.env["ekap.parameter"].get_value_or_false("ANALYSIS_PROFIT_OVERHEAD") or 0.0,
-        help="Rate added on top of the total of a public analysis (default: parameter "
-        "ANALYSIS_PROFIT_OVERHEAD = 25%). New unit prices use the caps of YİGŞ art.22 "
-        "instead.",
+        help="Rate added on top of the total of a public or company analysis "
+        "(default: parameter ANALYSIS_PROFIT_OVERHEAD = 25%). Not used for new "
+        "unit prices: those read NEW_UNIT_PRICE_PROFIT and "
+        "NEW_UNIT_PRICE_OVERHEAD (YİGŞ art.22).",
     )
     line_ids = fields.One2many("ekap.analysis.line", "analysis_id", string="Inputs")
     total_without_profit = fields.Monetary(compute="_compute_totals", string="Total without profit")

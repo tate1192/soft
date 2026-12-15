@@ -330,3 +330,153 @@ class TestReviewFixes(TransactionCase):
         self.assertIn(company_tender, self.env["ekap.tender"].search([
             ("company_id", "=", company.id),
         ]))
+
+    def test_archived_labour_parameter_keeps_screens_readable_and_blocks_submit(self):
+        tender = self._tender(
+            personnel_based=True,
+            rate_date="2026-06-01",
+        )
+        calc = self.env["ekap.labor.calc"].create(
+            {"tender_id": tender.id, "rate_id": self.rate.id}
+        )
+        tender.labor_calc_id = calc
+        bid = self._bid(tender)
+        self.assertFalse(calc.parameter_warning)
+
+        meal = self.env["ekap.parameter"].search(
+            [
+                ("code", "=", "MEAL_RATE"),
+                ("active", "=", True),
+                ("company_id", "=", False),
+            ]
+        )
+        meal.write({"active": False})
+
+        self.assertIn("MEAL_RATE", calc.parameter_warning)
+        self.assertEqual(calc.minimum_unit_cost, 0.0)
+        self.assertIn("MEAL_RATE", bid.labor_warning)
+        with self.assertRaises(UserError):
+            bid.action_submit()
+        self.assertEqual(bid.state, "draft")
+
+    def test_historical_rate_date_uses_parameter_history_fallback(self):
+        self.assertAlmostEqual(
+            self.env["ekap.parameter"].get_value("VAT", date="2022-06-01"),
+            0.18,
+            places=4,
+        )
+        services = self._tender(
+            tender_type="services",
+            rate_date="2025-06-01",
+            limit_value=0,
+        )
+        values = (
+            self.env["ekap.limit.value.wizard"]
+            .with_context(default_tender_id=services.id)
+            .default_get(["r_coefficient"])
+        )
+        self.assertAlmostEqual(values["r_coefficient"], 0.78, places=4)
+        old_bid = self._bid(services)
+        old_bid.action_submit()
+        self.assertEqual(old_bid.state, "submitted")
+
+        old_works = self._tender(
+            tender_no="2026/900010",
+            tender_type="works",
+            rate_date="2022-06-01",
+            limit_value=0,
+        )
+        old_works_bid = self._bid(old_works)
+        self.assertAlmostEqual(old_works_bid.vat_amount, 90_000.0, places=2)
+
+    def test_reset_draft_only_accepts_submitted_bids(self):
+        tender = self._tender(
+            tender_no="2026/900011",
+            limit_value=0,
+        )
+        bid = self._bid(tender)
+        bid.action_submit()
+        bid.action_won()
+        with self.assertRaises(UserError):
+            bid.action_reset_draft()
+        self.assertEqual(bid.state, "won")
+
+        other_tender = self._tender(tender_no="2026/900012", limit_value=0)
+        lost_bid = self._bid(other_tender)
+        lost_bid.action_submit()
+        lost_bid.action_lost()
+        with self.assertRaises(UserError):
+            lost_bid.action_reset_draft()
+        self.assertEqual(lost_bid.state, "lost")
+
+        view = self.env.ref("ekap_tender.view_ekap_bid_form")
+        self.assertIn("invisible=\"state != 'submitted'\"", str(view.arch))
+
+    def test_cancelling_submitted_bid_restores_the_tender_state(self):
+        tender = self._tender(
+            tender_no="2026/900013",
+            limit_value=0,
+        )
+        bid = self._bid(tender)
+        bid.action_submit()
+        self.assertEqual(tender.state, "submitted")
+        bid.action_cancel()
+        self.assertEqual(bid.state, "cancelled")
+        self.assertEqual(tender.state, "in_preparation")
+
+    def test_tender_unlink_cannot_bypass_submitted_bid_guard(self):
+        tender = self._tender(
+            tender_no="2026/900014",
+            limit_value=0,
+        )
+        bid = self._bid(tender)
+        bid.action_submit()
+        with self.assertRaises(UserError):
+            tender.unlink()
+        self.assertTrue(bid.exists())
+
+    def test_analysis_form_hides_unused_rate_for_new_unit_prices(self):
+        view = self.env.ref("ekap_tender.view_ekap_analysis_form")
+        self.assertIn(
+            "name=\"profit_overhead_rate\" invisible=\"kind == 'new_unit_price'\"",
+            str(view.arch),
+        )
+        analysis = self.env["ekap.analysis"].create(
+            {
+                "code": "TEST-NUP-2",
+                "name": "New unit price hidden rate test",
+                "uom_id": self.uom.id,
+                "kind": "new_unit_price",
+                "profit_overhead_rate": 0.50,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "line_type": "material",
+                            "name": "Input",
+                            "quantity": 1,
+                            "unit_price": 1_000,
+                        }
+                    )
+                ],
+            }
+        )
+        self.assertAlmostEqual(analysis.total_amount, 1_250.0, places=2)
+
+    def test_employee_sgk_parameters_are_removed(self):
+        selection = dict(
+            self.env["ekap.parameter"].fields_get(
+                ["code"], ["selection"]
+            )["code"]["selection"]
+        )
+        self.assertNotIn("EMPLOYEE_SOCIAL_SECURITY", selection)
+        self.assertNotIn("EMPLOYEE_UNEMPLOYMENT", selection)
+        stale = self.env["ekap.parameter"].search(
+            [
+                (
+                    "code",
+                    "in",
+                    ["EMPLOYEE_SOCIAL_SECURITY", "EMPLOYEE_UNEMPLOYMENT"],
+                )
+            ]
+        )
+        self.assertFalse(stale)
