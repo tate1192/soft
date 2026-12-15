@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 LOSS_REASONS = [
@@ -18,17 +18,20 @@ class EkapTender(models.Model):
 
     our_rank = fields.Integer(
         string="Our Rank",
+        tracking=True,
         help="Rank of our best bid in the result notice; 0 means unknown/not ranked.",
     )
     winning_bid_amount = fields.Monetary(
         string="Winning Bid",
+        tracking=True,
         help="The winner's bid amount from the result notice. Contract price can differ "
         "because of variations or corrections.",
     )
-    result_date = fields.Date(string="Result Date")
+    result_date = fields.Date(string="Result Date", tracking=True)
     loss_reason = fields.Selection(
         LOSS_REASONS,
         string="Loss Reason",
+        tracking=True,
         help="Why this tender was lost; used to group the learning history.",
     )
     price_gap = fields.Monetary(
@@ -68,10 +71,10 @@ class EkapTender(models.Model):
     def _check_our_rank(self):
         for tender in self:
             if tender.our_rank < 0:
-                raise ValidationError("Our rank cannot be negative.")
+                raise ValidationError(_("Our rank cannot be negative."))
 
     @api.constrains("winning_bid_amount")
     def _check_winning_bid_amount(self):
         for tender in self:
             if tender.winning_bid_amount < 0:
-                raise ValidationError("The winning bid cannot be negative.")
+                raise ValidationError(_("The winning bid cannot be negative."))

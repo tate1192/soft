@@ -1,3 +1,4 @@
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -67,3 +68,20 @@ class TestEkapTenderTracking(TransactionCase):
         self.assertIn('name="our_rank"', arch)
         self.assertIn('name="loss_reason"', arch)
         self.assertIn('name="next_bid_note"', arch)
+        self.assertIn("state not in ('lost', 'cancelled')", arch)
+
+    def test_cancelled_bid_does_not_affect_the_gap(self):
+        tender = self._tender()
+        self._bid(tender, 400_000).action_cancel()
+        best = self._bid(tender, 500_000)
+        tender.winning_bid_amount = 480_000
+
+        self.assertAlmostEqual(tender.price_gap, -20_000, places=2)
+        self.assertEqual(best.state, "draft")
+
+    def test_result_fields_cannot_be_negative(self):
+        tender = self._tender()
+        with self.assertRaises(ValidationError):
+            tender.our_rank = -1
+        with self.assertRaises(ValidationError):
+            tender.winning_bid_amount = -100

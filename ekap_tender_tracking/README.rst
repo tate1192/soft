@@ -19,7 +19,9 @@ What it adds
 - **Notes for the next bid**: the lesson to carry into the next tender.
 
 The fields are available on the tender form under the **Tracking** page, in the
-tender list, and as search filters/group-by on the loss reason.
+tender list, and as search filters/group-by on the loss reason. Outcome fields
+are tracked in the chatter, and the loss reason is also shown when the tender is
+cancelled. Turkish translations ship in ``i18n/tr.po``.
 
 Installation
 ------------
@@ -30,8 +32,9 @@ automatically.
 Tests
 -----
 
-``tests/test_tracking.py`` covers the positive/negative gap, the empty case and
-the presence of the tracking fields on the form.
+``tests/test_tracking.py`` covers the positive/negative gap, the empty case,
+cancelled bids, negative value validation and the presence of the tracking
+fields on the form.
 
 License
 -------

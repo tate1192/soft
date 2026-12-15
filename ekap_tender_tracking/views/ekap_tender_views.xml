@@ -17,7 +17,7 @@
                             <field name="price_gap_percent"/>
                         </group>
                         <group>
-                            <field name="loss_reason" invisible="state != 'lost'"/>
+                            <field name="loss_reason" invisible="state not in ('lost', 'cancelled')"/>
                             <field name="next_bid_note"/>
                         </group>
                     </group>
