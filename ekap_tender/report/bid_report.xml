@@ -55,7 +55,10 @@
                                     <tr>
                                         <td t-out="line.item_no or ''"/>
                                         <td t-out="line.name or ''"/>
-                                        <td class="text-end" t-out="line.quantity"/>
+                                        <td class="text-end">
+                                            <span t-field="line.quantity"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
+                                        </td>
                                         <td t-out="line.uom_id.name or ''"/>
                                         <td class="text-end"><span t-field="line.offer_unit_price"/></td>
                                         <td class="text-end"><span t-field="line.price_subtotal"/></td>
@@ -66,6 +69,14 @@
                                 <tr>
                                     <th colspan="5" class="text-end">Bid Total</th>
                                     <th class="text-end"><span t-field="doc.bid_total"/></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="5" class="text-end">VAT</th>
+                                    <th class="text-end"><span t-field="doc.vat_amount"/></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="5" class="text-end">Total with VAT</th>
+                                    <th class="text-end"><span t-field="doc.total_with_vat"/></th>
                                 </tr>
                             </tfoot>
                         </table>

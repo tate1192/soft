@@ -12,7 +12,7 @@ class TestTenderFlow(TransactionCase):
         super().setUpClass()
         cls.Tender = cls.env["ekap.tender"]
         cls.Bid = cls.env["ekap.bid"]
-        cls.uom = cls.env.ref("uom.product_uom_unit")
+        cls.uom = cls.env.ref("uom.product_uom_unit").copy({"name": "Ay"})
         cls.rate = cls.env["ekap.labor.rate"].create(
             {
                 "gross_minimum_wage": 20_002.50,
@@ -269,12 +269,29 @@ class TestTenderFlow(TransactionCase):
         self.assertEqual(bid.state, "draft")
 
     def test_result_actions_are_multi_record_safe(self):
-        """Two bids on two tenders can be closed as one recordset."""
+        """Two submitted bids on two tenders can be closed as one recordset."""
         first = self._make_bid()
+        first.explanation_ready = True
+        first.action_submit()
         other_tender = self.Tender.create(
-            {"tender_no": "2026/777003", "tender_type": "works"}
+            {
+                "tender_no": "2026/777003",
+                "tender_type": "works",
+                "item_ids": [
+                    Command.create(
+                        {
+                            "name": "Excavation",
+                            "uom_id": self.uom.id,
+                            "quantity": 1,
+                            "authority_unit_price": 1_000,
+                        }
+                    )
+                ],
+            }
         )
         second = self.Bid.create({"tender_id": other_tender.id})
+        second.action_generate_lines()
+        second.action_submit()
 
         (first | second).action_won()
 
@@ -289,6 +306,8 @@ class TestTenderFlow(TransactionCase):
         """The tender stays won while another bid of the same tender won."""
         first = self._make_bid()
         second = self._make_bid()
+        (first | second).explanation_ready = True
+        (first | second).action_submit()
 
         first.action_won()
         second.action_lost()

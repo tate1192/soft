@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from .calculation import labor_cost
 
@@ -39,6 +39,30 @@ class EkapLaborRate(models.Model):
         "unique(date_from, company_id)",
         "Two minimum wage periods cannot share the same start date.",
     )
+    _gross_wage_positive = models.Constraint(
+        "CHECK(gross_minimum_wage > 0)",
+        "The gross minimum wage must be positive.",
+    )
+
+    @api.constrains("date_from", "date_to", "company_id")
+    def _check_period_overlap(self):
+        for rate in self:
+            domain = [
+                ("id", "!=", rate.id),
+                ("company_id", "=", rate.company_id.id),
+                "|",
+                ("date_to", "=", False),
+                ("date_to", ">=", rate.date_from),
+            ]
+            if rate.date_to:
+                domain.append(("date_from", "<=", rate.date_to))
+            if self.search_count(domain):
+                raise UserError(
+                    _(
+                        "A second minimum wage period exists over the same dates. "
+                        "Update the existing record or narrow the date range."
+                    )
+                )
 
     @api.depends("date_from", "date_to", "gross_minimum_wage")
     def _compute_name(self):
@@ -100,17 +124,17 @@ class EkapLaborCalc(models.Model):
     overtime_coefficient = fields.Float(string="Overtime Coefficient", digits=(4, 2), default=1.5)
     monthly_working_hours = fields.Integer(string="Monthly Working Hours", default=225)
 
-    employer_social_security = fields.Monetary(compute="_compute_cost", string="Employer Social Security", store=True)
-    meal = fields.Monetary(compute="_compute_cost", string="Meal", store=True)
-    clothing_monthly = fields.Monetary(compute="_compute_cost", string="Clothing (Monthly)", store=True)
-    overtime = fields.Monetary(compute="_compute_cost", string="Overtime", store=True)
-    total_without_profit = fields.Monetary(compute="_compute_cost", string="Total Without Profit", store=True)
-    contract_overhead = fields.Monetary(compute="_compute_cost", string="Contract + Overhead (3%)", store=True)
+    employer_social_security = fields.Monetary(compute="_compute_cost", string="Employer Social Security")
+    meal = fields.Monetary(compute="_compute_cost", string="Meal")
+    clothing_monthly = fields.Monetary(compute="_compute_cost", string="Clothing (Monthly)")
+    overtime = fields.Monetary(compute="_compute_cost", string="Overtime")
+    total_without_profit = fields.Monetary(compute="_compute_cost", string="Total Without Profit")
+    contract_overhead = fields.Monetary(compute="_compute_cost", string="Contract + Overhead (3%)")
     minimum_unit_cost = fields.Monetary(
-        compute="_compute_cost", string="Minimum Monthly Cost (worker/month)", store=True
+        compute="_compute_cost", string="Minimum Monthly Cost (worker/month)"
     )
-    minimum_hourly_cost = fields.Monetary(compute="_compute_cost", string="Minimum Hourly Cost", store=True)
-    total_minimum_cost = fields.Monetary(compute="_compute_cost", string="Total Minimum Cost", store=True)
+    minimum_hourly_cost = fields.Monetary(compute="_compute_cost", string="Minimum Hourly Cost")
+    total_minimum_cost = fields.Monetary(compute="_compute_cost", string="Total Minimum Cost")
 
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company, index=True
@@ -132,14 +156,33 @@ class EkapLaborCalc(models.Model):
         "CHECK(monthly_working_hours > 0)",
         "The monthly working hours must be positive.",
     )
+    _extra_costs_non_negative = models.Constraint(
+        "CHECK(transport_monthly >= 0 AND clothing_yearly >= 0 "
+        "AND overtime_hours_monthly >= 0 AND overtime_coefficient >= 0)",
+        "Transport, clothing, overtime hours and overtime coefficient cannot be negative.",
+    )
+
+    @api.constrains("company_id", "tender_id")
+    def _check_tender_company(self):
+        for calc in self:
+            if calc.tender_id and calc.company_id != calc.tender_id.company_id:
+                raise ValidationError(
+                    _("The labour calculation must belong to the same company as the tender.")
+                )
 
     @api.model
     def _default_rate(self):
-        return self.env["ekap.labor.rate"].search(
-            [("company_id", "=", self.env.company.id)], limit=1
-        )
+        try:
+            return self.env["ekap.labor.rate"].get_rate(company=self.env.company)
+        except UserError:
+            return self.env["ekap.labor.rate"]
 
-    @api.depends("rate_id", "worker_count", "month_count")
+    @api.onchange("tender_id")
+    def _onchange_tender_id(self):
+        if self.tender_id:
+            self.company_id = self.tender_id.company_id
+
+    @api.depends("rate_id", "rate_id.name", "worker_count", "month_count")
     def _compute_name(self):
         for calc in self:
             calc.name = _("%(rate)s · %(workers)s worker(s) · %(months)s month(s)") % {
@@ -149,20 +192,31 @@ class EkapLaborCalc(models.Model):
             }
 
     def _rates(self):
+        self.ensure_one()
         Params = self.env["ekap.parameter"]
         codes = (
-            "EMPLOYEE_SOCIAL_SECURITY",
-            "EMPLOYEE_UNEMPLOYMENT",
             "EMPLOYER_SS_REDUCED",
             "EMPLOYER_SS_FULL",
             "EMPLOYER_UNEMPLOYMENT",
             "MEAL_RATE",
             "CONTRACT_OVERHEAD",
         )
-        return {code: Params.get_value(code, company=self.company_id) for code in codes}
+        date = (
+            self.tender_id._get_rate_date()
+            if self.tender_id
+            else fields.Date.context_today(self)
+        )
+        return {
+            code: Params.get_value(code, date=date, company=self.company_id)
+            for code in codes
+        }
 
     @api.depends(
         "rate_id.gross_minimum_wage",
+        "company_id",
+        "tender_id.rate_date",
+        "tender_id.bid_deadline",
+        "tender_id.announcement_date",
         "worker_count",
         "month_count",
         "employer_ss_reduction",

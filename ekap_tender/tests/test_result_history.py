@@ -100,8 +100,33 @@ class TestAwardResult(TransactionCase):
         self.assertIn(self.tnegative, self.Tender.search([("discount_rate", "<", 0)]))
 
     def test_winning_our_own_bid_names_the_winner_once(self):
+        from odoo import Command
+
+        uom = self.env.ref("uom.product_uom_unit")
+
+        def submitted_bid(tender):
+            if not tender.item_ids:
+                tender.write(
+                    {
+                        "item_ids": [
+                            Command.create(
+                                {
+                                    "name": "Work item",
+                                    "uom_id": uom.id,
+                                    "quantity": 1,
+                                    "authority_unit_price": 1_000,
+                                }
+                            )
+                        ]
+                    }
+                )
+            bid = self.env["ekap.bid"].create({"tender_id": tender.id})
+            bid.action_generate_lines()
+            bid.action_submit()
+            return bid
+
         tender = self.Tender.create({"tender_no": "2026/777001", "tender_type": "works"})
-        bid = self.env["ekap.bid"].create({"tender_id": tender.id})
+        bid = submitted_bid(tender)
         bid.action_won()
         self.assertEqual(bid.state, "won")
         self.assertEqual(tender.state, "won")
@@ -111,6 +136,6 @@ class TestAwardResult(TransactionCase):
         other = self.Tender.create(
             {"tender_no": "2026/777002", "tender_type": "works", "winning_firm": "Manual Entry Ltd"}
         )
-        other_bid = self.env["ekap.bid"].create({"tender_id": other.id})
+        other_bid = submitted_bid(other)
         other_bid.action_won()
         self.assertEqual(other.winning_firm, "Manual Entry Ltd")

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 10:58+0000\n"
-"PO-Revision-Date: 2026-10-14 10:58+0000\n"
+"POT-Creation-Date: 2026-12-15 14:47+0000\n"
+"PO-Revision-Date: 2026-12-15 14:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -64,9 +64,9 @@ msgstr ""
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
 msgid ""
-"<em class=\"text-muted ms-3\">The calculation follows Kamu İhale Genel Tebliği 45.1.1 (works) /\n"
-"                        79.1.2 (services); the N and R coefficients are read from\n"
-"                        the parameter table.</em>"
+"<em class=\"text-muted ms-3\">The calculation follows Public Procurement General\n"
+"                        Communiqué (KGT) 45.1.1 (works) / 79.1.2 (services); the N and R\n"
+"                        coefficients are read from the parameter table.</em>"
 msgstr ""
 
 #. module: ekap_tender
@@ -153,8 +153,40 @@ msgstr ""
 
 #. module: ekap_tender
 #. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A bid cannot be created for a concluded or cancelled tender."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
 msgid "A bid cannot be marked as submitted before its items exist."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "A bid with a zero total cannot be marked as submitted."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "A concluded bid cannot be cancelled."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A concluded tender cannot be cancelled."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/labor.py:0
+msgid ""
+"A second minimum wage period exists over the same dates. Update the existing"
+" record or narrow the date range."
 msgstr ""
 
 #. module: ekap_tender
@@ -163,6 +195,18 @@ msgstr ""
 msgid ""
 "A second value exists for this code over the same period: %s. Update the "
 "existing record or narrow the date range."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "A submitted or concluded bid cannot be deleted."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A tender item used by a bid cannot be deleted."
 msgstr ""
 
 #. module: ekap_tender
@@ -386,6 +430,12 @@ msgstr ""
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
 msgid "Bid Total"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Bid preparation can only start from draft or following."
 msgstr ""
 
 #. module: ekap_tender
@@ -637,6 +687,14 @@ msgid "Date To"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__rate_date
+msgid ""
+"Date on which the parameter rates (coefficients, securities, taxes) are "
+"read. Left empty, the bid deadline (then the announcement date, then today) "
+"is used."
+msgstr ""
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Deadline Approaching"
 msgstr ""
@@ -659,7 +717,7 @@ msgstr ""
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__discount_rate
-msgid "Discount (Kırım) %"
+msgid "Discount (%)"
 msgstr ""
 
 #. module: ekap_tender
@@ -740,7 +798,7 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_limit_value_wizard__bid_text
 msgid ""
-"Enter the bids of the tender, one amount per line. Turkish notation "
+"Enter the bids of the tender, one amount per line. Local notation "
 "(12.345,67) and dotted notation (12345.67) are both accepted."
 msgstr ""
 
@@ -833,6 +891,21 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__tender_type__goods
 msgid "Goods Purchase"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
+msgid ""
+"Goods and consultancy tenders have no limit value formula; the limit value\n"
+"                    cannot be computed here."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/limit_value_wizard.py:0
+msgid ""
+"Goods and consultancy tenders have no limit value formula; the limit value "
+"cannot be computed here."
 msgstr ""
 
 #. module: ekap_tender
@@ -1149,6 +1222,12 @@ msgid "Minimum Wage Periods"
 msgstr ""
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Missing parameter(s): %s."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__monthly_working_hours
 msgid "Monthly Working Hours"
 msgstr ""
@@ -1196,12 +1275,6 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_analysis__kind__new_unit_price
 msgid "New unit price"
-msgstr ""
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
 msgstr ""
 
 #. module: ekap_tender
@@ -1257,6 +1330,14 @@ msgstr ""
 #: code:addons/ekap_tender/models/labor.py:0
 msgid ""
 "No minimum wage period is defined (%s). The labour calculation cannot run."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"No monthly (person-month) work item was found; the labour minimum could not "
+"be checked."
 msgstr ""
 
 #. module: ekap_tender
@@ -1334,10 +1415,40 @@ msgid "Offer Unit Price"
 msgstr ""
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Offer prices can only be copied from a bid in preparation."
+msgstr ""
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
 msgid ""
 "One bid amount per line\n"
 "e.g. 12,345,678.90"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a bid in preparation can be marked as submitted."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Only a draft tender can start following."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be marked as lost."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be marked as won."
 msgstr ""
 
 #. module: ekap_tender
@@ -1469,18 +1580,16 @@ msgid "R coefficient"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__rate_date
+msgid "Rate Date"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_analysis__profit_overhead_rate
 msgid ""
 "Rate added on top of the total of a public analysis (default: parameter "
 "ANALYSIS_PROFIT_OVERHEAD = 25%). New unit prices use the caps of YİGŞ art.22"
 " instead."
-msgstr ""
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis__rating_ids
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__rating_ids
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__rating_ids
-msgid "Ratings"
 msgstr ""
 
 #. module: ekap_tender
@@ -1576,7 +1685,7 @@ msgstr ""
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__r_coefficient
 msgid ""
 "Service procurement limit value coefficient (KGT 79.1.2), set yearly by a "
-"KİK decision and read from the parameter table."
+"KİK decision, read from the parameter table."
 msgstr ""
 
 #. module: ekap_tender
@@ -1623,6 +1732,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_rate__source
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__source
 msgid "Source"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_parameter__source
+msgid "Source of the value (legislation article / KİK announcement / SGK)."
 msgstr ""
 
 #. module: ekap_tender
@@ -1694,6 +1808,11 @@ msgid "Submitted"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tax_warning
+msgid "Tax Check"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_limit_value_wizard__tender_id
@@ -1710,6 +1829,7 @@ msgstr ""
 
 #. module: ekap_tender
 #: model:ir.module.category,name:ekap_tender.ekap_module_category
+#: model:res.groups.privilege,name:ekap_tender.privilege_ekap_user
 msgid "Tender / Bid"
 msgstr ""
 
@@ -1740,7 +1860,6 @@ msgstr ""
 
 #. module: ekap_tender
 #: model:res.groups,name:ekap_tender.group_ekap_manager
-#: model:res.groups.privilege,name:ekap_tender.privilege_ekap_manager
 msgid "Tender Manager"
 msgstr ""
 
@@ -1766,7 +1885,6 @@ msgstr ""
 
 #. module: ekap_tender
 #: model:res.groups,name:ekap_tender.group_ekap_user
-#: model:res.groups.privilege,name:ekap_tender.privilege_ekap_user
 msgid "Tender User"
 msgstr ""
 
@@ -1802,8 +1920,35 @@ msgid "Tenders"
 msgstr ""
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/limit_value_wizard.py:0
+msgid "The amount must be a positive finite number: %s"
+msgstr ""
+
+#. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_analysis
 msgid "The analysis catalogue is empty"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The analysis must belong to the same company as the tender."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_approximate_cost_non_negative
+msgid "The approximate cost cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_authority_price_non_negative
+msgid "The authority unit price cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_bid_total_positive
+msgid "The bid amount cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
@@ -1815,9 +1960,40 @@ msgstr ""
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
+msgid "The bid is already in draft."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"The bid is below the limit value in a tender that rejects such bids without "
+"explanation (Law 4734 art.38). It cannot be marked as submitted."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
 msgid ""
 "The bid is below the limit value. It cannot be marked as submitted before "
 "the abnormally low explanation is ready."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "The bid line must use a work item of the same tender."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "The bid must belong to the same company as the tender."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_contract_price_non_negative
+msgid "The contract price cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
@@ -1828,16 +2004,53 @@ msgid ""
 msgstr ""
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_discount_rate_range
+msgid "The discount rate must be between 0 and 100."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_month_count_positive
+msgid "The duration must be at least 1 month."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_period_valid
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_period_valid
+msgid "The end date cannot precede the start date."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__winning_firm
 msgid ""
 "The firm the contract was awarded to, as printed in the result notice (EKAP "
-"sonuç ilanı). Our own company is filled in automatically when our bid wins."
+"result notice). Our own company is filled in automatically when our bid "
+"wins."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_gross_wage_positive
+msgid "The gross minimum wage must be positive."
 msgstr ""
 
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
 msgid "The items of this bid are already generated."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The labour calculation is linked to another tender."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/labor.py:0
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The labour calculation must belong to the same company as the tender."
 msgstr ""
 
 #. module: ekap_tender
@@ -1849,6 +2062,11 @@ msgstr ""
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
 msgid "The limit value and labour checks are OK."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_limit_value_non_negative
+msgid "The limit value cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
@@ -1866,15 +2084,49 @@ msgid ""
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_monthly_hours_positive
+msgid "The monthly working hours must be positive."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_offer_price_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_offer_price_non_negative
+msgid "The offer unit price cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_quantity_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_quantity_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_quantity_non_negative
+msgid "The quantity cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid_line__quantity
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender_item__quantity
 msgid "The quantity stated in the tender documents."
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_value_positive
+msgid "The rate/coefficient cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_code_company_uniq
+msgid "The same analysis code cannot be defined twice."
+msgstr ""
+
+#. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
+#: code:addons/ekap_tender/models/tender.py:0
 msgid "The tender has no work item; add them first."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_unit_price_non_negative
+msgid "The unit price cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
@@ -1889,6 +2141,16 @@ msgstr ""
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid_line__authority_unit_price
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender_item__authority_unit_price
 msgid "The unit price of the authority's schedule, when there is one."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_valid_bid_count_non_negative
+msgid "The valid bid count cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_worker_count_positive
+msgid "The worker count must be at least 1."
 msgstr ""
 
 #. module: ekap_tender
@@ -1929,6 +2191,12 @@ msgid "Total quantity"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__total_with_vat
+#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
+msgid "Total with VAT"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis__total_without_profit
 msgid "Total without profit"
 msgstr ""
@@ -1941,6 +2209,18 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__transport_monthly
 msgid "Transport (Monthly)"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_extra_costs_non_negative
+msgid ""
+"Transport, clothing, overtime hours and overtime coefficient cannot be "
+"negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_unique_date_from_company
+msgid "Two minimum wage periods cannot share the same start date."
 msgstr ""
 
 #. module: ekap_tender
@@ -1978,6 +2258,16 @@ msgstr ""
 #: model:ir.actions.report,name:ekap_tender.action_report_ekap_bid_schedule
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
 msgid "Unit Price Bid Schedule"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
+msgid "VAT"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__vat_amount
+msgid "VAT Amount"
 msgstr ""
 
 #. module: ekap_tender
@@ -2041,12 +2331,6 @@ msgid ""
 msgstr ""
 
 #. module: ekap_tender
-#: model:ir.model.fields,help:ekap_tender.field_ekap_parameter__source
-msgid ""
-"Where the value comes from (legislation article / KİK announcement / SGK)."
-msgstr ""
-
-#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__winning_firm
 msgid "Winning Firm"
 msgstr ""
@@ -2101,7 +2385,7 @@ msgstr ""
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
-msgid "e.g. ABC İnşaat Ltd. Şti."
+msgid "e.g. ABC Construction Ltd."
 msgstr ""
 
 #. module: ekap_tender

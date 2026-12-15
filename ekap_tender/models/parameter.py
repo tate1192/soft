@@ -72,6 +72,22 @@ class EkapParameter(models.Model):
         "The end date cannot precede the start date.",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        params = super().create(vals_list)
+        self.env.invalidate_all()
+        return params
+
+    def write(self, vals):
+        result = super().write(vals)
+        self.env.invalidate_all()
+        return result
+
+    def unlink(self):
+        result = super().unlink()
+        self.env.invalidate_all()
+        return result
+
     @api.depends("code", "date_from", "date_to")
     def _compute_name(self):
         labels = dict(self._fields["code"]._description_selection(self.env))
@@ -116,6 +132,8 @@ class EkapParameter(models.Model):
         defaulted rate would produce a wrong bid that looks correct on screen.
         """
         date = date or fields.Date.context_today(self)
+        if hasattr(date, "date"):
+            date = date.date()
         company = company or self.env.company
         base_domain = [
             ("code", "=", code),

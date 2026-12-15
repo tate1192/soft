@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 TENDER_TYPES = [
     ("goods", "Goods Purchase"),
@@ -57,6 +57,11 @@ class EkapTender(models.Model):
         string="Tender (Bid Deadline) Date",
         tracking=True,
         help="The last moment a bid can be given; the e-key deadline uses the same time.",
+    )
+    rate_date = fields.Date(
+        string="Rate Date",
+        help="Date on which the parameter rates (coefficients, securities, taxes) are read. "
+        "Left empty, the bid deadline (then the announcement date, then today) is used.",
     )
 
     approximate_cost = fields.Monetary(string="Approximate Cost", tracking=True)
@@ -166,6 +171,49 @@ class EkapTender(models.Model):
 
     note = fields.Html(string="Notes")
 
+    _approximate_cost_non_negative = models.Constraint(
+        "CHECK(approximate_cost >= 0)",
+        "The approximate cost cannot be negative.",
+    )
+    _limit_value_non_negative = models.Constraint(
+        "CHECK(limit_value >= 0)",
+        "The limit value cannot be negative.",
+    )
+    _contract_price_non_negative = models.Constraint(
+        "CHECK(contract_price >= 0)",
+        "The contract price cannot be negative.",
+    )
+    _valid_bid_count_non_negative = models.Constraint(
+        "CHECK(valid_bid_count >= 0)",
+        "The valid bid count cannot be negative.",
+    )
+
+    @api.constrains("company_id", "labor_calc_id")
+    def _check_labor_calc_company(self):
+        for tender in self:
+            calc = tender.labor_calc_id
+            if not calc:
+                continue
+            if calc.company_id != tender.company_id:
+                raise ValidationError(
+                    _("The labour calculation must belong to the same company as the tender.")
+                )
+            if calc.tender_id and calc.tender_id != tender:
+                raise ValidationError(
+                    _("The labour calculation is linked to another tender.")
+                )
+
+    def _get_rate_date(self):
+        """Date used to read dated rates: explicit rate date, bid deadline, announcement, today."""
+        self.ensure_one()
+        if self.rate_date:
+            return self.rate_date
+        if self.bid_deadline:
+            return fields.Date.context_today(self, self.bid_deadline)
+        if self.announcement_date:
+            return fields.Date.context_today(self, self.announcement_date)
+        return fields.Date.context_today(self)
+
     @api.depends("item_ids", "bid_ids")
     def _compute_counts(self):
         for tender in self:
@@ -182,10 +230,12 @@ class EkapTender(models.Model):
         "bid_ids.state",
         "bid_ids.bid_total",
         "bid_ids.abnormally_low",
+        "bid_ids.abnormally_low_status",
         "bid_ids.labor_warning",
         "limit_value",
         "tender_type",
         "personnel_based",
+        "reject_without_explanation",
     )
     def _compute_check(self):
         for tender in self:
@@ -195,6 +245,8 @@ class EkapTender(models.Model):
                 tender.check_status = "warning"
                 continue
             messages = []
+            if tender.tender_type == "goods" and bid.abnormally_low_status:
+                messages.append(bid.abnormally_low_status)
             if tender.personnel_based and bid.labor_warning:
                 messages.append(bid.labor_warning)
             if bid.abnormally_low:
@@ -203,7 +255,8 @@ class EkapTender(models.Model):
                 messages.append(_("No limit value is entered."))
             if messages:
                 tender.check_message = " ".join(messages)
-                tender.check_status = "risk" if bid.labor_warning else "warning"
+                rejected = bid.abnormally_low and tender.reject_without_explanation
+                tender.check_status = "risk" if bid.labor_warning or rejected else "warning"
             else:
                 tender.check_message = _("The bid checks are OK.")
                 tender.check_status = "ok"
@@ -227,7 +280,9 @@ class EkapTender(models.Model):
                 tender.discount_rate = 0.0
 
     @api.model
-    def _authority_history(self, contracting_authority, tender_type=None, exclude_id=None):
+    def _authority_history(
+        self, contracting_authority, tender_type=None, exclude_id=None, company_id=None
+    ):
         """Discount and competition of the concluded tenders of one authority.
 
         Returns ``considered`` (concluded tenders of that authority), ``used``
@@ -243,6 +298,8 @@ class EkapTender(models.Model):
             domain.append(("tender_type", "=", tender_type))
         if exclude_id:
             domain.append(("id", "!=", exclude_id))
+        if company_id:
+            domain.append(("company_id", "=", company_id))
         concluded = self.search(domain)
         used = concluded.filtered(lambda t: t.approximate_cost and t.contract_price)
         if not used:
@@ -258,6 +315,8 @@ class EkapTender(models.Model):
     @api.depends(
         "contracting_authority",
         "tender_type",
+        "state",
+        "company_id",
         "approximate_cost",
         "contract_price",
         "valid_bid_count",
@@ -267,7 +326,12 @@ class EkapTender(models.Model):
             if not tender.contracting_authority:
                 tender.authority_history = _("Enter the contracting authority to see its history.")
                 continue
-            history = self._authority_history(tender.contracting_authority, tender.tender_type, tender.id)
+            history = self._authority_history(
+                tender.contracting_authority,
+                tender.tender_type,
+                tender.id,
+                company_id=tender.company_id.id,
+            )
             if not history["considered"]:
                 tender.authority_history = _("No concluded tender of this authority is recorded yet.")
                 continue
@@ -306,17 +370,36 @@ class EkapTender(models.Model):
         """N and R only apply to their own tender kind."""
         Params = self.env["ekap.parameter"]
         if self.tender_type == "works" and not self.n_coefficient:
-            self.n_coefficient = Params.get_value_or_false("WORKS_N_OTHER") or 0.0
+            self.n_coefficient = Params.get_value_or_false(
+                "WORKS_N_OTHER", date=self._get_rate_date(), company=self.company_id
+            ) or 0.0
         if self.tender_type == "services" and not self.r_coefficient:
-            self.r_coefficient = Params.get_value_or_false("SERVICE_R_OTHER") or 0.0
+            self.r_coefficient = Params.get_value_or_false(
+                "SERVICE_R_OTHER", date=self._get_rate_date(), company=self.company_id
+            ) or 0.0
+
+    def _check_state(self, allowed, message):
+        for tender in self:
+            if tender.state not in allowed:
+                raise UserError(message)
 
     def action_state_following(self):
+        self._check_state(
+            ("draft",), _("Only a draft tender can start following.")
+        )
         self.write({"state": "following"})
 
     def action_state_in_preparation(self):
+        self._check_state(
+            ("draft", "following"), _("Bid preparation can only start from draft or following.")
+        )
         self.write({"state": "in_preparation"})
 
     def action_state_cancelled(self):
+        self._check_state(
+            ("draft", "following", "in_preparation", "submitted"),
+            _("A concluded tender cannot be cancelled."),
+        )
         self.write({"state": "cancelled"})
 
     def action_open_limit_value_wizard(self):
@@ -333,6 +416,10 @@ class EkapTender(models.Model):
     def action_create_bid(self):
         """Create a draft bid for this tender (one is enough in practice)."""
         self.ensure_one()
+        if self.state in ("won", "lost", "cancelled"):
+            raise UserError(_("A bid cannot be created for a concluded or cancelled tender."))
+        if not self.item_ids:
+            raise UserError(_("The tender has no work item; add them first."))
         bid = self.env["ekap.bid"].create({"tender_id": self.id})
         bid.action_generate_lines()
         self.write({"state": "in_preparation"})
@@ -384,6 +471,34 @@ class EkapTenderItem(models.Model):
     currency_id = fields.Many2one(related="tender_id.currency_id", string="Currency")
     company_id = fields.Many2one(related="tender_id.company_id", store=True, index=True)
     note = fields.Char()
+
+    _quantity_non_negative = models.Constraint(
+        "CHECK(quantity >= 0)",
+        "The quantity cannot be negative.",
+    )
+    _authority_price_non_negative = models.Constraint(
+        "CHECK(authority_unit_price >= 0)",
+        "The authority unit price cannot be negative.",
+    )
+    _offer_price_non_negative = models.Constraint(
+        "CHECK(offer_unit_price >= 0)",
+        "The offer unit price cannot be negative.",
+    )
+
+    @api.constrains("analysis_id", "tender_id")
+    def _check_analysis_company(self):
+        for item in self:
+            if item.analysis_id and item.analysis_id.company_id != item.tender_id.company_id:
+                raise ValidationError(
+                    _("The analysis must belong to the same company as the tender.")
+                )
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_used_by_a_bid(self):
+        if self.env["ekap.bid.line"].sudo().search_count([("item_id", "in", self.ids)]):
+            raise UserError(
+                _("A tender item used by a bid cannot be deleted.")
+            )
 
     @api.depends("quantity", "offer_unit_price", "authority_unit_price")
     def _compute_subtotals(self):

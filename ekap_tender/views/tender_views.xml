@@ -102,6 +102,7 @@
                             <field name="bid_deadline"/>
                             <field name="announcement_date"/>
                             <field name="qa_date"/>
+                            <field name="rate_date"/>
                             <field name="user_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>

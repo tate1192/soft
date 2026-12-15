@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_round
 
 from .calculation import (
     check_abnormally_low,
@@ -48,6 +49,8 @@ class EkapBid(models.Model):
 
     authority_total = fields.Monetary(compute="_compute_totals", string="Authority Amount", store=True)
     bid_total = fields.Monetary(compute="_compute_totals", string="Bid Amount", store=True)
+    vat_amount = fields.Monetary(compute="_compute_vat", string="VAT Amount")
+    total_with_vat = fields.Monetary(compute="_compute_vat", string="Total with VAT")
 
     abnormally_low = fields.Boolean(
         compute="_compute_controls", string="Abnormally Low Bid", store=True
@@ -58,7 +61,7 @@ class EkapBid(models.Model):
         help="A bid below the limit value does not count as submitted before the "
         "explanation file is ready.",
     )
-    labor_warning = fields.Char(compute="_compute_controls", string="Labour Check", store=True)
+    labor_warning = fields.Char(compute="_compute_controls", string="Labour Check")
 
     provisional_security = fields.Monetary(compute="_compute_securities", string="Provisional Security")
     final_security = fields.Monetary(compute="_compute_securities", string="Final Security")
@@ -89,6 +92,33 @@ class EkapBid(models.Model):
         "CHECK(bid_total >= 0)",
         "The bid amount cannot be negative.",
     )
+    _discount_rate_range = models.Constraint(
+        "CHECK(bulk_discount_rate >= 0 AND bulk_discount_rate <= 100)",
+        "The discount rate must be between 0 and 100.",
+    )
+
+    @api.constrains("company_id", "tender_id")
+    def _check_tender_company(self):
+        for bid in self:
+            if bid.tender_id and bid.company_id != bid.tender_id.company_id:
+                raise ValidationError(
+                    _("The bid must belong to the same company as the tender.")
+                )
+
+    @api.constrains("bulk_discount_rate")
+    def _check_discount_rate(self):
+        for bid in self:
+            if not 0.0 <= bid.bulk_discount_rate <= 100.0:
+                raise ValidationError(
+                    _("The discount rate must be between 0 and 100.")
+                )
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_submitted(self):
+        if any(bid.state in ("submitted", "won", "lost") for bid in self):
+            raise UserError(
+                _("A submitted or concluded bid cannot be deleted.")
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -97,22 +127,59 @@ class EkapBid(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("ekap.bid") or "/"
         return super().create(vals_list)
 
+    def _get_rate_date(self):
+        self.ensure_one()
+        if self.tender_id:
+            return self.tender_id._get_rate_date()
+        return fields.Date.context_today(self)
+
     @api.depends("line_ids.price_subtotal", "line_ids.item_id.authority_amount")
     def _compute_totals(self):
         for bid in self:
             bid.bid_total = sum(bid.line_ids.mapped("price_subtotal"))
             bid.authority_total = sum(bid.line_ids.mapped("item_id.authority_amount"))
 
-    def _rates(self, codes):
-        """Read the parameters valid today, once per code."""
+    @api.depends(
+        "bid_total",
+        "company_id",
+        "tender_id.rate_date",
+        "tender_id.bid_deadline",
+        "tender_id.announcement_date",
+    )
+    def _compute_vat(self):
         Params = self.env["ekap.parameter"]
-        return {code: Params.get_value(code, company=self.company_id) for code in codes}
+        for bid in self:
+            rate = Params.get_value_or_false(
+                "VAT", date=bid._get_rate_date(), company=bid.company_id
+            )
+            if not bid.bid_total or rate is False:
+                bid.vat_amount = 0.0
+                bid.total_with_vat = bid.bid_total
+                continue
+            bid.vat_amount = bid.bid_total * rate
+            bid.total_with_vat = bid.bid_total + bid.vat_amount
+
+    def _rates(self, codes):
+        """Read the parameters valid on the tender's rate date, once per code."""
+        Params = self.env["ekap.parameter"]
+        date = self._get_rate_date()
+        return {
+            code: Params.get_value(code, date=date, company=self.company_id)
+            for code in codes
+        }
+
+    @api.model
+    def _is_monthly_uom(self, uom):
+        name = (uom.name or "").lower().replace("i̇", "i").replace("ı", "i")
+        return name.startswith(("ay", "month")) or "adam/ay" in name or "person-month" in name
 
     @api.depends(
         "bid_total",
         "limit_value",
         "tender_type",
+        "personnel_based",
         "line_ids.offer_unit_price",
+        "line_ids.item_id.uom_id",
         "tender_id.reject_without_explanation",
         "tender_id.labor_calc_id.minimum_unit_cost",
     )
@@ -138,15 +205,17 @@ class EkapBid(models.Model):
                 else:
                     items = bid.line_ids.filtered(lambda l: l.item_id.uom_id)
                     monthly_items = items.filtered(
-                        lambda l: (l.item_id.uom_id.name or "").lower().startswith(
-                            ("ay", "month")
-                        )
+                        lambda l: self._is_monthly_uom(l.item_id.uom_id)
                     )
-                    to_check = monthly_items or bid.line_ids
+                    if not monthly_items:
+                        bid.labor_warning = _(
+                            "No monthly (person-month) work item was found; the labour "
+                            "minimum could not be checked."
+                        )
+                        continue
                     minimum = labor.minimum_unit_cost
-                    below = to_check.filtered(
-                        lambda l, minimum=minimum: l.offer_unit_price
-                        and l.offer_unit_price < minimum
+                    below = monthly_items.filtered(
+                        lambda l, minimum=minimum: l.offer_unit_price < minimum
                     )
                     if below:
                         bid.labor_warning = _(
@@ -156,7 +225,16 @@ class EkapBid(models.Model):
                             minimum="%.2f" % labor.minimum_unit_cost,
                         )
 
-    @api.depends("bid_total", "tender_type", "limit_value", "approximate_cost")
+    @api.depends(
+        "bid_total",
+        "tender_type",
+        "limit_value",
+        "approximate_cost",
+        "company_id",
+        "tender_id.rate_date",
+        "tender_id.bid_deadline",
+        "tender_id.announcement_date",
+    )
     def _compute_securities(self):
         Params = self.env["ekap.parameter"]
         for bid in self:
@@ -173,8 +251,9 @@ class EkapBid(models.Model):
             )
             if works_below_limit:
                 codes.append("FINAL_SECURITY_BELOW_LIMIT")
+            date = bid._get_rate_date()
             rates = {
-                code: Params.get_value_or_false(code, company=bid.company_id)
+                code: Params.get_value_or_false(code, date=date, company=bid.company_id)
                 for code in codes
             }
             missing = [code for code, value in rates.items() if value is False]
@@ -195,7 +274,13 @@ class EkapBid(models.Model):
             bid.final_security = result["final_security"]
             bid.final_security_basis = result["final_basis"]
 
-    @api.depends("bid_total")
+    @api.depends(
+        "bid_total",
+        "company_id",
+        "tender_id.rate_date",
+        "tender_id.bid_deadline",
+        "tender_id.announcement_date",
+    )
     def _compute_stamp_duty(self):
         Params = self.env["ekap.parameter"]
         for bid in self:
@@ -203,11 +288,12 @@ class EkapBid(models.Model):
                 bid.award_stamp_duty = bid.contract_stamp_duty = 0.0
                 bid.tax_warning = False
                 continue
+            date = bid._get_rate_date()
             award_rate = Params.get_value_or_false(
-                "STAMP_DUTY_AWARD", company=bid.company_id
+                "STAMP_DUTY_AWARD", date=date, company=bid.company_id
             )
             contract_rate = Params.get_value_or_false(
-                "STAMP_DUTY_CONTRACT", company=bid.company_id
+                "STAMP_DUTY_CONTRACT", date=date, company=bid.company_id
             )
             missing = [
                 code
@@ -254,16 +340,25 @@ class EkapBid(models.Model):
     def action_apply_discount(self):
         """Rewrite every unit price as the public one minus the discount."""
         for bid in self:
+            if not 0.0 <= bid.bulk_discount_rate <= 100.0:
+                raise UserError(_("The discount rate must be between 0 and 100."))
+            rounding = bid.currency_id.rounding
             for line in bid.line_ids:
                 if line.item_id.authority_unit_price:
-                    line.offer_unit_price = line.item_id.authority_unit_price * (
-                        1.0 - bid.bulk_discount_rate / 100.0
+                    line.offer_unit_price = float_round(
+                        line.item_id.authority_unit_price
+                        * (1.0 - bid.bulk_discount_rate / 100.0),
+                        precision_rounding=rounding,
                     )
         return True
 
     def action_copy_prices_to_tender(self):
         """Write the offer prices back on the tender items (the printed schedule)."""
         for bid in self:
+            if bid.state not in ("draft", "ready"):
+                raise UserError(
+                    _("Offer prices can only be copied from a bid in preparation.")
+                )
             for line in bid.line_ids:
                 line.item_id.offer_unit_price = line.offer_unit_price
         return True
@@ -281,6 +376,7 @@ class EkapBid(models.Model):
             "FINAL_SECURITY",
             "STAMP_DUTY_AWARD",
             "STAMP_DUTY_CONTRACT",
+            "VAT",
         ]
         if (
             self.tender_type == "works"
@@ -291,15 +387,22 @@ class EkapBid(models.Model):
         ):
             codes.append("FINAL_SECURITY_BELOW_LIMIT")
         Params = self.env["ekap.parameter"]
+        date = self._get_rate_date()
         for code in codes:
-            Params.get_value(code, company=self.company_id)
+            Params.get_value(code, date=date, company=self.company_id)
 
     def action_submit(self):
         """Mark the bid as submitted — the submission itself happens on EKAP."""
         for bid in self:
+            if bid.state not in ("draft", "ready"):
+                raise UserError(
+                    _("Only a bid in preparation can be marked as submitted.")
+                )
             bid._check_required_parameters()
             if not bid.line_ids:
                 raise UserError(_("A bid cannot be marked as submitted before its items exist."))
+            if not bid.bid_total:
+                raise UserError(_("A bid with a zero total cannot be marked as submitted."))
             if bid.abnormally_low and bid.tender_id.reject_without_explanation:
                 raise UserError(
                     _(
@@ -315,10 +418,14 @@ class EkapBid(models.Model):
                     )
                 )
             bid.write({"state": "submitted", "submitted_on": fields.Datetime.now()})
+            if bid.tender_id.state in ("draft", "following", "in_preparation"):
+                bid.tender_id.write({"state": "submitted"})
         return True
 
     def action_won(self):
         for bid in self:
+            if bid.state != "submitted":
+                raise UserError(_("Only a submitted bid can be marked as won."))
             bid.write({"state": "won"})
             vals = {"state": "won"}
             # The winner of our own award is known: fill it in, but never
@@ -330,6 +437,8 @@ class EkapBid(models.Model):
 
     def action_lost(self):
         for bid in self:
+            if bid.state != "submitted":
+                raise UserError(_("Only a submitted bid can be marked as lost."))
             bid.write({"state": "lost"})
             # A lost bid does not make the tender lost while another bid of
             # the same tender has won.
@@ -341,10 +450,25 @@ class EkapBid(models.Model):
         return True
 
     def action_cancel(self):
+        for bid in self:
+            if bid.state in ("won", "lost", "cancelled"):
+                raise UserError(_("A concluded bid cannot be cancelled."))
         self.write({"state": "cancelled"})
 
     def action_reset_draft(self):
-        self.write({"state": "draft"})
+        for bid in self:
+            if bid.state == "draft":
+                raise UserError(_("The bid is already in draft."))
+            bid.write({"state": "draft", "submitted_on": False, "ekey_sent": False})
+            if (
+                bid.tender_id.state == "submitted"
+                and not bid.tender_id.bid_ids.filtered(
+                    lambda other: other.id != bid.id
+                    and other.state in ("submitted", "won")
+                )
+            ):
+                bid.tender_id.write({"state": "in_preparation"})
+        return True
 
 
 class EkapBidLine(models.Model):
@@ -355,7 +479,9 @@ class EkapBidLine(models.Model):
     _order = "bid_id, id"
 
     bid_id = fields.Many2one("ekap.bid", required=True, ondelete="cascade", index=True)
-    item_id = fields.Many2one("ekap.tender.item", required=True, ondelete="cascade", string="Work Item")
+    item_id = fields.Many2one(
+        "ekap.tender.item", required=True, ondelete="restrict", string="Work Item"
+    )
     name = fields.Char(related="item_id.name", string="Description")
     item_no = fields.Char(related="item_id.item_no", string="Item No")
     uom_id = fields.Many2one(related="item_id.uom_id", string="Unit")
@@ -366,6 +492,23 @@ class EkapBidLine(models.Model):
     currency_id = fields.Many2one(related="bid_id.currency_id", string="Currency")
     company_id = fields.Many2one(related="bid_id.company_id", store=True, index=True)
     note = fields.Char()
+
+    _offer_price_non_negative = models.Constraint(
+        "CHECK(offer_unit_price >= 0)",
+        "The offer unit price cannot be negative.",
+    )
+    _quantity_non_negative = models.Constraint(
+        "CHECK(quantity >= 0)",
+        "The quantity cannot be negative.",
+    )
+
+    @api.constrains("item_id", "bid_id")
+    def _check_item_belongs_to_bid_tender(self):
+        for line in self:
+            if line.item_id and line.bid_id and line.item_id.tender_id != line.bid_id.tender_id:
+                raise ValidationError(
+                    _("The bid line must use a work item of the same tender.")
+                )
 
     @api.depends("quantity", "offer_unit_price")
     def _compute_subtotal(self):

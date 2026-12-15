@@ -5,13 +5,17 @@
         <field name="model">ekap.limit.value.wizard</field>
         <field name="arch" type="xml">
             <form string="Limit Value Calculation">
+                <div class="alert alert-warning" role="alert" invisible="tender_type in ('works', 'services')">
+                    Goods and consultancy tenders have no limit value formula; the limit value
+                    cannot be computed here.
+                </div>
                 <group>
                     <field name="tender_id" readonly="1"/>
                     <field name="tender_type" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <field name="approximate_cost"/>
-                    <field name="n_coefficient" invisible="tender_type == 'services'"/>
+                    <field name="n_coefficient" invisible="tender_type != 'works'"/>
                     <field name="r_coefficient" invisible="tender_type != 'services'"/>
                 </group>
                 <group string="Bids Given in the Tender">
@@ -22,7 +26,8 @@
                 </group>
                 <field name="limit_value" invisible="1"/>
                 <footer>
-                    <button name="action_apply" type="object" string="Write the Limit Value on the Tender" class="btn-primary"/>
+                    <button name="action_apply" type="object" string="Write the Limit Value on the Tender"
+                            class="btn-primary" invisible="tender_type not in ('works', 'services')"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                     <em class="text-muted ms-3">The calculation follows Public Procurement General
                         Communiqué (KGT) 45.1.1 (works) / 79.1.2 (services); the N and R

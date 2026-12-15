@@ -36,8 +36,8 @@ def labor_cost(
     """Return the labour floor of one worker-month and its breakdown.
 
     :param rates: mapping code → value, as returned by
-        ``ekap.labor.calc._rates()``; the codes are the ones documented in the
-        report (ISVEREN_SGK_*, ISCI_*, MEAL_RATE, CONTRACT_OVERHEAD).
+        ``ekap.labor.calc._rates()``; the codes are EMPLOYER_SS_REDUCED,
+        EMPLOYER_SS_FULL, EMPLOYER_UNEMPLOYMENT, MEAL_RATE and CONTRACT_OVERHEAD.
     :return: dict with the components, the month total per worker, the grand total
         and the hourly equivalent (used by the service price schedules).
     """
@@ -48,6 +48,16 @@ def labor_cost(
     month_count = int(month_count or 0)
     if worker_count <= 0 or month_count <= 0:
         raise LaborCalculationError("The worker count and the duration (months) must be at least 1.")
+    monthly_working_hours = int(monthly_working_hours or 0)
+    if monthly_working_hours <= 0:
+        raise LaborCalculationError("The monthly working hours must be positive.")
+    if (
+        float(transport_monthly or 0.0) < 0
+        or float(clothing_yearly or 0.0) < 0
+        or float(overtime_hours_monthly or 0.0) < 0
+        or float(overtime_coefficient or 0.0) < 0
+    ):
+        raise LaborCalculationError("Extra labour cost inputs cannot be negative.")
 
     employer_rate = rates["EMPLOYER_SS_REDUCED" if employer_ss_reduction else "EMPLOYER_SS_FULL"]
     employer_rate += rates["EMPLOYER_UNEMPLOYMENT"]

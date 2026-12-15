@@ -59,6 +59,8 @@
                         <group>
                             <field name="authority_total"/>
                             <field name="bid_total"/>
+                            <field name="vat_amount"/>
+                            <field name="total_with_vat"/>
                             <field name="limit_value"/>
                             <field name="approximate_cost"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -91,7 +93,8 @@
                                 </list>
                             </field>
                             <button name="action_copy_prices_to_tender" type="object"
-                                    string="Write the prices on the tender" class="btn-secondary mt-2"/>
+                                    string="Write the prices on the tender" class="btn-secondary mt-2"
+                                    invisible="state not in ('draft', 'ready')"/>
                         </page>
                         <page string="Notes" name="notes">
                             <field name="note"/>
