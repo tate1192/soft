@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:36+0000\n"
-"PO-Revision-Date: 2026-12-15 15:36+0000\n"
+"POT-Creation-Date: 2026-12-17 19:42+0000\n"
+"PO-Revision-Date: 2026-12-17 19:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -54,6 +54,19 @@ msgid ""
 "(a contract signed above the estimate). 0 means the figure could not be "
 "computed because one of the two amounts is not entered: the module does not "
 "guess, and the authority history says how many results a mean is based on."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__is_lost
+msgid ""
+"1 when the tender is lost, 0 otherwise; a pivot/graph measure for loss "
+"counts."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__is_won
+msgid ""
+"1 when the tender is won, 0 otherwise; a pivot/graph measure for win counts."
 msgstr ""
 
 #. module: ekap_tender
@@ -179,6 +192,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
 msgid "A concluded tender cannot be cancelled."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A sale order can only be created for a won tender."
 msgstr ""
 
 #. module: ekap_tender
@@ -614,7 +633,7 @@ msgid "Contract and overhead rate (in the labour calculation)"
 msgstr ""
 
 #. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__contracting_authority
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__partner_id
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Contracting Authority"
 msgstr ""
@@ -627,6 +646,11 @@ msgstr ""
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
 msgid "Create Bid"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
+msgid "Create Sale Order"
 msgstr ""
 
 #. module: ekap_tender
@@ -688,6 +712,12 @@ msgid "Date To"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__result_date
+msgid ""
+"Date of the result notice; the monthly and yearly analysis groups on it."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__rate_date
 msgid ""
 "Date on which the parameter rates (coefficients, securities, taxes) are "
@@ -737,7 +767,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__display_name
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__display_name
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender_item__display_name
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__disqualified
+msgid "Disqualified"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__document
+msgid "Document / Qualification"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Document / Qualification Loss"
 msgstr ""
 
 #. module: ekap_tender
@@ -756,8 +802,24 @@ msgid "Duration (Months)"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__ekap_tender_id
+msgid "EKAP Tender"
+msgstr ""
+
+#. module: ekap_tender
+#: model:product.template,name:ekap_tender.product_ekap_tender_award_product_template
+msgid "EKAP Tender Award"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__submission_method__ekap_client
 msgid "EKAP client + e-signature"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "EKAP tender %(reference)s — %(authority)s"
 msgstr ""
 
 #. module: ekap_tender
@@ -796,6 +858,19 @@ msgstr ""
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
+msgid ""
+"Enter the contract price or the winning bid before creating the sale order."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Enter the contracting authority before creating the sale order."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
 msgid "Enter the contracting authority to see its history."
 msgstr ""
 
@@ -821,6 +896,13 @@ msgstr ""
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_labor_calc_form
 msgid "Extra Items"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_tender_analysis
+msgid ""
+"Fill the award result of concluded tenders (winner, winning bid, our rank,\n"
+"               loss reason); the pivot and graph then show who wins, by how much and why."
 msgstr ""
 
 #. module: ekap_tender
@@ -872,6 +954,16 @@ msgstr ""
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__activity_type_icon
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__price_gap
+msgid "Gap to Winning Bid"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__price_gap_percent
+msgid "Gap to Winning Bid (%)"
 msgstr ""
 
 #. module: ekap_tender
@@ -929,6 +1021,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender_item__id
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__id
 msgid "ID"
 msgstr ""
 
@@ -1148,10 +1241,28 @@ msgid "Limit value computed and written on the tender: %s"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__loss_reason
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Loss Reason"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__is_lost
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__lost
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__state__lost
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
 msgid "Lost"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__price
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Lost on Price"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Lost on Technical Score"
 msgstr ""
 
 #. module: ekap_tender
@@ -1456,7 +1567,20 @@ msgstr ""
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_analysis_line__line_type__other
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__other
 msgid "Other"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__our_rank
+msgid "Our Rank"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_our_rank_non_negative
+msgid "Our rank cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
@@ -1583,6 +1707,12 @@ msgid "R coefficient"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__our_rank
+msgid ""
+"Rank of our best bid in the result notice; 0 means unknown or not ranked."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__rate_date
 msgid "Rate Date"
 msgstr ""
@@ -1598,6 +1728,11 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__ready
 msgid "Ready"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_tender_analysis
+msgid "Record tender results to analyse them"
 msgstr ""
 
 #. module: ekap_tender
@@ -1636,6 +1771,16 @@ msgid "Result"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__result_date
+msgid "Result Date"
+msgstr ""
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Result Month"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__check_status__risk
 msgid "Risk"
 msgstr ""
@@ -1645,6 +1790,30 @@ msgstr ""
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__message_has_sms_error
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__message_has_sms_error
 msgid "SMS Delivery error"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Sale Order"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_count
+msgid "Sale Order Count"
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_ids
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
+msgid "Sale Orders"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model,name:ekap_tender.model_sale_order
+msgid "Sales Order"
 msgstr ""
 
 #. module: ekap_tender
@@ -1732,6 +1901,11 @@ msgid "Single Valid Bid"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_amount
+msgid "Sold Amount"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_rate__source
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__source
 msgid "Source"
@@ -1816,6 +1990,11 @@ msgid "Tax Check"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__technical
+msgid "Technical Score"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_limit_value_wizard__tender_id
@@ -1837,7 +2016,11 @@ msgid "Tender / Bid"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.actions.act_window,name:ekap_tender.action_ekap_tender_analysis
 #: model:ir.model,name:ekap_tender.model_ekap_analysis
+#: model:ir.ui.menu,name:ekap_tender.menu_ekap_tender_analysis
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_graph
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_pivot
 msgid "Tender Analysis"
 msgstr ""
 
@@ -1854,6 +2037,11 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model,name:ekap_tender.model_ekap_bid_line
 msgid "Tender Bid Item"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__cancelled
+msgid "Tender Cancelled"
 msgstr ""
 
 #. module: ekap_tender
@@ -1916,6 +2104,11 @@ msgid ""
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_sale_order__ekap_tender_id
+msgid "Tender this sale order was created from (tenders awarded to us)."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.actions.act_window,name:ekap_tender.action_ekap_tender
 #: model:ir.ui.menu,name:ekap_tender.menu_ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_list
@@ -1942,6 +2135,13 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_approximate_cost_non_negative
 msgid "The approximate cost cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__partner_id
+msgid ""
+"The authority (customer) the tender is opened by; the sale order of a won "
+"tender is created for this partner."
 msgstr ""
 
 #. module: ekap_tender
@@ -2152,6 +2352,20 @@ msgid "The valid bid count cannot be negative."
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__winning_bid_amount
+msgid ""
+"The winner's bid amount from the result notice. The contract price can "
+"differ because of variations or corrections."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_winning_bid_non_negative
+msgid "The winning bid cannot be negative."
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_worker_count_positive
 msgid "The worker count must be at least 1."
 msgstr ""
@@ -2164,6 +2378,12 @@ msgid ""
 "                            desktop application with the e-signature of the authorised\n"
 "                            signatory, and the e-key is sent to EKAP before the bid\n"
 "                            opening time."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "This tender already has a sale order."
 msgstr ""
 
 #. module: ekap_tender
@@ -2186,6 +2406,11 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__total_without_profit
 msgid "Total Without Profit"
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__sale_order_amount
+msgid "Total amount of the sale orders created from this tender."
 msgstr ""
 
 #. module: ekap_tender
@@ -2334,11 +2559,30 @@ msgid ""
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__loss_reason
+msgid "Why this tender was lost; used to group the learning history."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__winning_bid_amount
+msgid "Winning Bid"
+msgstr ""
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__winning_firm
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Winning Firm"
 msgstr ""
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__price_gap
+msgid ""
+"Winning bid minus our best submitted bid. Positive means our offer was lower"
+" than the winner's; negative means our offer was higher."
+msgstr ""
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__is_won
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__won
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__state__won
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
@@ -2394,6 +2638,12 @@ msgstr ""
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_labor_rate__source
 msgid "e.g. Minimum Wage Fixing Commission decision / Official Gazette."
+msgstr ""
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "ekap_tender_id"
 msgstr ""
 
 #. module: ekap_tender

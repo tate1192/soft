@@ -20,10 +20,13 @@ class TestTenderFlow(TransactionCase):
                 "source": "Test decision",
             }
         )
+        cls.authority = cls.env["res.partner"].create(
+            {"name": "Test Municipality", "is_company": True}
+        )
         cls.tender = cls.Tender.create(
             {
                 "tender_no": "2026/123456",
-                "contracting_authority": "Test Municipality",
+                "partner_id": cls.authority.id,
                 "tender_type": "services",
                 "personnel_based": True,
                 "approximate_cost": 1_000_000,

@@ -16,11 +16,14 @@ class TestReviewFixes(TransactionCase):
                 "source": "Test decision",
             }
         )
+        cls.authority = cls.env["res.partner"].create(
+            {"name": "Test Municipality", "is_company": True}
+        )
 
     def _tender(self, **vals):
         defaults = {
             "tender_no": "2026/900001",
-            "contracting_authority": "Test Municipality",
+            "partner_id": self.authority.id,
             "tender_type": "services",
             "approximate_cost": 1_000_000,
             "limit_value": 900_000,
@@ -321,7 +324,7 @@ class TestReviewFixes(TransactionCase):
             valid_bid_count=1,
         )
         history = self.env["ekap.tender"]._authority_history(
-            "Test Municipality",
+            self.authority,
             "services",
             company_id=company.id,
         )

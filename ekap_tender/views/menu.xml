@@ -6,6 +6,8 @@
               action="action_ekap_tender" sequence="10"/>
     <menuitem id="menu_ekap_bid" name="Bids" parent="menu_ekap_root"
               action="action_ekap_bid" sequence="20"/>
+    <menuitem id="menu_ekap_tender_analysis" name="Tender Analysis" parent="menu_ekap_root"
+              action="action_ekap_tender_analysis" sequence="30"/>
 
     <menuitem id="menu_ekap_configuration" name="Configuration" parent="menu_ekap_root" sequence="90"/>
     <menuitem id="menu_ekap_analysis" name="Analyses" parent="menu_ekap_configuration"

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:36+0000\n"
-"PO-Revision-Date: 2026-12-15 15:36+0000\n"
+"POT-Creation-Date: 2026-12-17 19:42+0000\n"
+"PO-Revision-Date: 2026-12-17 19:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -30,14 +30,21 @@ msgstr "%(rate)s · %(workers)s işçi · %(months)s ay"
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
-msgid "%(used)s of %(considered)s recorded results · mean discount %(discount)s"
-msgstr "%(considered)s kayıtlı sonuçtan %(used)s tanesi · ortalama indirim %(discount)s"
+msgid ""
+"%(used)s of %(considered)s recorded results · mean discount %(discount)s"
+msgstr ""
+"%(considered)s kayıtlı sonuçtan %(used)s tanesi · ortalama indirim "
+"%(discount)s"
 
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
-msgid "%(used)s of %(considered)s recorded results · mean discount %(discount)s · mean %(bid)s valid bids"
-msgstr "%(considered)s kayıtlı sonuçtan %(used)s tanesi · ortalama indirim %(discount)s · ortalama %(bid)s geçerli teklif"
+msgid ""
+"%(used)s of %(considered)s recorded results · mean discount %(discount)s · "
+"mean %(bid)s valid bids"
+msgstr ""
+"%(considered)s kayıtlı sonuçtan %(used)s tanesi · ortalama indirim "
+"%(discount)s · ortalama %(bid)s geçerli teklif"
 
 #. module: ekap_tender
 #: model:ir.actions.report,print_report_name:ekap_tender.action_report_ekap_bid_schedule
@@ -46,13 +53,47 @@ msgstr "'Teklif Cetveli - %s' % (object.name)"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__discount_rate
-msgid "(Approximate cost − contract price) / approximate cost. It can be negative (a contract signed above the estimate). 0 means the figure could not be computed because one of the two amounts is not entered: the module does not guess, and the authority history says how many results a mean is based on."
-msgstr "(Yaklaşık maliyet − sözleşme bedeli) / yaklaşık maliyet. Negatif olabilir (yaklaşık maliyetin üstünde imzalanan sözleşme). 0 ise iki tutardan biri girilmediği için hesaplanamadı: modül tahmin etmez; ortalamanın kaç sonuca dayandığını idare geçmişi söyler."
+msgid ""
+"(Approximate cost − contract price) / approximate cost. It can be negative "
+"(a contract signed above the estimate). 0 means the figure could not be "
+"computed because one of the two amounts is not entered: the module does not "
+"guess, and the authority history says how many results a mean is based on."
+msgstr ""
+"(Yaklaşık maliyet − sözleşme bedeli) / yaklaşık maliyet. Negatif olabilir "
+"(yaklaşık maliyetin üstünde imzalanan sözleşme). 0 ise iki tutardan biri "
+"girilmediği için hesaplanamadı: modül tahmin etmez; ortalamanın kaç sonuca "
+"dayandığını idare geçmişi söyler."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__is_lost
+msgid ""
+"1 when the tender is lost, 0 otherwise; a pivot/graph measure for loss "
+"counts."
+msgstr ""
+"İhale kaybedildiyse 1, değilse 0; kayıp sayıları için pivot/grafik ölçüsü."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__is_won
+msgid ""
+"1 when the tender is won, 0 otherwise; a pivot/graph measure for win counts."
+msgstr ""
+"İhale kazanıldıysa 1, değilse 0; kazanç sayıları için pivot/grafik ölçüsü."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__employer_ss_reduction
 msgid "5-Point Reduction"
 msgstr "5 Puanlık İndirim"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
+msgid ""
+"<em class=\"text-muted ms-3\">The calculation follows Public Procurement General\n"
+"                        Communiqué (KGT) 45.1.1 (works) / 79.1.2 (services); the N and R\n"
+"                        coefficients are read from the parameter table.</em>"
+msgstr ""
+"<em class=\"text-muted ms-3\">Hesaplama Kamu İhale Genel Tebliği (KGT) "
+"45.1.1 (yapım işleri) / 79.1.2 (hizmet alımı) hükümlerine göre yapılır; N ve"
+" R katsayıları parametre tablosundan okunur.</em>"
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_kanban
@@ -131,8 +172,19 @@ msgstr "<strong>İhale:</strong>"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__explanation_ready
-msgid "A bid below the limit value does not count as submitted before the explanation file is ready."
-msgstr "Sınır değerin altındaki teklifler için açıklama dosyası hazırlanmadan teklif verilmiş sayılmaz."
+msgid ""
+"A bid below the limit value does not count as submitted before the "
+"explanation file is ready."
+msgstr ""
+"Sınır değerin altındaki teklifler için açıklama dosyası hazırlanmadan teklif"
+" verilmiş sayılmaz."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A bid cannot be created for a concluded or cancelled tender."
+msgstr ""
+"Sonuçlandırılmış veya iptal edilmiş bir ihale için teklif oluşturulamaz."
 
 #. module: ekap_tender
 #. odoo-python
@@ -142,9 +194,60 @@ msgstr "Teklif kalemleri oluşturulmadan teklif verildi işaretlenemez."
 
 #. module: ekap_tender
 #. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "A bid with a zero total cannot be marked as submitted."
+msgstr "Toplam tutarı sıfır olan teklif gönderildi olarak işaretlenemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "A concluded bid cannot be cancelled."
+msgstr "Sonuçlandırılmış bir teklif iptal edilemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A concluded tender cannot be cancelled."
+msgstr "Sonuçlandırılmış bir ihale iptal edilemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A sale order can only be created for a won tender."
+msgstr "Satış siparişi yalnızca kazanılmış ihale için oluşturulabilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/labor.py:0
+msgid ""
+"A second minimum wage period exists over the same dates. Update the existing"
+" record or narrow the date range."
+msgstr ""
+"Aynı tarihleri kapsayan ikinci bir asgari ücret dönemi mevcut. Mevcut kaydı "
+"güncelleyin veya tarih aralığını daraltın."
+
+#. module: ekap_tender
+#. odoo-python
 #: code:addons/ekap_tender/models/parameter.py:0
-msgid "A second value exists for this code over the same period: %s. Update the existing record or narrow the date range."
-msgstr "Bu kod için aynı tarih aralığında ikinci bir değer var: %s. Var olan kaydı güncelleyin ya da tarih aralığını daraltın."
+msgid ""
+"A second value exists for this code over the same period: %s. Update the "
+"existing record or narrow the date range."
+msgstr ""
+"Bu kod için aynı tarih aralığında ikinci bir değer var: %s. Var olan kaydı "
+"güncelleyin ya da tarih aralığını daraltın."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A submitted or concluded bid cannot be deleted."
+msgstr "Gönderilmiş veya sonuçlandırılmış bir teklif silinemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "A tender item used by a bid cannot be deleted."
+msgstr "Bir teklifte kullanılan ihale kalemi silinemez."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__abnormally_low
@@ -370,6 +473,14 @@ msgid "Bid Total"
 msgstr "Teklif Toplamı"
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Bid preparation can only start from draft or following."
+msgstr ""
+"Teklif hazırlığı yalnızca taslak veya takip aşamasındaki ihalede "
+"başlatılabilir."
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
 msgid "Bid total"
@@ -393,8 +504,12 @@ msgstr "İhaleye Verilen Teklifler"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__bulk_discount_rate
-msgid "Bulk discount applied to the public unit prices. The 'Apply discount' button rewrites the offer unit price of every line."
-msgstr "Kamu birim fiyatlarına uygulanacak toplu indirim. 'İndirimi uygula' butonu bütün kalemlerin teklif birim fiyatını yeniden yazar."
+msgid ""
+"Bulk discount applied to the public unit prices. The 'Apply discount' button"
+" rewrites the offer unit price of every line."
+msgstr ""
+"Kamu birim fiyatlarına uygulanacak toplu indirim. 'İndirimi uygula' butonu "
+"bütün kalemlerin teklif birim fiyatını yeniden yazar."
 
 #. module: ekap_tender
 #. odoo-python
@@ -498,8 +613,16 @@ msgstr "Yapım İşi"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__n_coefficient
-msgid "Construction works limit value coefficient (KGT 45.1.1.1): 1.00 for superstructure, electrical, mechanical installation and telecommunication works and their completion/repair; 1.20 for other works. The tender documents may state another value."
-msgstr "Yapım işleri sınır değer katsayısı (KGT 45.1.1.1): üstyapı, elektrik, mekanik tesisat, telekomünikasyon ve bunların tamamlama/onarım işlerinde 1,00; diğer yapım işlerinde 1,20. İhale dokümanında farklı değer yazılabilir."
+msgid ""
+"Construction works limit value coefficient (KGT 45.1.1.1): 1.00 for "
+"superstructure, electrical, mechanical installation and telecommunication "
+"works and their completion/repair; 1.20 for other works. The tender "
+"documents may state another value."
+msgstr ""
+"Yapım işleri sınır değer katsayısı (KGT 45.1.1.1): üstyapı, elektrik, "
+"mekanik tesisat, telekomünikasyon ve bunların tamamlama/onarım işlerinde "
+"1,00; diğer yapım işlerinde 1,20. İhale dokümanında farklı değer "
+"yazılabilir."
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__works_n_other
@@ -508,7 +631,8 @@ msgstr "Yapım işleri sınır değer katsayısı (diğer işler)"
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__works_n_superstructure
-msgid "Construction works limit value coefficient (superstructure/installations)"
+msgid ""
+"Construction works limit value coefficient (superstructure/installations)"
 msgstr "Yapım işleri sınır değer katsayısı (üstyapı/tesisat)"
 
 #. module: ekap_tender
@@ -537,7 +661,7 @@ msgid "Contract and overhead rate (in the labour calculation)"
 msgstr "Sözleşme ve genel gider oranı (işçilik hesabında)"
 
 #. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__contracting_authority
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__partner_id
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Contracting Authority"
 msgstr "İdare"
@@ -551,6 +675,11 @@ msgstr "Maliyet ve Kontroller"
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
 msgid "Create Bid"
 msgstr "Teklif Oluştur"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
+msgid "Create Sale Order"
+msgstr "Satış Siparişi Oluştur"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis__create_uid
@@ -611,6 +740,23 @@ msgid "Date To"
 msgstr "Bitiş Tarihi"
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__result_date
+msgid ""
+"Date of the result notice; the monthly and yearly analysis groups on it."
+msgstr "Sonuç ilanının tarihi; aylık ve yıllık analiz buna göre gruplanır."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__rate_date
+msgid ""
+"Date on which the parameter rates (coefficients, securities, taxes) are "
+"read. Left empty, the bid deadline (then the announcement date, then today) "
+"is used."
+msgstr ""
+"Parametre oranlarının (katsayılar, teminatlar, vergiler) okunacağı tarih. "
+"Boş bırakılırsa teklif son tarihi (ardından ilan tarihi, ardından bugün) "
+"kullanılır."
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Deadline Approaching"
 msgstr "İhalesi Yaklaşan"
@@ -652,8 +798,24 @@ msgstr "İndirim Oranı (%)"
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__display_name
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__display_name
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender_item__display_name
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__display_name
 msgid "Display Name"
 msgstr "Görünen Ad"
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__disqualified
+msgid "Disqualified"
+msgstr "Diskalifiye Edildi"
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__document
+msgid "Document / Qualification"
+msgstr "Belge / Yeterlilik"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Document / Qualification Loss"
+msgstr "Belge / Yeterlilik Kaybı"
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
@@ -671,9 +833,25 @@ msgid "Duration (Months)"
 msgstr "Süre (Ay)"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__ekap_tender_id
+msgid "EKAP Tender"
+msgstr "EKAP İhalesi"
+
+#. module: ekap_tender
+#: model:product.template,name:ekap_tender.product_ekap_tender_award_product_template
+msgid "EKAP Tender Award"
+msgstr "EKAP İhale Bedeli"
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__submission_method__ekap_client
 msgid "EKAP client + e-signature"
 msgstr "EKAP istemcisi + e-imza"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "EKAP tender %(reference)s — %(authority)s"
+msgstr "EKAP ihalesi %(reference)s — %(authority)s"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__employer_social_security
@@ -703,8 +881,27 @@ msgstr "En az bir teklif tutarı girin."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_limit_value_wizard__bid_text
-msgid "Enter the bids of the tender, one amount per line. Local notation (12.345,67) and dotted notation (12345.67) are both accepted."
-msgstr "İhaleye verilen teklifleri her satıra bir tutar olacak şekilde girin. Türkçe biçim (12.345,67) ve noktalı biçim (12345.67) kabul edilir."
+msgid ""
+"Enter the bids of the tender, one amount per line. Local notation "
+"(12.345,67) and dotted notation (12345.67) are both accepted."
+msgstr ""
+"İhaleye verilen teklifleri her satıra bir tutar olacak şekilde girin. Türkçe"
+" biçim (12.345,67) ve noktalı biçim (12345.67) kabul edilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid ""
+"Enter the contract price or the winning bid before creating the sale order."
+msgstr ""
+"Satış siparişini oluşturmadan önce sözleşme bedelini veya kazanan teklifi "
+"girin."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Enter the contracting authority before creating the sale order."
+msgstr "Satış siparişini oluşturmadan önce idareyi girin."
 
 #. module: ekap_tender
 #. odoo-python
@@ -714,13 +911,21 @@ msgstr "İdare geçmişini görmek için idareyi girin."
 
 #. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_analysis
-msgid "Enter the public analyses (or your own company analyses); every input\n               is classified as material, labour, machine, transport or other."
-msgstr "Kamu analizlerini (ya da firma analizlerinizi) girin; her girdi\n               malzeme, işçilik, makine, nakliye veya diğer olarak sınıflanır."
+msgid ""
+"Enter the public analyses (or your own company analyses); every input\n"
+"               is classified as material, labour, machine, transport or other."
+msgstr ""
+"Kamu analizlerini (ya da firma analizlerinizi) girin; her girdi\n"
+"               malzeme, işçilik, makine, nakliye veya diğer olarak sınıflanır."
 
 #. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_tender
-msgid "Enter the public tenders you follow; run the work items, the bids and the\n               limit value / abnormally low checks from this record."
-msgstr "Takip ettiğiniz kamu ihalelerini girin; iş kalemlerini, teklifleri ve\n               sınır değer/aşırı düşük kontrollerini bu kayıt üzerinden yürütün."
+msgid ""
+"Enter the public tenders you follow; run the work items, the bids and the\n"
+"               limit value / abnormally low checks from this record."
+msgstr ""
+"Takip ettiğiniz kamu ihalelerini girin; iş kalemlerini, teklifleri ve\n"
+"               sınır değer/aşırı düşük kontrollerini bu kayıt üzerinden yürütün."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__explanation_ready
@@ -731,6 +936,16 @@ msgstr "Aşırı Düşük Açıklaması Hazır"
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_labor_calc_form
 msgid "Extra Items"
 msgstr "Ek Kalemler"
+
+#. module: ekap_tender
+#: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_tender_analysis
+msgid ""
+"Fill the award result of concluded tenders (winner, winning bid, our rank,\n"
+"               loss reason); the pivot and graph then show who wins, by how much and why."
+msgstr ""
+"Sonuçlanan ihalelerin sonuç bilgilerini doldurun (kazanan, kazanan teklif, "
+"sıralamamız, kayıp nedeni); pivot ve grafik kimin kazandığını, ne kadar "
+"farkla ve neden kazandığını gösterir."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__final_security
@@ -784,6 +999,16 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font awesome simgesi, örn. fa-tasks"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__price_gap
+msgid "Gap to Winning Bid"
+msgstr "Kazanan Teklife Fark"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__price_gap_percent
+msgid "Gap to Winning Bid (%)"
+msgstr "Kazanan Teklife Fark (%)"
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
 msgid "Generate Items"
 msgstr "Kalemleri Oluştur"
@@ -792,6 +1017,25 @@ msgstr "Kalemleri Oluştur"
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__tender_type__goods
 msgid "Goods Purchase"
 msgstr "Mal Alımı"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
+msgid ""
+"Goods and consultancy tenders have no limit value formula; the limit value\n"
+"                    cannot be computed here."
+msgstr ""
+"Mal alımı ve danışmanlık hizmeti ihalelerinde sınır değer formülü yoktur; "
+"sınır değer burada hesaplanamaz."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/limit_value_wizard.py:0
+msgid ""
+"Goods and consultancy tenders have no limit value formula; the limit value "
+"cannot be computed here."
+msgstr ""
+"Mal alımı ve danışmanlık hizmeti ihalelerinde sınır değer formülü yoktur; "
+"sınır değer burada hesaplanamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_rate__gross_minimum_wage
@@ -807,8 +1051,12 @@ msgstr "Mesajı Var"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__valid_bid_count
-msgid "How many valid bids the authority evaluated. One valid bid means there was no real competition — the flag procurement watchdogs look for."
-msgstr "İdarenin değerlendirdiği geçerli teklif sayısı. Tek geçerli teklif, gerçek rekabet olmadığının işaretidir."
+msgid ""
+"How many valid bids the authority evaluated. One valid bid means there was "
+"no real competition — the flag procurement watchdogs look for."
+msgstr ""
+"İdarenin değerlendirdiği geçerli teklif sayısı. Tek geçerli teklif, gerçek "
+"rekabet olmadığının işaretidir."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis__id
@@ -821,6 +1069,7 @@ msgstr "İdarenin değerlendirdiği geçerli teklif sayısı. Tek geçerli tekli
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender_item__id
+#: model:ir.model.fields,field_description:ekap_tender.field_sale_order__id
 msgid "ID"
 msgstr "Kimlik"
 
@@ -861,8 +1110,12 @@ msgstr "Hazırlanıyor"
 
 #. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_labor_calc
-msgid "In personnel-based service procurements a bid cannot be below this\n               calculation (KGT 79.5)."
-msgstr "Personel çalıştırılmasına dayalı hizmet alımlarında teklif, bu hesabın\n               altında olamaz (KGT 79.5)."
+msgid ""
+"In personnel-based service procurements a bid cannot be below this\n"
+"               calculation (KGT 79.5)."
+msgstr ""
+"Personel çalıştırılmasına dayalı hizmet alımlarında teklif, bu hesabın\n"
+"               altında olamaz (KGT 79.5)."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis_line__name
@@ -980,12 +1233,19 @@ msgstr "Son Güncelleme Tarihi"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__reject_without_explanation
-msgid "Law 4734 art.38, last paragraph: for works whose approximate cost is up to half of the threshold and for some service kinds, a bid below the limit value is rejected without an explanation."
-msgstr "4734 m.38 son fıkra: yaklaşık maliyeti eşik değerin yarısına kadar olan işler ile bazı hizmet türlerinde sınır değerin altındaki teklif açıklama istenmeksizin reddedilir."
+msgid ""
+"Law 4734 art.38, last paragraph: for works whose approximate cost is up to "
+"half of the threshold and for some service kinds, a bid below the limit "
+"value is rejected without an explanation."
+msgstr ""
+"4734 m.38 son fıkra: yaklaşık maliyeti eşik değerin yarısına kadar olan "
+"işler ile bazı hizmet türlerinde sınır değerin altındaki teklif açıklama "
+"istenmeksizin reddedilir."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_labor_calc__employer_ss_reduction
-msgid "Law 5510: a 5-point reduction applies to the employer social security share."
+msgid ""
+"Law 5510: a 5-point reduction applies to the employer social security share."
 msgstr "5510 s. Kanun: işveren SGK payında 5 puan indirim uygulanır."
 
 #. module: ekap_tender
@@ -1021,8 +1281,14 @@ msgstr "Sınır değer"
 
 #. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_parameter
-msgid "Limit value coefficients (N, R), security/stamp duty rates, social security\n               shares and labour rates live here with their effective date. The calculation\n               engine reads this table only."
-msgstr "Sınır değer katsayıları (N, R), teminat/damga oranları, SGK payları ve\n               işçilik oranları burada yürürlük tarihiyle tutulur. Hesap motoru\n               yalnız bu tablodan okur."
+msgid ""
+"Limit value coefficients (N, R), security/stamp duty rates, social security\n"
+"               shares and labour rates live here with their effective date. The calculation\n"
+"               engine reads this table only."
+msgstr ""
+"Sınır değer katsayıları (N, R), teminat/damga oranları, SGK payları ve\n"
+"               işçilik oranları burada yürürlük tarihiyle tutulur. Hesap motoru\n"
+"               yalnız bu tablodan okur."
 
 #. module: ekap_tender
 #. odoo-python
@@ -1031,11 +1297,29 @@ msgid "Limit value computed and written on the tender: %s"
 msgstr "Sınır değer hesaplandı ve ihaleye yazıldı: %s"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__loss_reason
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Loss Reason"
+msgstr "Kayıp Nedeni"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__is_lost
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__lost
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__state__lost
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
 msgid "Lost"
 msgstr "Kaybedildi"
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__price
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Lost on Price"
+msgstr "Fiyat Nedeniyle Kaybedildi"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Lost on Technical Score"
+msgstr "Teknik Puan Nedeniyle Kaybedildi"
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_analysis_line__line_type__machine
@@ -1094,6 +1378,13 @@ msgstr "Asgari Ücret Dönemi"
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_labor_rate_list
 msgid "Minimum Wage Periods"
 msgstr "Asgari Ücret Dönemleri"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+#: code:addons/ekap_tender/models/labor.py:0
+msgid "Missing parameter(s): %s."
+msgstr "Eksik parametre(ler): %s."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__monthly_working_hours
@@ -1196,8 +1487,19 @@ msgstr "Sınır değer girilmedi."
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/labor.py:0
-msgid "No minimum wage period is defined (%s). The labour calculation cannot run."
+msgid ""
+"No minimum wage period is defined (%s). The labour calculation cannot run."
 msgstr "Asgari ücret dönemi tanımlı değil (%s). İşçilik hesabı yapılamaz."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"No monthly (person-month) work item was found; the labour minimum could not "
+"be checked."
+msgstr ""
+"Aylık (kişi-ay) birimli iş kalemi bulunamadı; asgari işçilik kontrolü "
+"yapılamadı."
 
 #. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_parameter
@@ -1274,9 +1576,51 @@ msgid "Offer Unit Price"
 msgstr "Teklif Birim Fiyatı"
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Offer prices can only be copied from a bid in preparation."
+msgstr ""
+"Teklif fiyatları yalnızca hazırlık aşamasındaki bir tekliften aktarılabilir."
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
-msgid "One bid amount per line\ne.g. 12,345,678.90"
-msgstr "Her satıra bir teklif tutarı\nörn. 12.345.678,90"
+msgid ""
+"One bid amount per line\n"
+"e.g. 12,345,678.90"
+msgstr ""
+"Her satıra bir teklif tutarı\n"
+"örn. 12.345.678,90"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a bid in preparation can be marked as submitted."
+msgstr ""
+"Yalnızca hazırlık aşamasındaki bir teklif gönderildi olarak işaretlenebilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Only a draft tender can start following."
+msgstr "Yalnızca taslak bir ihale takibe alınabilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be marked as lost."
+msgstr "Yalnızca gönderilmiş bir teklif kaybedildi olarak işaretlenebilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be marked as won."
+msgstr "Yalnızca gönderilmiş bir teklif kazanıldı olarak işaretlenebilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "Only a submitted bid can be reset to draft."
+msgstr "Yalnızca gönderilmiş bir teklif taslağa döndürülebilir."
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__method__open
@@ -1285,8 +1629,21 @@ msgstr "Açık İhale"
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_analysis_line__line_type__other
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__other
 msgid "Other"
 msgstr "Diğer"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__our_rank
+msgid "Our Rank"
+msgstr "Sıralamamız"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_our_rank_non_negative
+msgid "Our rank cannot be negative."
+msgstr "Sıralamamız negatif olamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__new_unit_price_overhead
@@ -1307,6 +1664,11 @@ msgstr "Fazla Mesai (Saat/Ay)"
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__overtime_coefficient
 msgid "Overtime Coefficient"
 msgstr "Fazla Mesai Katsayısı"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__parameter_warning
+msgid "Parameter Check"
+msgstr "Parametre Kontrolü"
 
 #. module: ekap_tender
 #: model:ir.actions.act_window,name:ekap_tender.action_ekap_parameter
@@ -1407,9 +1769,39 @@ msgid "R coefficient"
 msgstr "R katsayısı"
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__our_rank
+msgid ""
+"Rank of our best bid in the result notice; 0 means unknown or not ranked."
+msgstr ""
+"Sonuç ilanında en iyi teklifimizin sırası; 0 bilinmiyor ya da sıralanmadı "
+"demektir."
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__rate_date
+msgid "Rate Date"
+msgstr "Parametre Tarihi"
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_analysis__profit_overhead_rate
+msgid ""
+"Rate added on top of the total of a public or company analysis (default: "
+"parameter ANALYSIS_PROFIT_OVERHEAD = 25%). Not used for new unit prices: "
+"those read NEW_UNIT_PRICE_PROFIT and NEW_UNIT_PRICE_OVERHEAD (YİGŞ art.22)."
+msgstr ""
+"Kamu veya şirket analizlerinde toplamın üzerine eklenen oran (varsayılan: "
+"parametre ANALYSIS_PROFIT_OVERHEAD = %25). Yeni birim fiyatlarda "
+"kullanılmaz: bunlar NEW_UNIT_PRICE_PROFIT ve NEW_UNIT_PRICE_OVERHEAD "
+"parametrelerini okur (YİGŞ m.22)."
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__ready
 msgid "Ready"
 msgstr "Hazır"
+
+#. module: ekap_tender
+#: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_tender_analysis
+msgid "Record tender results to analyse them"
+msgstr "İhaleleri analiz etmek için sonuçlarını kaydedin"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__name
@@ -1447,6 +1839,16 @@ msgid "Result"
 msgstr "Sonuç"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__result_date
+msgid "Result Date"
+msgstr "Sonuç Tarihi"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
+msgid "Result Month"
+msgstr "Sonuç Ayı"
+
+#. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__check_status__risk
 msgid "Risk"
 msgstr "Risk"
@@ -1457,6 +1859,30 @@ msgstr "Risk"
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "SMS Gönderim Hatası"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "Sale Order"
+msgstr "Satış Siparişi"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_count
+msgid "Sale Order Count"
+msgstr "Satış Siparişi Sayısı"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_ids
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
+msgid "Sale Orders"
+msgstr "Satış Siparişleri"
+
+#. module: ekap_tender
+#: model:ir.model,name:ekap_tender.model_sale_order
+msgid "Sales Order"
+msgstr "Satış Siparişi"
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_analysis_search
@@ -1494,6 +1920,15 @@ msgstr "Sıra"
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__tender_type__services
 msgid "Service Procurement"
 msgstr "Hizmet Alımı"
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__r_coefficient
+msgid ""
+"Service procurement limit value coefficient (KGT 79.1.2), set yearly by a "
+"KİK decision, read from the parameter table."
+msgstr ""
+"Hizmet alımı sınır değer katsayısı (KGT 79.1.2), her yıl KİK kararıyla "
+"belirlenir, parametre tablosundan okunur."
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__service_r_catering
@@ -1536,10 +1971,20 @@ msgid "Single Valid Bid"
 msgstr "Tek Geçerli Teklif"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__sale_order_amount
+msgid "Sold Amount"
+msgstr "Satış Tutarı"
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_rate__source
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_parameter__source
 msgid "Source"
 msgstr "Kaynak"
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_parameter__source
+msgid "Source of the value (legislation article / KİK announcement / SGK)."
+msgstr "Değerin kaynağı (mevzuat maddesi / KİK duyurusu / SGK)."
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
@@ -1583,8 +2028,16 @@ msgstr "Durum"
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__activity_state
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__activity_state
-msgid "Status based on activities\nOverdue: Due date is already passed\nToday: Activity date is today\nPlanned: Future activities."
-msgstr "Aktivitelere göre durum\nGecikmiş: Teslim tarihi geçti\nBugün: Aktivite tarihi bugün\nPlanlanmış: Gelecek aktiviteler."
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Aktivitelere göre durum\n"
+"Gecikmiş: Teslim tarihi geçti\n"
+"Bugün: Aktivite tarihi bugün\n"
+"Planlanmış: Gelecek aktiviteler."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__submitted_on
@@ -1606,6 +2059,16 @@ msgid "Submitted"
 msgstr "Verildi"
 
 #. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tax_warning
+msgid "Tax Check"
+msgstr "Vergi Kontrolü"
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__technical
+msgid "Technical Score"
+msgstr "Teknik Puan"
+
+#. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__tender_id
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_limit_value_wizard__tender_id
@@ -1622,11 +2085,16 @@ msgstr "İhale (Teklif Son) Tarihi"
 
 #. module: ekap_tender
 #: model:ir.module.category,name:ekap_tender.ekap_module_category
+#: model:res.groups.privilege,name:ekap_tender.privilege_ekap_user
 msgid "Tender / Bid"
 msgstr "İhale / Teklif"
 
 #. module: ekap_tender
+#: model:ir.actions.act_window,name:ekap_tender.action_ekap_tender_analysis
 #: model:ir.model,name:ekap_tender.model_ekap_analysis
+#: model:ir.ui.menu,name:ekap_tender.menu_ekap_tender_analysis
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_graph
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_pivot
 msgid "Tender Analysis"
 msgstr "İhale Analizi"
 
@@ -1644,6 +2112,11 @@ msgstr "İhale Teklifi"
 #: model:ir.model,name:ekap_tender.model_ekap_bid_line
 msgid "Tender Bid Item"
 msgstr "İhale Teklif Kalemi"
+
+#. module: ekap_tender
+#: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__loss_reason__cancelled
+msgid "Tender Cancelled"
+msgstr "İhale İptal Edildi"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__document_ids
@@ -1677,7 +2150,6 @@ msgstr "İKN"
 
 #. module: ekap_tender
 #: model:res.groups,name:ekap_tender.group_ekap_user
-#: model:res.groups.privilege,name:ekap_tender.privilege_ekap_user
 msgid "Tender User"
 msgstr "İhale Kullanıcısı"
 
@@ -1689,8 +2161,12 @@ msgstr "İhale İş Kalemi"
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/parameter.py:0
-msgid "Tender parameter not found: %(code)s (%(date)s). A bid is never priced with a default rate; define the parameter."
-msgstr "İhale parametresi bulunamadı: %(code)s (%(date)s). Teklif hesabı varsayılan bir oranla yapılmaz; parametreyi tanımlayın."
+msgid ""
+"Tender parameter not found: %(code)s (%(date)s). A bid is never priced with "
+"a default rate; define the parameter."
+msgstr ""
+"İhale parametresi bulunamadı: %(code)s (%(date)s). Teklif hesabı varsayılan "
+"bir oranla yapılmaz; parametreyi tanımlayın."
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
@@ -1699,8 +2175,16 @@ msgstr "İKN (2026/123456)"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__tender_no
-msgid "Tender reference number: year/province/authority/sequence, e.g. 2026/123456."
-msgstr "İhale Kayıt Numarası: yıl/il numarası/idare kodu/sıra, örn. 2026/123456."
+msgid ""
+"Tender reference number: year/province/authority/sequence, e.g. 2026/123456."
+msgstr ""
+"İhale Kayıt Numarası: yıl/il numarası/idare kodu/sıra, örn. 2026/123456."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_sale_order__ekap_tender_id
+msgid "Tender this sale order was created from (tenders awarded to us)."
+msgstr ""
+"Bu satış siparişinin oluşturulduğu ihale (bize kazandırılan ihaleler)."
 
 #. module: ekap_tender
 #: model:ir.actions.act_window,name:ekap_tender.action_ekap_tender
@@ -1710,9 +2194,45 @@ msgid "Tenders"
 msgstr "İhaleler"
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/limit_value_wizard.py:0
+msgid "The amount must be a positive finite number: %s"
+msgstr "Tutar pozitif ve sonlu bir sayı olmalıdır: %s"
+
+#. module: ekap_tender
 #: model_terms:ir.actions.act_window,help:ekap_tender.action_ekap_analysis
 msgid "The analysis catalogue is empty"
 msgstr "Analiz kataloğu boş"
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The analysis must belong to the same company as the tender."
+msgstr "Analiz, ihale ile aynı şirkete ait olmalıdır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_approximate_cost_non_negative
+msgid "The approximate cost cannot be negative."
+msgstr "Yaklaşık maliyet negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__partner_id
+msgid ""
+"The authority (customer) the tender is opened by; the sale order of a won "
+"tender is created for this partner."
+msgstr ""
+"İhaleyi açan idare (müşteri); kazanılan ihalenin satış siparişi bu cari için"
+" oluşturulur."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_authority_price_non_negative
+msgid "The authority unit price cannot be negative."
+msgstr "İdare birim fiyatı negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_bid_total_positive
+msgid "The bid amount cannot be negative."
+msgstr "Teklif tutarı negatif olamaz."
 
 #. module: ekap_tender
 #. odoo-python
@@ -1723,18 +2243,88 @@ msgstr "Teklif kontrolleri uygun."
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
-msgid "The bid is below the limit value. It cannot be marked as submitted before the abnormally low explanation is ready."
-msgstr "Teklif sınır değerin altında. Aşırı düşük teklif açıklaması hazırlanmadan teklif verildi işaretlenemez."
+msgid "The bid is already in draft."
+msgstr "Teklif zaten taslak aşamasındadır."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"The bid is below the limit value in a tender that rejects such bids without "
+"explanation (Law 4734 art.38). It cannot be marked as submitted."
+msgstr ""
+"Teklif, bu tür teklifleri açıklama istemeden reddeden bir ihalede sınır "
+"değerin altındadır (4734 sayılı Kanun m.38). Gönderildi olarak "
+"işaretlenemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"The bid is below the limit value. It cannot be marked as submitted before "
+"the abnormally low explanation is ready."
+msgstr ""
+"Teklif sınır değerin altında. Aşırı düşük teklif açıklaması hazırlanmadan "
+"teklif verildi işaretlenemez."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "The bid line must use a work item of the same tender."
+msgstr "Teklif kalemi, aynı ihaleye ait bir iş kalemini kullanmalıdır."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid "The bid must belong to the same company as the tender."
+msgstr "Teklif, ihale ile aynı şirkete ait olmalıdır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_contract_price_non_negative
+msgid "The contract price cannot be negative."
+msgstr "Sözleşme bedeli negatif olamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__contract_price
-msgid "The contract price of the result notice. Together with the approximate cost it gives the discount the authority actually awarded."
-msgstr "Sonuç ilanındaki sözleşme bedeli. Yaklaşık maliyetle birlikte idarenin gerçekleştirdiği indirimi verir."
+msgid ""
+"The contract price of the result notice. Together with the approximate cost "
+"it gives the discount the authority actually awarded."
+msgstr ""
+"Sonuç ilanındaki sözleşme bedeli. Yaklaşık maliyetle birlikte idarenin "
+"gerçekleştirdiği indirimi verir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_discount_rate_range
+msgid "The discount rate must be between 0 and 100."
+msgstr "İndirim oranı 0 ile 100 arasında olmalıdır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_month_count_positive
+msgid "The duration must be at least 1 month."
+msgstr "Süre en az 1 ay olmalıdır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_period_valid
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_period_valid
+msgid "The end date cannot precede the start date."
+msgstr "Bitiş tarihi başlangıç tarihinden önce olamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__winning_firm
-msgid "The firm the contract was awarded to, as printed in the result notice (EKAP result notice). Our own company is filled in automatically when our bid wins."
-msgstr "Sözleşmenin verildiği firma (EKAP sonuç ilanındaki şekliyle). Kendi teklifimiz kazanırsa şirketimiz otomatik yazılır."
+msgid ""
+"The firm the contract was awarded to, as printed in the result notice (EKAP "
+"result notice). Our own company is filled in automatically when our bid "
+"wins."
+msgstr ""
+"Sözleşmenin verildiği firma (EKAP sonuç ilanındaki şekliyle). Kendi "
+"teklifimiz kazanırsa şirketimiz otomatik yazılır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_gross_wage_positive
+msgid "The gross minimum wage must be positive."
+msgstr "Brüt asgari ücret pozitif olmalıdır."
 
 #. module: ekap_tender
 #. odoo-python
@@ -1743,14 +2333,33 @@ msgid "The items of this bid are already generated."
 msgstr "Bu teklifin kalemleri zaten oluşturulmuş."
 
 #. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The labour calculation is linked to another tender."
+msgstr "İşçilik hesaplaması başka bir ihaleye bağlıdır."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/labor.py:0
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The labour calculation must belong to the same company as the tender."
+msgstr "İşçilik hesaplaması, ihale ile aynı şirkete ait olmalıdır."
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__bid_deadline
-msgid "The last moment a bid can be given; the e-key deadline uses the same time."
+msgid ""
+"The last moment a bid can be given; the e-key deadline uses the same time."
 msgstr "Teklif verilebilecek son an. e-anahtar için de bu saat esas alınır."
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
 msgid "The limit value and labour checks are OK."
 msgstr "Sınır değer ve işçilik kontrolleri uygun."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_limit_value_non_negative
+msgid "The limit value cannot be negative."
+msgstr "Sınır değer negatif olamaz."
 
 #. module: ekap_tender
 #. odoo-python
@@ -1761,8 +2370,30 @@ msgstr "Sınır değer hesaplanmadı."
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__limit_value
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__limit_value
-msgid "The limit value published by the authority/EKAP or computed in this module. Left empty, the abnormally low bid check is skipped."
-msgstr "İdarenin/EKAP'ın açıkladığı ya da bu modülde hesaplanan sınır değer. Boş bırakılırsa aşırı düşük teklif kontrolü yapılmaz."
+msgid ""
+"The limit value published by the authority/EKAP or computed in this module. "
+"Left empty, the abnormally low bid check is skipped."
+msgstr ""
+"İdarenin/EKAP'ın açıkladığı ya da bu modülde hesaplanan sınır değer. Boş "
+"bırakılırsa aşırı düşük teklif kontrolü yapılmaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_monthly_hours_positive
+msgid "The monthly working hours must be positive."
+msgstr "Aylık çalışma saati pozitif olmalıdır."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_offer_price_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_offer_price_non_negative
+msgid "The offer unit price cannot be negative."
+msgstr "Teklif birim fiyatı negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_quantity_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_quantity_non_negative
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_quantity_non_negative
+msgid "The quantity cannot be negative."
+msgstr "Miktar negatif olamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid_line__quantity
@@ -1771,16 +2402,36 @@ msgid "The quantity stated in the tender documents."
 msgstr "İhale dokümanındaki metraj."
 
 #. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "The tender has no work item; add them first."
-msgstr "İhalede iş kalemi yok; önce kalemleri girin."
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_value_positive
+msgid "The rate/coefficient cannot be negative."
+msgstr "Oran/katsayı negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_code_company_uniq
+msgid "The same analysis code cannot be defined twice."
+msgstr "Aynı analiz kodu iki kez tanımlanamaz."
 
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/bid.py:0
-msgid "The unit price of %(items)s item(s) is below the labour minimum (%(minimum)s)."
-msgstr "%(items)s kalemin birim fiyatı asgari işçilik maliyetinin (%(minimum)s) altında."
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "The tender has no work item; add them first."
+msgstr "İhalede iş kalemi yok; önce kalemleri girin."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_unit_price_non_negative
+msgid "The unit price cannot be negative."
+msgstr "Birim fiyat negatif olamaz."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/bid.py:0
+msgid ""
+"The unit price of %(items)s item(s) is below the labour minimum "
+"(%(minimum)s)."
+msgstr ""
+"%(items)s kalemin birim fiyatı asgari işçilik maliyetinin (%(minimum)s) "
+"altında."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid_line__authority_unit_price
@@ -1789,9 +2440,49 @@ msgid "The unit price of the authority's schedule, when there is one."
 msgstr "İdarenin cetvelindeki (varsa) birim fiyat."
 
 #. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_valid_bid_count_non_negative
+msgid "The valid bid count cannot be negative."
+msgstr "Geçerli teklif sayısı negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__winning_bid_amount
+msgid ""
+"The winner's bid amount from the result notice. The contract price can "
+"differ because of variations or corrections."
+msgstr ""
+"Sonuç ilanındaki kazananın teklif tutarı. Sözleşme bedeli değişiklik veya "
+"düzeltmeler nedeniyle farklı olabilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_winning_bid_non_negative
+msgid "The winning bid cannot be negative."
+msgstr "Kazanan teklif negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_worker_count_positive
+msgid "The worker count must be at least 1."
+msgstr "İşçi sayısı en az 1 olmalıdır."
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
-msgid "This output is the preparation schedule of the bid; it is\n                            not uploaded to EKAP. The bid itself is given in the EKAP\n                            desktop application with the e-signature of the authorised\n                            signatory, and the e-key is sent to EKAP before the bid\n                            opening time."
-msgstr "Bu çıktı teklifin hazırlık dökümüdür; EKAP'a yüklenmez. Teklif,\n                            EKAP masaüstü uygulamasında imza yetkilisinin e-imzası ile\n                            verilir ve e-anahtar, teklif açma saatinden önce EKAP'a gönderilir."
+msgid ""
+"This output is the preparation schedule of the bid; it is\n"
+"                            not uploaded to EKAP. The bid itself is given in the EKAP\n"
+"                            desktop application with the e-signature of the authorised\n"
+"                            signatory, and the e-key is sent to EKAP before the bid\n"
+"                            opening time."
+msgstr ""
+"Bu çıktı teklifin hazırlık dökümüdür; EKAP'a yüklenmez. Teklif,\n"
+"                            EKAP masaüstü uygulamasında imza yetkilisinin e-imzası ile\n"
+"                            verilir ve e-anahtar, teklif açma saatinden önce EKAP'a gönderilir."
+
+#. module: ekap_tender
+#. odoo-python
+#: code:addons/ekap_tender/models/tender.py:0
+msgid "This tender already has a sale order."
+msgstr "Bu ihalenin zaten bir satış siparişi var."
 
 #. module: ekap_tender
 #. odoo-python
@@ -1816,9 +2507,20 @@ msgid "Total Without Profit"
 msgstr "Kârsız Toplam"
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__sale_order_amount
+msgid "Total amount of the sale orders created from this tender."
+msgstr "Bu ihaleden oluşturulan satış siparişlerinin toplam tutarı."
+
+#. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
 msgid "Total quantity"
 msgstr "Toplam miktar"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__total_with_vat
+#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
+msgid "Total with VAT"
+msgstr "KDV Dahil Toplam"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_analysis__total_without_profit
@@ -1834,6 +2536,19 @@ msgstr "Nakliye"
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__transport_monthly
 msgid "Transport (Monthly)"
 msgstr "Yol (Aylık)"
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_extra_costs_non_negative
+msgid ""
+"Transport, clothing, overtime hours and overtime coefficient cannot be "
+"negative."
+msgstr ""
+"Ulaşım, giyim, fazla mesai saati ve fazla mesai katsayısı negatif olamaz."
+
+#. module: ekap_tender
+#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_unique_date_from_company
+msgid "Two minimum wage periods cannot share the same start date."
+msgstr "İki asgari ücret dönemi aynı başlangıç tarihini paylaşamaz."
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tender_type
@@ -1871,6 +2586,16 @@ msgstr "Birim Fiyat"
 #: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
 msgid "Unit Price Bid Schedule"
 msgstr "Birim Fiyat Teklif Cetveli"
+
+#. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
+msgid "VAT"
+msgstr "KDV"
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__vat_amount
+msgid "VAT Amount"
+msgstr "KDV Tutarı"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__valid_bid_count
@@ -1919,21 +2644,52 @@ msgstr "Web sitesi iletişim geçmişi"
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__authority_history
-msgid "What the tenders recorded in this database say about the same authority and the same tender kind: how many results exist, their mean discount and the mean number of valid bids. It grows with every result you record."
-msgstr "Bu veritabanındaki ihalelerin aynı idare ve aynı ihale türü için söyledikleri: kaç sonuç var, ortalama indirim ve ortalama geçerli teklif sayısı. Kaydettiğiniz her sonuçla büyür."
+msgid ""
+"What the tenders recorded in this database say about the same authority and "
+"the same tender kind: how many results exist, their mean discount and the "
+"mean number of valid bids. It grows with every result you record."
+msgstr ""
+"Bu veritabanındaki ihalelerin aynı idare ve aynı ihale türü için "
+"söyledikleri: kaç sonuç var, ortalama indirim ve ortalama geçerli teklif "
+"sayısı. Kaydettiğiniz her sonuçla büyür."
 
 #. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_bid__personnel_based
 #: model:ir.model.fields,help:ekap_tender.field_ekap_tender__personnel_based
-msgid "When set, the bid cannot be below the labour minimum cost (KGT 79.7/79.5)."
-msgstr "İşaretliyse teklif, işçilik asgari maliyetinin altında olamaz (KGT 79.7/79.5)."
+msgid ""
+"When set, the bid cannot be below the labour minimum cost (KGT 79.7/79.5)."
+msgstr ""
+"İşaretliyse teklif, işçilik asgari maliyetinin altında olamaz (KGT "
+"79.7/79.5)."
+
+#. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__loss_reason
+msgid "Why this tender was lost; used to group the learning history."
+msgstr ""
+"Bu ihalenin neden kaybedildiği; öğrenim geçmişini gruplamak için kullanılır."
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__winning_bid_amount
+msgid "Winning Bid"
+msgstr "Kazanan Teklif"
 
 #. module: ekap_tender
 #: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__winning_firm
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_search
 msgid "Winning Firm"
 msgstr "Kazanan Firma"
 
 #. module: ekap_tender
+#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__price_gap
+msgid ""
+"Winning bid minus our best submitted bid. Positive means our offer was lower"
+" than the winner's; negative means our offer was higher."
+msgstr ""
+"Kazanan teklif eksi gönderilmiş en iyi teklifimiz. Pozitifse teklifimiz "
+"kazanandan düşük; negatifse teklifimiz kazanandan yüksektir."
+
+#. module: ekap_tender
+#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__is_won
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_bid__state__won
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_tender__state__won
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_bid_form
@@ -1961,8 +2717,12 @@ msgstr "İşçi Sayısı"
 
 #. module: ekap_tender
 #: model:ir.model.fields.selection,name:ekap_tender.selection__ekap_parameter__code__final_security_below_limit
-msgid "Works: final security rate of a bid below the limit value (on the approximate cost)"
-msgstr "Yapım: sınır değer altı teklifte kesin teminat oranı (yaklaşık maliyet üzerinden)"
+msgid ""
+"Works: final security rate of a bid below the limit value (on the "
+"approximate cost)"
+msgstr ""
+"Yapım: sınır değer altı teklifte kesin teminat oranı (yaklaşık maliyet "
+"üzerinden)"
 
 #. module: ekap_tender
 #: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
@@ -1980,353 +2740,23 @@ msgid "e-Key Sent"
 msgstr "e-Anahtar Gönderildi"
 
 #. module: ekap_tender
+#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
+msgid "e.g. ABC Construction Ltd."
+msgstr "örn. ABC İnşaat Ltd. Şti."
+
+#. module: ekap_tender
 #: model:ir.model.fields,help:ekap_tender.field_ekap_labor_rate__source
 msgid "e.g. Minimum Wage Fixing Commission decision / Official Gazette."
 msgstr "Örn. Asgari Ücret Tespit Komisyonu kararı / RG."
 
 #. module: ekap_tender
-#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
-msgid ""
-"<em class=\"text-muted ms-3\">The calculation follows Public Procurement General\n"
-"                        Communiqué (KGT) 45.1.1 (works) / 79.1.2 (services); the N and R\n"
-"                        coefficients are read from the parameter table.</em>"
-msgstr "<em class=\"text-muted ms-3\">Hesaplama Kamu İhale Genel Tebliği (KGT) 45.1.1 (yapım işleri) / 79.1.2 (hizmet alımı) hükümlerine göre yapılır; N ve R katsayıları parametre tablosundan okunur.</em>"
-
-#. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
-msgid "A bid cannot be created for a concluded or cancelled tender."
-msgstr "Sonuçlandırılmış veya iptal edilmiş bir ihale için teklif oluşturulamaz."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "A bid with a zero total cannot be marked as submitted."
-msgstr "Toplam tutarı sıfır olan teklif gönderildi olarak işaretlenemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "A concluded bid cannot be cancelled."
-msgstr "Sonuçlandırılmış bir teklif iptal edilemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "A concluded tender cannot be cancelled."
-msgstr "Sonuçlandırılmış bir ihale iptal edilemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/labor.py:0
-msgid ""
-"A second minimum wage period exists over the same dates. Update the existing"
-" record or narrow the date range."
-msgstr "Aynı tarihleri kapsayan ikinci bir asgari ücret dönemi mevcut. Mevcut kaydı güncelleyin veya tarih aralığını daraltın."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "A submitted or concluded bid cannot be deleted."
-msgstr "Gönderilmiş veya sonuçlandırılmış bir teklif silinemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "A tender item used by a bid cannot be deleted."
-msgstr "Bir teklifte kullanılan ihale kalemi silinemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "Bid preparation can only start from draft or following."
-msgstr "Teklif hazırlığı yalnızca taslak veya takip aşamasındaki ihalede başlatılabilir."
-
-#. module: ekap_tender
-#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__rate_date
-msgid ""
-"Date on which the parameter rates (coefficients, securities, taxes) are "
-"read. Left empty, the bid deadline (then the announcement date, then today) "
-"is used."
-msgstr "Parametre oranlarının (katsayılar, teminatlar, vergiler) okunacağı tarih. Boş bırakılırsa teklif son tarihi (ardından ilan tarihi, ardından bugün) kullanılır."
-
-#. module: ekap_tender
-#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_limit_value_wizard_form
-msgid ""
-"Goods and consultancy tenders have no limit value formula; the limit value\n"
-"                    cannot be computed here."
-msgstr "Mal alımı ve danışmanlık hizmeti ihalelerinde sınır değer formülü yoktur; sınır değer burada hesaplanamaz."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/limit_value_wizard.py:0
-msgid ""
-"Goods and consultancy tenders have no limit value formula; the limit value "
-"cannot be computed here."
-msgstr "Mal alımı ve danışmanlık hizmeti ihalelerinde sınır değer formülü yoktur; sınır değer burada hesaplanamaz."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Missing parameter(s): %s."
-msgstr "Eksik parametre(ler): %s."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid ""
-"No monthly (person-month) work item was found; the labour minimum could not "
-"be checked."
-msgstr "Aylık (kişi-ay) birimli iş kalemi bulunamadı; asgari işçilik kontrolü yapılamadı."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Offer prices can only be copied from a bid in preparation."
-msgstr "Teklif fiyatları yalnızca hazırlık aşamasındaki bir tekliften aktarılabilir."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Only a bid in preparation can be marked as submitted."
-msgstr "Yalnızca hazırlık aşamasındaki bir teklif gönderildi olarak işaretlenebilir."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "Only a draft tender can start following."
-msgstr "Yalnızca taslak bir ihale takibe alınabilir."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Only a submitted bid can be marked as lost."
-msgstr "Yalnızca gönderilmiş bir teklif kaybedildi olarak işaretlenebilir."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Only a submitted bid can be marked as won."
-msgstr "Yalnızca gönderilmiş bir teklif kazanıldı olarak işaretlenebilir."
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_tender__rate_date
-msgid "Rate Date"
-msgstr "Parametre Tarihi"
-
-#. module: ekap_tender
-#: model:ir.model.fields,help:ekap_tender.field_ekap_tender__r_coefficient
-msgid ""
-"Service procurement limit value coefficient (KGT 79.1.2), set yearly by a "
-"KİK decision, read from the parameter table."
-msgstr "Hizmet alımı sınır değer katsayısı (KGT 79.1.2), her yıl KİK kararıyla belirlenir, parametre tablosundan okunur."
-
-#. module: ekap_tender
-#: model:ir.model.fields,help:ekap_tender.field_ekap_parameter__source
-msgid "Source of the value (legislation article / KİK announcement / SGK)."
-msgstr "Değerin kaynağı (mevzuat maddesi / KİK duyurusu / SGK)."
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__tax_warning
-msgid "Tax Check"
-msgstr "Vergi Kontrolü"
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/limit_value_wizard.py:0
-msgid "The amount must be a positive finite number: %s"
-msgstr "Tutar pozitif ve sonlu bir sayı olmalıdır: %s"
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "The analysis must belong to the same company as the tender."
-msgstr "Analiz, ihale ile aynı şirkete ait olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_approximate_cost_non_negative
-msgid "The approximate cost cannot be negative."
-msgstr "Yaklaşık maliyet negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_authority_price_non_negative
-msgid "The authority unit price cannot be negative."
-msgstr "İdare birim fiyatı negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_bid_total_positive
-msgid "The bid amount cannot be negative."
-msgstr "Teklif tutarı negatif olamaz."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "The bid is already in draft."
-msgstr "Teklif zaten taslak aşamasındadır."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid ""
-"The bid is below the limit value in a tender that rejects such bids without "
-"explanation (Law 4734 art.38). It cannot be marked as submitted."
-msgstr "Teklif, bu tür teklifleri açıklama istemeden reddeden bir ihalede sınır değerin altındadır (4734 sayılı Kanun m.38). Gönderildi olarak işaretlenemez."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "The bid line must use a work item of the same tender."
-msgstr "Teklif kalemi, aynı ihaleye ait bir iş kalemini kullanmalıdır."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "The bid must belong to the same company as the tender."
-msgstr "Teklif, ihale ile aynı şirkete ait olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_contract_price_non_negative
-msgid "The contract price cannot be negative."
-msgstr "Sözleşme bedeli negatif olamaz."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_discount_rate_range
-msgid "The discount rate must be between 0 and 100."
-msgstr "İndirim oranı 0 ile 100 arasında olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_month_count_positive
-msgid "The duration must be at least 1 month."
-msgstr "Süre en az 1 ay olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_period_valid
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_period_valid
-msgid "The end date cannot precede the start date."
-msgstr "Bitiş tarihi başlangıç tarihinden önce olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_gross_wage_positive
-msgid "The gross minimum wage must be positive."
-msgstr "Brüt asgari ücret pozitif olmalıdır."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "The labour calculation is linked to another tender."
-msgstr "İşçilik hesaplaması başka bir ihaleye bağlıdır."
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/labor.py:0
-#: code:addons/ekap_tender/models/tender.py:0
-msgid "The labour calculation must belong to the same company as the tender."
-msgstr "İşçilik hesaplaması, ihale ile aynı şirkete ait olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_limit_value_non_negative
-msgid "The limit value cannot be negative."
-msgstr "Sınır değer negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_monthly_hours_positive
-msgid "The monthly working hours must be positive."
-msgstr "Aylık çalışma saati pozitif olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_offer_price_non_negative
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_offer_price_non_negative
-msgid "The offer unit price cannot be negative."
-msgstr "Teklif birim fiyatı negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_quantity_non_negative
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_bid_line_quantity_non_negative
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_item_quantity_non_negative
-msgid "The quantity cannot be negative."
-msgstr "Miktar negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_parameter_value_positive
-msgid "The rate/coefficient cannot be negative."
-msgstr "Oran/katsayı negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_code_company_uniq
-msgid "The same analysis code cannot be defined twice."
-msgstr "Aynı analiz kodu iki kez tanımlanamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_analysis_line_unit_price_non_negative
-msgid "The unit price cannot be negative."
-msgstr "Birim fiyat negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_tender_valid_bid_count_non_negative
-msgid "The valid bid count cannot be negative."
-msgstr "Geçerli teklif sayısı negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_worker_count_positive
-msgid "The worker count must be at least 1."
-msgstr "İşçi sayısı en az 1 olmalıdır."
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__total_with_vat
-#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
-msgid "Total with VAT"
-msgstr "KDV Dahil Toplam"
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_calc_extra_costs_non_negative
-msgid ""
-"Transport, clothing, overtime hours and overtime coefficient cannot be "
-"negative."
-msgstr "Ulaşım, giyim, fazla mesai saati ve fazla mesai katsayısı negatif olamaz."
-
-#. module: ekap_tender
-#: model:ir.model.constraint,message:ekap_tender.constraint_ekap_labor_rate_unique_date_from_company
-msgid "Two minimum wage periods cannot share the same start date."
-msgstr "İki asgari ücret dönemi aynı başlangıç tarihini paylaşamaz."
-
-#. module: ekap_tender
-#: model_terms:ir.ui.view,arch_db:ekap_tender.report_ekap_bid_schedule
-msgid "VAT"
-msgstr "KDV"
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_bid__vat_amount
-msgid "VAT Amount"
-msgstr "KDV Tutarı"
-
-#. module: ekap_tender
-#: model_terms:ir.ui.view,arch_db:ekap_tender.view_ekap_tender_form
-msgid "e.g. ABC Construction Ltd."
-msgstr "örn. ABC İnşaat Ltd. Şti."
+msgid "ekap_tender_id"
+msgstr "EKAP İhalesi"
 
 #. module: ekap_tender
 #. odoo-python
 #: code:addons/ekap_tender/models/tender.py:0
 msgid "tender_id"
 msgstr "İhale"
-
-#. module: ekap_tender
-#. odoo-python
-#: code:addons/ekap_tender/models/bid.py:0
-msgid "Only a submitted bid can be reset to draft."
-msgstr "Yalnızca gönderilmiş bir teklif taslağa döndürülebilir."
-
-#. module: ekap_tender
-#: model:ir.model.fields,field_description:ekap_tender.field_ekap_labor_calc__parameter_warning
-msgid "Parameter Check"
-msgstr "Parametre Kontrolü"
-
-#. module: ekap_tender
-#: model:ir.model.fields,help:ekap_tender.field_ekap_analysis__profit_overhead_rate
-msgid ""
-"Rate added on top of the total of a public or company analysis (default: "
-"parameter ANALYSIS_PROFIT_OVERHEAD = 25%). Not used for new unit prices: "
-"those read NEW_UNIT_PRICE_PROFIT and NEW_UNIT_PRICE_OVERHEAD (YİGŞ art.22)."
-msgstr "Kamu veya şirket analizlerinde toplamın üzerine eklenen oran (varsayılan: parametre ANALYSIS_PROFIT_OVERHEAD = %25). Yeni birim fiyatlarda kullanılmaz: bunlar NEW_UNIT_PRICE_PROFIT ve NEW_UNIT_PRICE_OVERHEAD parametrelerini okur (YİGŞ m.22)."

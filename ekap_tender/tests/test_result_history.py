@@ -11,10 +11,18 @@ class TestAwardResult(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Tender = cls.env["ekap.tender"]
-        cls.contracting_authority = "Test Municipality"
+        cls.authority = cls.env["res.partner"].create(
+            {"name": "Test Municipality", "is_company": True}
+        )
+        cls.other_authority = cls.env["res.partner"].create(
+            {"name": "Other Municipality", "is_company": True}
+        )
+        cls.nobody = cls.env["res.partner"].create(
+            {"name": "Nobody Municipality", "is_company": True}
+        )
 
         def tender(**vals):
-            vals.setdefault("contracting_authority", cls.contracting_authority)
+            vals.setdefault("partner_id", cls.authority.id)
             vals.setdefault("tender_type", "works")
             return cls.Tender.create(vals)
 
@@ -39,7 +47,7 @@ class TestAwardResult(TransactionCase):
             contract_price=900_000, valid_bid_count=3,
         )
         cls.tother = tender(
-            contracting_authority="Other Municipality", state="lost", approximate_cost=1_000_000,
+            partner_id=cls.other_authority.id, state="lost", approximate_cost=1_000_000,
             contract_price=500_000, valid_bid_count=2,
         )
 
@@ -54,7 +62,7 @@ class TestAwardResult(TransactionCase):
         self.assertEqual(self.tnoprice.discount_rate, 0.0)
 
     def test_history_counts_what_it_used(self):
-        history = self.Tender._authority_history(self.contracting_authority, "works")
+        history = self.Tender._authority_history(self.authority, "works")
         # four concluded results of this authority and kind; the one without a
         # contract price is counted but cannot enter the mean
         self.assertEqual(history["considered"], 4)
@@ -63,19 +71,19 @@ class TestAwardResult(TransactionCase):
         self.assertAlmostEqual(history["mean_valid_bids"], 3.0, places=4)
 
     def test_history_excludes_the_record_being_filled(self):
-        history = self.Tender._authority_history(self.contracting_authority, "works", exclude_id=self.t10.id)
+        history = self.Tender._authority_history(self.authority, "works", exclude_id=self.t10.id)
         self.assertEqual(history["considered"], 3)
         self.assertEqual(history["used"], 2)
         self.assertAlmostEqual(history["mean_discount"], 5.0, places=4)
 
     def test_history_is_scoped_by_tender_kind(self):
-        history = self.Tender._authority_history(self.contracting_authority, "services")
+        history = self.Tender._authority_history(self.authority, "services")
         self.assertEqual(history["considered"], 1)
         self.assertEqual(history["used"], 1)
         self.assertAlmostEqual(history["mean_discount"], 10.0, places=4)
 
     def test_history_of_an_unknown_authority_is_empty(self):
-        history = self.Tender._authority_history("Nobody Municipality", "works")
+        history = self.Tender._authority_history(self.nobody, "works")
         self.assertEqual(history["considered"], 0)
         self.assertEqual(history["used"], 0)
         self.assertEqual(history["mean_discount"], 0.0)
@@ -92,7 +100,7 @@ class TestAwardResult(TransactionCase):
             "Enter the contracting authority",
             self.Tender.new({}).authority_history,
         )
-        fresh = self.Tender.create({"contracting_authority": "Nobody Municipality", "tender_type": "works"})
+        fresh = self.Tender.create({"partner_id": self.nobody.id, "tender_type": "works"})
         self.assertIn("No concluded tender of this authority", fresh.authority_history)
 
     def test_the_result_filters_are_searchable(self):

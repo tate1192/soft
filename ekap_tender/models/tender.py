@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 TENDER_TYPES = [
@@ -25,6 +25,15 @@ TENDER_STATES = [
     ("cancelled", "Cancelled"),
 ]
 
+LOSS_REASONS = [
+    ("price", "Lost on Price"),
+    ("technical", "Technical Score"),
+    ("document", "Document / Qualification"),
+    ("disqualified", "Disqualified"),
+    ("cancelled", "Tender Cancelled"),
+    ("other", "Other"),
+]
+
 
 class EkapTender(models.Model):
     """One public tender (tender) the company follows or bids on."""
@@ -41,7 +50,14 @@ class EkapTender(models.Model):
         tracking=True,
         help="Tender reference number: year/province/authority/sequence, e.g. 2026/123456.",
     )
-    contracting_authority = fields.Char(string="Contracting Authority", tracking=True)
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Contracting Authority",
+        tracking=True,
+        index=True,
+        help="The authority (customer) the tender is opened by; the sale order of a "
+        "won tender is created for this partner.",
+    )
     province_id = fields.Many2one(
         "res.country.state",
         string="Province",
@@ -147,10 +163,45 @@ class EkapTender(models.Model):
         help="The contract price of the result notice. Together with the approximate cost "
         "it gives the discount the authority actually awarded.",
     )
+    winning_bid_amount = fields.Monetary(
+        string="Winning Bid",
+        tracking=True,
+        help="The winner's bid amount from the result notice. The contract price can "
+        "differ because of variations or corrections.",
+    )
     valid_bid_count = fields.Integer(
         string="Valid Bids",
         help="How many valid bids the authority evaluated. One valid bid means there was "
         "no real competition — the flag procurement watchdogs look for.",
+    )
+    our_rank = fields.Integer(
+        string="Our Rank",
+        tracking=True,
+        help="Rank of our best bid in the result notice; 0 means unknown or not ranked.",
+    )
+    result_date = fields.Date(
+        string="Result Date",
+        tracking=True,
+        help="Date of the result notice; the monthly and yearly analysis groups on it.",
+    )
+    loss_reason = fields.Selection(
+        LOSS_REASONS,
+        string="Loss Reason",
+        tracking=True,
+        help="Why this tender was lost; used to group the learning history.",
+    )
+    price_gap = fields.Monetary(
+        string="Gap to Winning Bid",
+        compute="_compute_price_gap",
+        store=True,
+        help="Winning bid minus our best submitted bid. Positive means our offer was "
+        "lower than the winner's; negative means our offer was higher.",
+    )
+    price_gap_percent = fields.Float(
+        string="Gap to Winning Bid (%)",
+        compute="_compute_price_gap",
+        store=True,
+        digits=(6, 2),
     )
     discount_rate = fields.Float(
         string="Discount (%)",
@@ -168,6 +219,32 @@ class EkapTender(models.Model):
         help="What the tenders recorded in this database say about the same authority and "
         "the same tender kind: how many results exist, their mean discount and the mean "
         "number of valid bids. It grows with every result you record.",
+    )
+    is_won = fields.Integer(
+        string="Won",
+        compute="_compute_outcome_flags",
+        store=True,
+        help="1 when the tender is won, 0 otherwise; a pivot/graph measure for "
+        "win counts.",
+    )
+    is_lost = fields.Integer(
+        string="Lost",
+        compute="_compute_outcome_flags",
+        store=True,
+        help="1 when the tender is lost, 0 otherwise; a pivot/graph measure for "
+        "loss counts.",
+    )
+    sale_order_ids = fields.One2many(
+        "sale.order", "ekap_tender_id", string="Sale Orders"
+    )
+    sale_order_count = fields.Integer(
+        compute="_compute_sale_orders", store=True, string="Sale Order Count"
+    )
+    sale_order_amount = fields.Monetary(
+        string="Sold Amount",
+        compute="_compute_sale_orders",
+        store=True,
+        help="Total amount of the sale orders created from this tender.",
     )
 
     note = fields.Html(string="Notes")
@@ -188,6 +265,22 @@ class EkapTender(models.Model):
         "CHECK(valid_bid_count >= 0)",
         "The valid bid count cannot be negative.",
     )
+    _our_rank_non_negative = models.Constraint(
+        "CHECK(our_rank >= 0)",
+        "Our rank cannot be negative.",
+    )
+    _winning_bid_non_negative = models.Constraint(
+        "CHECK(winning_bid_amount >= 0)",
+        "The winning bid cannot be negative.",
+    )
+
+    @api.constrains("our_rank", "winning_bid_amount")
+    def _check_outcome_amounts(self):
+        for tender in self:
+            if tender.our_rank < 0:
+                raise ValidationError(_("Our rank cannot be negative."))
+            if tender.winning_bid_amount < 0:
+                raise ValidationError(_("The winning bid cannot be negative."))
 
     @api.constrains("company_id", "labor_calc_id")
     def _check_labor_calc_company(self):
@@ -237,6 +330,39 @@ class EkapTender(models.Model):
         for tender in self:
             bids = tender.bid_ids.filtered(lambda b: b.state != "cancelled")
             tender.best_bid_id = bids.sorted("bid_total")[:1]
+
+    @api.depends("winning_bid_amount", "bid_ids.bid_total", "bid_ids.state")
+    def _compute_price_gap(self):
+        """Distance of our best submitted bid to the winner's bid.
+
+        Only bids that actually went to the authority count: a draft or ready bid
+        is not an offer yet, and a zero total draft would turn the gap into the
+        whole winning amount.
+        """
+        for tender in self:
+            bids = tender.bid_ids.filtered(
+                lambda bid: bid.state in ("submitted", "won", "lost")
+            )
+            best = bids.sorted("bid_total")[:1]
+            if tender.winning_bid_amount and best:
+                gap = tender.winning_bid_amount - best.bid_total
+                tender.price_gap = gap
+                tender.price_gap_percent = gap / tender.winning_bid_amount * 100.0
+            else:
+                tender.price_gap = 0.0
+                tender.price_gap_percent = 0.0
+
+    @api.depends("state")
+    def _compute_outcome_flags(self):
+        for tender in self:
+            tender.is_won = 1 if tender.state == "won" else 0
+            tender.is_lost = 1 if tender.state == "lost" else 0
+
+    @api.depends("sale_order_ids", "sale_order_ids.amount_total")
+    def _compute_sale_orders(self):
+        for tender in self:
+            tender.sale_order_count = len(tender.sale_order_ids)
+            tender.sale_order_amount = sum(tender.sale_order_ids.mapped("amount_total"))
 
     @api.depends(
         "bid_ids.state",
@@ -295,7 +421,7 @@ class EkapTender(models.Model):
 
     @api.model
     def _authority_history(
-        self, contracting_authority, tender_type=None, exclude_id=None, company_id=None
+        self, partner, tender_type=None, exclude_id=None, company_id=None
     ):
         """Discount and competition of the concluded tenders of one authority.
 
@@ -305,9 +431,9 @@ class EkapTender(models.Model):
         anybody should bid on, so the counts travel with it.
         """
         empty = {"considered": 0, "used": 0, "mean_discount": 0.0, "mean_valid_bids": 0.0}
-        if not contracting_authority:
+        if not partner:
             return empty
-        domain = [("contracting_authority", "=", contracting_authority), ("state", "in", ("won", "lost"))]
+        domain = [("partner_id", "=", partner.id), ("state", "in", ("won", "lost"))]
         if tender_type:
             domain.append(("tender_type", "=", tender_type))
         if exclude_id:
@@ -327,7 +453,7 @@ class EkapTender(models.Model):
         }
 
     @api.depends(
-        "contracting_authority",
+        "partner_id",
         "tender_type",
         "state",
         "company_id",
@@ -337,11 +463,11 @@ class EkapTender(models.Model):
     )
     def _compute_authority_history(self):
         for tender in self:
-            if not tender.contracting_authority:
+            if not tender.partner_id:
                 tender.authority_history = _("Enter the contracting authority to see its history.")
                 continue
             history = self._authority_history(
-                tender.contracting_authority,
+                tender.partner_id,
                 tender.tender_type,
                 tender.id,
                 company_id=tender.company_id.id,
@@ -463,6 +589,74 @@ class EkapTender(models.Model):
             "view_mode": "list,form",
             "domain": [("tender_id", "=", self.id)],
             "context": {"default_tender_id": self.id},
+        }
+
+    def action_create_sale_order(self):
+        """Create the sale order of a won tender from its award result."""
+        self.ensure_one()
+        if self.state != "won":
+            raise UserError(_("A sale order can only be created for a won tender."))
+        if self.sale_order_ids:
+            raise UserError(_("This tender already has a sale order."))
+        if not self.partner_id:
+            raise UserError(
+                _("Enter the contracting authority before creating the sale order.")
+            )
+        amount = (
+            self.contract_price
+            or self.winning_bid_amount
+            or self.best_bid_id.bid_total
+        )
+        if not amount:
+            raise UserError(
+                _(
+                    "Enter the contract price or the winning bid before creating "
+                    "the sale order."
+                )
+            )
+        product = self.env.ref("ekap_tender.product_ekap_tender_award")
+        order = self.env["sale.order"].create(
+            {
+                "partner_id": self.partner_id.id,
+                "company_id": self.company_id.id,
+                "origin": self.name,
+                "client_order_ref": self.tender_no or False,
+                "ekap_tender_id": self.id,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "product_uom_id": product.uom_id.id,
+                            "name": _(
+                                "EKAP tender %(reference)s — %(authority)s",
+                                reference=self.name,
+                                authority=self.partner_id.name,
+                            ),
+                            "product_uom_qty": 1.0,
+                            "price_unit": amount,
+                        }
+                    )
+                ],
+            }
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Sale Order"),
+            "res_model": "sale.order",
+            "res_id": order.id,
+            "view_mode": "form",
+            "target": "current",
+        }
+
+    def action_open_sale_orders(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Sale Orders"),
+            "res_model": "sale.order",
+            "view_mode": "list,form",
+            "domain": [("ekap_tender_id", "=", self.id)],
+            "context": {"default_ekap_tender_id": self.id},
         }
 
 

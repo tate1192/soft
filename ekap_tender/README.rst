@@ -30,11 +30,20 @@ What it does
   month using the components of the KİK labour module.
 * **Report**: the *Unit Price Bid Schedule* PDF with bid lines, securities,
   taxes and the result of the controls.
-* **Award result**: winning firm, contract price and number of valid bids from
-  the result notice. The discount follows from the approximate cost, and the
-  tender shows what the results recorded in the database say about the same
+* **Award result**: winning firm, winning bid, contract price, our rank, valid
+  bid count and result date from the result notice, the loss reason when the
+  tender is lost and the gap between the winning bid and our best submitted
+  bid (money and percent). The discount follows from the approximate cost, and
+  the tender shows what the results recorded in the database say about the same
   authority: how many results exist, their mean discount and mean number of
   valid bids.
+* **Sale order** (``sale.order``): a won tender creates its sale order in one
+  click, priced with the contract price (else the winning bid) for the
+  contracting authority; the order and the tender stay linked
+  (``ekap_tender_id``) and the tender shows the sold amount.
+* **Tender analysis**: pivot and graph views on the tenders — who won, by how
+  much, why we lost, by authority, tender type, winning firm, loss reason and
+  result month/year.
 
 Where the numbers come from
 ---------------------------
@@ -111,7 +120,9 @@ Tests
 The suite covers the two limit value formulas, the abnormally low bid states,
 the labour floor arithmetic, securities, stamp duty, VAT, the amount parser,
 access rights, company-specific parameters, the tender → items → bid → controls
-flow, the lowest-bid selection and the award result/history. **72 tests.**
+flow, the lowest-bid selection, the award result/history, the outcome fields
+and price gap, the sale order of a won tender and the analysis views.
+**87 tests.**
 
 License
 -------

@@ -1,6 +1,6 @@
 {
     "name": "EKAP Tender",
-    "version": "19.0.1.0.4",
+    "version": "19.0.1.1.0",
     "summary": "Bid preparation and bid pricing for Turkish public tenders (EKAP): "
     "limit value, abnormally low bid, labour minimum cost, security/stamp duty/VAT",
     "author": "Softteknik Bilişim",
@@ -18,12 +18,14 @@
         "security/ir.model.access.csv",
         "data/parameter_data.xml",
         "data/sequence_data.xml",
+        "data/product_data.xml",
         "views/tender_views.xml",
         "views/bid_views.xml",
         "views/analysis_views.xml",
         "views/labor_views.xml",
         "views/parameter_views.xml",
         "views/limit_value_wizard_views.xml",
+        "views/sale_order_views.xml",
         "views/menu.xml",
         "report/bid_report.xml",
     ],

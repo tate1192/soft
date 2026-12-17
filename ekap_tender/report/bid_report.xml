@@ -21,7 +21,7 @@
                             <div class="col-6">
                                 <div><strong>Tender:</strong> <span t-out="doc.tender_id.name"/></div>
                                 <div><strong>Ref:</strong> <span t-out="doc.tender_id.tender_no or ''"/></div>
-                                <div><strong>Authority:</strong> <span t-out="doc.tender_id.contracting_authority or ''"/></div>
+                                <div><strong>Authority:</strong> <span t-out="doc.tender_id.partner_id.name or ''"/></div>
                                 <div><strong>Tender Date:</strong>
                                     <span t-field="doc.tender_id.bid_deadline"
                                           t-options="{'format': 'dd/MM/yyyy HH:mm'}"/>

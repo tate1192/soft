@@ -469,6 +469,10 @@ class EkapBid(models.Model):
             # overwrite what the operator typed from the result notice.
             if not bid.tender_id.winning_firm:
                 vals["winning_firm"] = bid.company_id.name
+            if not bid.tender_id.winning_bid_amount:
+                vals["winning_bid_amount"] = bid.bid_total
+            if not bid.tender_id.result_date:
+                vals["result_date"] = fields.Date.context_today(bid)
             bid.tender_id.write(vals)
         return True
 
@@ -483,7 +487,10 @@ class EkapBid(models.Model):
                 lambda other: other.state == "won"
             ) - bid
             if not other_won:
-                bid.tender_id.write({"state": "lost"})
+                vals = {"state": "lost"}
+                if not bid.tender_id.result_date:
+                    vals["result_date"] = fields.Date.context_today(bid)
+                bid.tender_id.write(vals)
         return True
 
     def _restore_tender_state(self):
