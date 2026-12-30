@@ -16,22 +16,22 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: master_product_pdf
-#: model:ir.actions.report,print_report_name:master_product_pdf.sale_agreement_menu
+#: model:ir.actions.report,print_report_name:master_product_pdf.master_agreement_menu
 msgid "'Agreement - %s' % (object.name)"
 msgstr ""
 
 #. module: master_product_pdf
-#: model:ir.actions.report,print_report_name:master_product_pdf.sale_proforma_menu
+#: model:ir.actions.report,print_report_name:master_product_pdf.master_proforma_menu
 msgid "'Pro Forma - %s' % (object.name)"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "(hereinafter referred to as the \"BUYER\"), was signed on"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid ""
 "(hereinafter referred to as the \"SELLER\"),\n"
 "                            and"
@@ -87,22 +87,22 @@ msgid "<span>Disc.%</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<span>Equipment Description</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<span>HS Code</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<span>Origin</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<span>Quantity</span>"
 msgstr ""
 
@@ -114,32 +114,32 @@ msgid "<span>Taxes</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<span>Unit Price</span>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-msgid "<strong class=\" \" style=\"font-size: 30px;\">Pro Forma Invoice:</strong>"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
+msgid "<strong style=\"font-size: 30px;\">Pro Forma Invoice:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>ARTICLE 1 - PARTIES:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>ARTICLE 2 - DESCRIPTION OF GOODS:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
-msgid "<strong>ARTICLE 3 - DELIVERY METHOD:</strong>"
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
+msgid "<strong>ARTICLE 3 - TERMS AND CONDITIONS:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Buyer Company Stamp and Signature</strong>"
 msgstr ""
 
@@ -151,18 +151,18 @@ msgid "<strong>Dear</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<strong>Delivery Method:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Delivery Terms:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Estimated Delivery Date:</strong>"
 msgstr ""
 
@@ -172,45 +172,45 @@ msgid "<strong>Fiscal Position Note:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Grand Total:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Manufacturer:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Payment Terms:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<strong>Pro Forma Date:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<strong>Pro Forma No:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<strong>Product Model:</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "<strong>Seller Company Stamp and Signature</strong>"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_sale_prof_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_proforma_layout
 msgid "<strong>Total:</strong>"
 msgstr ""
 
@@ -251,7 +251,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "HS Code"
 msgstr ""
 
@@ -279,7 +279,7 @@ msgstr ""
 
 #. module: master_product_pdf
 #: model:ir.actions.report,name:master_product_pdf.master_v3_menu
-msgid "Master v3 - Modern Quotation"
+msgid "Master v3 - Quotation"
 msgstr ""
 
 #. module: master_product_pdf
@@ -304,7 +304,7 @@ msgid "Order No"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "Origin"
 msgstr ""
 
@@ -326,12 +326,12 @@ msgid "Price Quotation"
 msgstr ""
 
 #. module: master_product_pdf
-#: model:ir.actions.report,name:master_product_pdf.sale_proforma_menu
-msgid "Pro Forma Invoice"
+#: model:ir.actions.report,name:master_product_pdf.master_proforma_menu
+msgid "Master Proforma"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "Products and Services"
 msgstr ""
 
@@ -346,7 +346,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "Quantity"
 msgstr ""
 
@@ -363,12 +363,12 @@ msgid "STANDARD FEATURES"
 msgstr ""
 
 #. module: master_product_pdf
-#: model:ir.actions.report,name:master_product_pdf.sale_agreement_menu
-msgid "Sales Agreement"
+#: model:ir.actions.report,name:master_product_pdf.master_agreement_menu
+msgid "Master Agreement"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "Sales Agreement /"
 msgstr ""
 
@@ -414,6 +414,7 @@ msgstr ""
 
 #. module: master_product_pdf
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "Tax ID"
 msgstr ""
 
@@ -431,7 +432,7 @@ msgid "Terms and Conditions"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid "This agreement, between"
 msgstr ""
 
@@ -455,7 +456,7 @@ msgid "Your Reference"
 msgstr ""
 
 #. module: master_product_pdf
-#: model_terms:ir.ui.view,arch_db:master_product_pdf.sale_agreement_layout_document
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_agreement_layout
 msgid ""
 "with full agreement on all its terms.\n"
 "                            In this agreement, the \"SELLER\" and the \"BUYER\" are each referred to individually as a \"Party\" and\n"

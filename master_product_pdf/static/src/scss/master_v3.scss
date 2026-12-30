@@ -18,11 +18,14 @@ $ed3-line: #E3E7EB;
 $ed3-ink: #23282F;
 
 // The report bundle paints the body white; the grey page comes from the
-// template's @page rule, so the body has to stay transparent.
-body.o_body_pdf, body.o_body_html { background-color: transparent; }
+// template's @page rule, so the body has to stay transparent for v3 only.
+body.o_body_pdf[data-report-id="master_product_pdf.master_v3_menu"] {
+    background-color: transparent;
+}
 
 // ── Header ────────────────────────────────────────────────────────────────
 .master-v3-header {
+    font-family: 'Helvetica', sans-serif;
     .ed3-hdr {
         display: flex;
         justify-content: space-between;
@@ -45,6 +48,7 @@ body.o_body_pdf, body.o_body_html { background-color: transparent; }
 
 // ── Footer ────────────────────────────────────────────────────────────────
 .master-v3-footer {
+    font-family: 'Helvetica', sans-serif;
     .ed3-ftr {
         display: flex;
         justify-content: space-between;
@@ -124,17 +128,29 @@ body.o_body_pdf, body.o_body_html { background-color: transparent; }
 
     // Product
     .ed3-product-name { font-size: 14pt; font-weight: bold; color: $ed3-black; margin: 10mm 0 8px 0; }
-    .ed3-img { border-radius: 6px; overflow: hidden; font-size: 0; line-height: 0; }
-    .ed3-img img { width: 100%; display: block; }
+    .ed3-img {
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 0;
+        line-height: 0;
+        text-align: center;
+        page-break-inside: avoid;
+    }
+    .ed3-img img {
+        width: auto;
+        max-width: 100%;
+        max-height: 95mm;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
     .ed3-imgcap {
         background-color: $ed3-black;
         color: $ed3-gray-light;
         font-size: 7pt;
         line-height: normal;
         padding: 5px 12px;
-        border-bottom-left-radius: 6px;
-        border-bottom-right-radius: 6px;
-        margin-top: 0;
+        margin: 0;
     }
     .ed3-bank {
         background-color: $ed3-paper;
@@ -185,7 +201,7 @@ body.o_body_pdf, body.o_body_html { background-color: transparent; }
         // Fixed layout is required: with auto layout PlutoPrint ignores the
         // <col> widths and squashes the description column.
         table-layout: fixed;
-        width: auto;
+        width: 100%;
         border-collapse: separate;
         border-spacing: 1.2mm 0;
         font-size: 8.5pt;
@@ -201,7 +217,7 @@ body.o_body_pdf, body.o_body_html { background-color: transparent; }
             transform: skewX(-14deg);
         }
         thead th span { display: block; transform: skewX(14deg); }
-        thead th:first-child { background-color: $ed3-red; color: $ed3-gray-light; text-align: left; }
+        thead th:first-child { background-color: $ed3-red; color: #FFFFFF; text-align: left; }
         td {
             padding: 6px 8px;
             text-align: right;

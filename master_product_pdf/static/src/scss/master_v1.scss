@@ -14,6 +14,7 @@ $ex1-ink: #1F2937;
 
 // ── Header ────────────────────────────────────────────────────────────────
 .master-v1-header {
+    font-family: 'Helvetica', sans-serif;
     .ex1-hdr {
         display: flex;
         justify-content: space-between;
@@ -35,6 +36,7 @@ $ex1-ink: #1F2937;
 
 // ── Footer ────────────────────────────────────────────────────────────────
 .master-v1-footer {
+    font-family: 'Helvetica', sans-serif;
     .ex1-ftr {
         display: flex;
         justify-content: space-between;

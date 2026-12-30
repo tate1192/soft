@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="sale_agreement_layout_document">
+    <template id="master_agreement_layout">
         <t t-call="web.external_layout">
             <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
-            <div class="page" style="font-family:'Roboto'; font-size:15px !important; ">
+            <div class="page" style="font-family:'Roboto'; font-size:15px !important;">
                 <div class="oe_structure"/>
-                <div class="text-end"
-                     style="font-family:'Roboto-Bold'; font-size: 16px;color:#6F8490; padding-right:4px; ">
+                <div class="text-end mb-2" style="font-size: 16px; color: #6F8490; padding-right: 4px;">
                     <strong>Sales Agreement /
                         <span t-field="doc.name"/>
                     </strong>
@@ -14,17 +13,18 @@
                 <br/>
                 <br/>
                 <br/>
-                <div class="align-items-start " style=" ">
+                <div class="mb-2">
                     <ul class="list-unstyled">
                         <li>
                             <strong>ARTICLE 1 - PARTIES:</strong>
                         </li>
+                        <t t-set="buyer_id" t-value="doc.partner_id.parent_id or doc.partner_id"/>
                         <p>This agreement, between
                             <strong t-field="doc.company_id"/>
                             (hereinafter referred to as the "SELLER"),
                             and
-                            <strong t-field="doc.partner_id.parent_id"/>
-                            (hereinafter referred to as the "BUYER"), was signed on 
+                            <strong t-field="buyer_id.name"/>
+                            (hereinafter referred to as the "BUYER"), was signed on
                             <strong>
                                 <span t-field="doc.date_order" t-options='{"format": "dd/MM/yyyy"}'/>
                             </strong>
@@ -36,26 +36,37 @@
                             receivables from the "SELLER".
                         </p>
                     </ul>
+                    <div class="mb-2" style="font-size: 13px;">
+                        <div t-if="buyer_id.street or buyer_id.street2 or buyer_id.city or buyer_id.state_id or buyer_id.country_id">
+                            <t t-if="buyer_id.street"><span t-field="buyer_id.street"/></t><t t-if="buyer_id.street2">, <span t-field="buyer_id.street2"/></t><t t-if="buyer_id.city">, <span t-field="buyer_id.city"/></t><t t-if="buyer_id.state_id"> / <span t-field="buyer_id.state_id.name"/></t><t t-if="buyer_id.country_id"> / <span t-field="buyer_id.country_id.name"/></t>
+                        </div>
+                        <div t-if="buyer_id.vat">
+                            <t t-if="doc.company_id.account_fiscal_country_id.vat_label" t-out="doc.company_id.account_fiscal_country_id.vat_label"/><t t-else="">Tax ID</t>:
+                            <span t-field="buyer_id.vat"/>
+                        </div>
+                    </div>
                 </div>
-                <div class="align-items-start " style=" ">
+                <div class="mb-2">
                     <strong>ARTICLE 2 - DESCRIPTION OF GOODS:</strong>
                 </div>
-                <!-- Is there a discount on at least one line? -->
                 <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
-                <t t-set="display_discount" t-value="any(l.discount for l in lines_to_report)"/>
-                <table class="o_main_table table-borderless">
+                <table class="table table-borderless o_main_table w-100">
+                    <colgroup>
+                        <col style="width: 50%;"/>
+                        <col style="width: 15%;"/>
+                        <col style="width: 15%;"/>
+                        <col style="width: 20%;"/>
+                    </colgroup>
                     <thead style="display: table-row-group">
                         <tr>
-                            <th width="50%" class="text-start">Products and Services</th>
-                            <th width="10%" class="text-center">Quantity</th>
-                            <th width="10%" class="text-center">Origin</th>
-                            <th width="15%" class="text-center">HS Code</th>
+                            <th class="text-start">Products and Services</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-center">Origin</th>
+                            <th class="text-center">HS Code</th>
                         </tr>
                     </thead>
                     <tbody class="sale_tbody">
-                        <t t-set="current_subtotal" t-value="0"/>
                         <t t-foreach="lines_to_report" t-as="line">
-                            <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal"/>
                             <tr t-att-class="'bg-200 font-weight-bold o_line_section' if line.display_type == 'line_section' else 'font-italic o_line_note' if line.display_type == 'line_note' else ''">
                                 <t t-if="not line.display_type">
                                     <td class="text-start">
@@ -73,14 +84,12 @@
                                     </td>
                                 </t>
                                 <t t-if="line.display_type == 'line_section'">
-                                    <td colspan="99">
+                                    <td colspan="4">
                                         <span t-field="line.name"/>
                                     </td>
-                                    <t t-set="current_section" t-value="line"/>
-                                    <t t-set="current_subtotal" t-value="0"/>
                                 </t>
                                 <t t-if="line.display_type == 'line_note'">
-                                    <td colspan="99">
+                                    <td colspan="4">
                                         <span t-field="line.name"/>
                                     </td>
                                 </t>
@@ -89,7 +98,7 @@
                     </tbody>
                 </table>
 
-                <div class="align-items-start " style="">
+                <div class="mb-2 mt-3">
                     <ul class="list-unstyled">
                         <li>
                             <strong>Grand Total:</strong>
@@ -114,26 +123,23 @@
                     </ul>
                 </div>
 
-                <div class="align-items-start " style=" ">
-                    <t t-if="doc.sale_terms_down">
-                        <strong>ARTICLE 3 - DELIVERY METHOD:</strong>
-                        <span t-field="doc.sale_terms_down"/>
-                    </t>
+                <div class="mb-2" t-if="doc.sale_terms_down and not is_html_empty(doc.sale_terms_down)">
+                    <strong>ARTICLE 3 - TERMS AND CONDITIONS:</strong>
+                    <div t-field="doc.sale_terms_down"/>
                 </div>
 
-                <div class="align-items-start " style=" ">
+                <div class="mb-2" t-if="doc.sale_agreement and not is_html_empty(doc.sale_agreement)">
                     <div t-field="doc.sale_agreement"/>
                 </div>
 
                 <br/>
                 <br/>
 
-                <!-- İmza ve Notlar -->
                 <div class="row">
                     <div class="col-6">
                         <strong>Seller Company Stamp and Signature</strong>
-                        <div class=" ">
-                            <img class=" " t-if="doc.company_id.pdf_signature"
+                        <div>
+                            <img t-if="doc.company_id.pdf_signature"
                                  t-att-src="image_data_uri(doc.company_id.pdf_signature)" style="max-height:110px;"/>
                         </div>
                     </div>
@@ -147,10 +153,10 @@
         </t>
     </template>
 
-    <template id="sale_agreement_layout">
+    <template id="master_agreement_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="master_product_pdf.sale_agreement_layout_document" t-lang="doc.partner_id.lang"/>
+                <t t-call="master_product_pdf.master_agreement_layout" t-lang="doc.partner_id.lang"/>
             </t>
         </t>
     </template>

@@ -13,10 +13,6 @@
                  ════════════════════════════════════════════════════════ -->
             <div class="page">
                 <div class="oe_structure"/>
-                <div class="ex1-titleblock">
-                        <h1 t-if="doc.state in ('draft', 'sent')">Price Quotation</h1>
-                        <h1 t-else="">Order</h1>
-                    </div>
                 <div class="ex1-cover-top">
                     <div class="ex1-customer">
                         <div class="ex1-customer-name">
@@ -35,7 +31,10 @@
                             <div t-field="doc.sale_terms_up"/>
                         </div>
                     </div>
-                   
+                    <div class="ex1-titleblock">
+                        <h1 t-if="doc.state in ('draft', 'sent')">Price Quotation</h1>
+                        <h1 t-else="">Order</h1>
+                    </div>
                 </div>
 
                 <div class="ex1-infobar">
@@ -76,7 +75,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 2 — Standard features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_standard_features">
+            <t t-if="doc.product_standard_features and not is_html_empty(doc.product_standard_features)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ex1-block">
@@ -89,7 +88,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 3 — Technical features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_capacity_information">
+            <t t-if="doc.product_capacity_information and not is_html_empty(doc.product_capacity_information)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ex1-block">

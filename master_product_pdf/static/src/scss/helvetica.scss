@@ -1,35 +1,25 @@
 // ------------------------------------------------------------------
-// Helvetica Font Family — wkhtmltopdf-compatible @font-face
+// Helvetica Font Family — PDF report @font-face rules
+// Served by Odoo from /master_product_pdf/static/src/fonts/Helvetica/
+// Modern formats first so engines pick woff2 before ttf.
 // ------------------------------------------------------------------
-// NOTE: wkhtmltopdf requires fonts to be accessible via HTTP URL.
-// Odoo's asset system serves these from /master_product_pdf/static/src/fonts/Helvetica/
 
 $helvetica-font-path: '../fonts/Helvetica';
 
 @font-face {
     font-family: 'Helvetica';
-    src: url('#{$helvetica-font-path}/Helvetica.ttf') format('truetype'),
+    src: url('#{$helvetica-font-path}/Helvetica.woff2') format('woff2'),
          url('#{$helvetica-font-path}/Helvetica.woff') format('woff'),
-         url('#{$helvetica-font-path}/Helvetica.woff2') format('woff2');
+         url('#{$helvetica-font-path}/Helvetica.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
 }
 
 @font-face {
     font-family: 'Helvetica';
-    src: url('#{$helvetica-font-path}/Helvetica-Bold.ttf') format('truetype'),
+    src: url('#{$helvetica-font-path}/Helvetica-Bold.woff2') format('woff2'),
          url('#{$helvetica-font-path}/Helvetica-Bold.woff') format('woff'),
-         url('#{$helvetica-font-path}/Helvetica-Bold.woff2') format('woff2');
+         url('#{$helvetica-font-path}/Helvetica-Bold.ttf') format('truetype');
     font-weight: bold;
-    font-style: normal;
-}
-
-// Backward compatibility: v2 template uses 'Helvetica-Bold' inline
-@font-face {
-    font-family: 'Helvetica-Bold';
-    src: url('#{$helvetica-font-path}/Helvetica-Bold.ttf') format('truetype'),
-         url('#{$helvetica-font-path}/Helvetica-Bold.woff') format('woff'),
-         url('#{$helvetica-font-path}/Helvetica-Bold.woff2') format('woff2');
-    font-weight: normal;
     font-style: normal;
 }

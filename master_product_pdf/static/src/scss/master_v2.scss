@@ -15,6 +15,7 @@ $ms-zebra: #F7F8FA;
 
 // ── Header ────────────────────────────────────────────────────────────────
 .master-v2-header {
+    font-family: 'Helvetica', sans-serif;
     .ms-hdr {
         display: flex;
         justify-content: space-between;
@@ -37,6 +38,7 @@ $ms-zebra: #F7F8FA;
 
 // ── Footer ────────────────────────────────────────────────────────────────
 .master-v2-footer {
+    font-family: 'Helvetica', sans-serif;
     .ms-ftr {
         display: flex;
         justify-content: space-between;
@@ -191,7 +193,7 @@ $ms-zebra: #F7F8FA;
         // Fixed layout is required: with auto layout PlutoPrint ignores the
         // <col> widths and squashes the description column.
         table-layout: fixed;
-        width: auto;
+        width: 100%;
         border-collapse: separate;
         border-spacing: 0;
         font-size: 8.5pt;

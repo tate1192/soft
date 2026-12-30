@@ -66,8 +66,8 @@
                     <t t-if="doc.master_product_id.image_1920">
                         <div class="ed3-img">
                             <img t-att-src="image_data_uri(doc.master_product_id.image_1920)"/>
+                            <div class="ed3-imgcap">* Representative image. May differ from the product in the quotation.</div>
                         </div>
-                        <div class="ed3-imgcap">* Representative image. May differ from the product in the quotation.</div>
                     </t>
                 </t>
 
@@ -80,7 +80,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 2 — Standard features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_standard_features">
+            <t t-if="doc.product_standard_features and not is_html_empty(doc.product_standard_features)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ed3-sec">
@@ -94,7 +94,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 3 — Technical features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_capacity_information">
+            <t t-if="doc.product_capacity_information and not is_html_empty(doc.product_capacity_information)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ed3-sec">
@@ -120,10 +120,10 @@
                      honours them there, while it ignores widths set on <th>. -->
                 <t t-set="ed3_w"
                    t-value="{
-                       True: {True: ('66mm', '18mm', '28mm', '14mm', '14mm', '28mm'),
-                              False: ('76mm', '20mm', '30mm', '16mm', '28mm')},
-                       False: {True: ('76mm', '20mm', '30mm', '16mm', '28mm'),
-                               False: ('86mm', '24mm', '34mm', '34mm')},
+                       True: {True: ('38%', '11%', '17%', '9%', '9%', '16%'),
+                              False: ('46%', '11%', '17%', '9%', '17%')},
+                       False: {True: ('46%', '11%', '17%', '9%', '17%'),
+                               False: ('54%', '12%', '17%', '17%')},
                    }[display_discount][display_taxes]"/>
                 <!-- PlutoPrint derives the table grid from the largest colspan;
                      a 99-column span would reshape every column, so the full
@@ -140,9 +140,9 @@
                     </colgroup>
                     <thead style="display: table-row-group">
                         <tr>
-                            <th name="th_description" class="text-start">Description</th>
-                            <th name="th_quantity" class="text-end text-nowrap">Quantity</th>
-                            <th name="th_priceunit" class="text-end text-nowrap">Unit Price</th>
+                            <th name="th_description" class="text-start"><span>Description</span></th>
+                            <th name="th_quantity" class="text-end text-nowrap"><span>Quantity</span></th>
+                            <th name="th_priceunit" class="text-end text-nowrap"><span>Unit Price</span></th>
                             <t t-if="display_discount and display_taxes">
                                 <th name="th_discount" class="text-end"><span>Disc.%</span></th>
                                 <th name="th_taxes" class="text-end"><span>Taxes</span></th>
