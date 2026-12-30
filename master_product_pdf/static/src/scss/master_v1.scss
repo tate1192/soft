@@ -1,50 +1,52 @@
-// ── Master v1 "Executive" — PlutoPrint-optimized ──────────────────────────
-// Navy #1A2B4A + gold #C9A227 palette. All rules are scoped under
-// .master-v1-executive (article) or the unique .master-v1-header/.master-v1-footer
-// classes so no rule leaks into the other reports sharing report_assets_common.
-// Flexbox and border-radius are used freely: the PlutoPrint engine supports
-// both (wkhtmltopdf does not need these tricks).
+// ── Master v1 "Executive" — Çay Yeşili + Altın (yumuşak yeşil zemin) ────────
+// Palet: koyu çay yeşili #1E6B54 + altın sarısı #C89B3C, beyaz olmayan yumuşak
+// çay yeşili sayfa zemini #E5F0EA. Tüm kurallar v1 scope'ları altındadır:
+// .master-v1-header / .master-v1-footer / .master-v1-executive.
 
-$ex1-navy: #1A2B4A;
-$ex1-gold: #C9A227;
-$ex1-gray: #6B7280;
-$ex1-gray-light: #E5E7EB;
-$ex1-bg: #F4F6FA;
-$ex1-ink: #1F2937;
+// Sayfa zemini template içindeki @page kuralından gelir; body transparan kalmalı
+// ki zemini ezmesin (sadece bu rapora özel, diğer raporlara sızmaz).
+body.o_body_pdf[data-report-id="master_product_pdf.master_v1_menu"] {
+    background-color: transparent;
+}
 
-// ── Header ────────────────────────────────────────────────────────────────
+$t1-main: #1E6B54;
+$t1-dark: #17382C;
+$t1-panel: #F1F7F3;
+$t1-stripe: #D5E7DC;
+$t1-sec-bg: #CFE4D7;
+$t1-border: #CFE2D6;
+$t1-acc-line: #C89B3C;
+$t1-acc-txt: #7A5A10;
+$t1-muted: #4A625A;
+$t1-on-dark: #F5EFD8;
+$t1-on-dark-acc: #F6E29B;
+
+// ── Running header / footer ────────────────────────────────────────────────
 .master-v1-header {
     font-family: 'Helvetica', sans-serif;
     .ex1-hdr {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: center;
         padding-bottom: 6px;
     }
-    .ex1-logo { height: 12mm; }
+    .ex1-logo { height: 8.5mm; }
     .ex1-co { text-align: right; }
-    .ex1-co-name {
-        font-size: 12pt;
-        font-weight: bold;
-        color: $ex1-navy;
-        letter-spacing: 0.5px;
-        span { font-weight: normal; font-size: 8pt; color: $ex1-gray; }
-    }
-    .ex1-co-line { font-size: 7.5pt; color: $ex1-gray; margin-top: 2px; }
-    .ex1-rule { border-top: 1.6pt solid $ex1-gold; }
+    .ex1-co-name { font-size: 9pt; font-weight: bold; color: $t1-main; letter-spacing: 0.2px; }
+    .ex1-co-line { font-size: 7.5pt; color: $t1-muted; margin-top: 2px; }
+    .ex1-rule { border-top: 1.5pt solid $t1-main; }
 }
 
-// ── Footer ────────────────────────────────────────────────────────────────
 .master-v1-footer {
     font-family: 'Helvetica', sans-serif;
     .ex1-ftr {
         display: flex;
         justify-content: space-between;
-        border-top: 0.8pt solid $ex1-gold;
+        border-top: 0.8pt solid $t1-main;
         padding-top: 5px;
-        font-size: 7.5pt;
-        color: $ex1-gray;
-        b { color: $ex1-navy; }
+        font-size: 8pt;
+        color: $t1-muted;
+        b { color: $t1-dark; }
     }
 }
 
@@ -52,173 +54,137 @@ $ex1-ink: #1F2937;
 .master-v1-executive {
     font-family: 'Helvetica', sans-serif;
     font-size: 9.5pt;
-    color: $ex1-ink;
+    color: $t1-dark;
 
-    .ex1-cover-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-top: 6mm;
-    }
-    .ex1-customer { width: 62%; }
-    .ex1-customer-name { font-size: 12pt; font-weight: bold; color: $ex1-navy; }
-    .ex1-customer-addr { font-size: 8.5pt; color: $ex1-gray; margin-top: 3px; }
-    .ex1-greet {
-        font-size: 9pt;
-        color: #4B5563;
-        line-height: 1.6;
-        margin-top: 10px;
-        border-left: 2.5pt solid $ex1-gold;
-        padding-left: 10px;
-        p { margin: 0 0 4px 0; }
-    }
-    .ex1-titleblock { text-align: right; }
-    .ex1-titleblock h1 { font-size: 25pt; font-weight: bold; color: $ex1-navy; margin: 0; }
+    .page-break { page-break-before: always; }
 
-    .ex1-infobar {
+    // Başlık sağda en üstte, müşteri/hitap bloğu altında
+    .r-titlebox { text-align: right; margin-top: 3mm; }
+    .r-titlebox h1 { font-size: 27pt; font-weight: bold; color: $t1-main; margin: 0; letter-spacing: 0.2px; line-height: 1.12; }
+    .r-title-rule { width: 48px; height: 3pt; background-color: $t1-acc-line; margin-left: auto; margin-top: 9px; }
+
+    .r-customer { margin-top: 6mm; max-width: 88%; }
+    .r-comp-name { font-size: 11.5pt; font-weight: bold; color: $t1-dark; line-height: 1.3; }
+    .r-cust-addr { font-size: 9pt; color: $t1-muted; margin-top: 4px; line-height: 1.4; }
+    .r-cust-vat { font-size: 8.8pt; color: $t1-muted; margin-top: 2px; }
+    .r-salutation { margin-top: 10px; font-size: 12pt; line-height: 1.3; color: $t1-acc-txt; }
+    .r-salutation .r-contact { font-weight: bold; color: $t1-dark; margin-left: 4px; }
+
+    .r-greet { margin-top: 6px; font-size: 9.5pt; color: $t1-dark; line-height: 1.5; border-left: 2.5pt solid $t1-acc-line; padding-left: 10px; }
+    .r-greet p { margin: 0 0 4px 0; }
+
+    // Koyu bilgi barı (koyu çay yeşili zemin + açık yazılar)
+    .r-infobar {
+        background-color: $t1-main;
+        border-bottom: 2.5pt solid $t1-acc-line;
+        border-radius: 4px;
+        margin-top: 7mm;
+        padding: 13px 6px;
         display: flex;
-        background: $ex1-bg;
+        page-break-inside: avoid;
+    }
+    .r-meta { flex: 1; padding: 0 14px; }
+    .r-meta .k { font-size: 7.2pt; font-weight: bold; letter-spacing: 0.8px; text-transform: uppercase; color: $t1-on-dark-acc; margin-bottom: 6px; }
+    .r-meta .v { font-size: 11pt; font-weight: bold; color: $t1-on-dark; }
+
+    .r-prod-name { font-size: 15pt; font-weight: bold; color: $t1-main; margin: 9mm 0 8px 0; }
+    .r-img-card {
+        background-color: $t1-panel;
+        border: 1px solid $t1-border;
+        border-top: 2.5pt solid $t1-acc-line;
         border-radius: 5px;
-        border-top: 2pt solid $ex1-gold;
-        margin-top: 10mm;
-        padding: 9px 0;
-        page-break-inside: avoid;
-        > div { flex: 1; width: 25%; padding: 0 14px; border-right: 0.6pt solid #D8DEE9; }
-        > div:last-child { border-right: none; }
-        .k {
-            font-size: 6.5pt;
-            letter-spacing: 1.8px;
-            color: $ex1-gold;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-        .v { font-size: 10.5pt; font-weight: bold; color: $ex1-navy; }
-    }
-
-    .ex1-product-name { font-size: 14pt; font-weight: bold; color: $ex1-navy; margin: 10mm 0 8px 0; }
-    .ex1-img-frame { border: 1pt solid $ex1-gold; padding: 6px; text-align: center; }
-    .ex1-img-frame img { max-width: 100%; max-height: 95mm; display: inline-block; }
-    .ex1-caption { font-size: 7.5pt; color: #9CA3AF; font-style: italic; margin-top: 5px; }
-    .ex1-bank {
-        background: $ex1-bg;
-        border-left: 3pt solid $ex1-gold;
-        padding: 10px 14px;
-        margin-top: 16px;
-        font-size: 9pt;
-        page-break-inside: avoid;
-        p { margin: 0; }
-    }
-    .ex1-bank-k {
-        font-size: 7pt;
-        font-weight: bold;
-        letter-spacing: 1.5px;
-        color: $ex1-navy;
-        text-transform: uppercase;
-        margin-bottom: 3px;
-    }
-
-    // ── Features ──────────────────────────────────────────────────────
-    .ex1-sec-title {
-        display: inline-block;
-        font-size: 12pt;
-        font-weight: bold;
-        color: $ex1-navy;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        border-bottom: 1.6pt solid $ex1-gold;
-        padding-bottom: 5px;
-        margin: 0 0 10px 0;
-    }
-    .ex1-features { line-height: 1.7; font-size: 9.5pt; color: #4B5563; }
-    .ex1-features li { margin-bottom: 4px; }
-    .ex1-block { margin-bottom: 22px; }
-
-    // ── Order lines ───────────────────────────────────────────────────
-    .ex1-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        font-size: 9pt;
-        thead th {
-            background: $ex1-navy;
-            color: #FFFFFF;
-            font-size: 7.5pt;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 7px 8px;
-            text-align: right;
-        }
-        thead th:first-child { text-align: left; border-top-left-radius: 5px; }
-        thead th:last-child { border-top-right-radius: 5px; }
-        td { padding: 6px 8px; border-bottom: 0.6pt solid $ex1-gray-light; text-align: right; vertical-align: top; }
-        td:nth-child(2) { white-space: nowrap; }
-        td:first-child { text-align: left; }
-        tr.sec td {
-            background: #EEF1F6;
-            color: $ex1-navy;
-            font-weight: bold;
-            font-size: 8.5pt;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            border-bottom: 0.6pt solid #D8DEE9;
-        }
-        tr.subsec td { color: $ex1-navy; font-weight: bold; font-size: 8.5pt; }
-        tr.note td { font-style: italic; color: $ex1-gray; font-size: 8pt; }
-        tr:last-child td:first-child { border-bottom-left-radius: 5px; }
-        tr:last-child td:last-child { border-bottom-right-radius: 5px; }
-    }
-    .ex1-line-desc-sub { color: $ex1-gray; font-size: 8pt; }
-
-    // ── Totals (sale.document_tax_totals output) ──────────────────────
-    .ex1-totals-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
-    .ex1-totals { width: 78mm; }
-    .ex1-totals .o_total_table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 0; }
-    .ex1-totals .o_total_table td { padding: 4px 8px; text-align: right; }
-    .ex1-totals .o_total_table td:first-child { text-align: left; color: $ex1-gray; }
-    .ex1-totals .o_total_table tr.o_total td {
-        background: $ex1-navy;
-        color: #FFFFFF;
-        font-weight: bold;
-        font-size: 11pt;
-        border-top: 2pt solid $ex1-gold;
-        padding: 8px;
-    }
-    .ex1-totals .o_total_table tr.o_total td:first-child { color: #FFFFFF; border-bottom-left-radius: 5px; }
-    .ex1-totals .o_total_table tr.o_total td:last-child { border-bottom-right-radius: 5px; }
-    .ex1-totals .o_total_table tr.o_total strong { color: #FFFFFF; }
-
-    // ── Terms / QR / signature ────────────────────────────────────────
-    .ex1-terms-title {
-        font-size: 9pt;
-        font-weight: bold;
-        color: $ex1-navy;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        margin: 20px 0 6px 0;
-    }
-    .ex1-terms { font-size: 8.5pt; color: #4B5563; line-height: 1.6; }
-    .ex1-bottom { display: flex; margin-top: 20px; page-break-inside: avoid; }
-    .ex1-qr-card {
-        border: 0.8pt solid $ex1-gold;
-        border-radius: 5px;
-        padding: 10px 12px;
-        width: 92mm;
-        display: flex;
+        padding: 14px;
+        text-align: center;
         page-break-inside: avoid;
     }
-    .ex1-qr-card img { width: 20mm; height: 20mm; margin-right: 10px; }
-    .ex1-qr-title { font-size: 9pt; font-weight: bold; color: $ex1-navy; margin-bottom: 3px; }
-    .ex1-qr-desc { font-size: 7.5pt; color: $ex1-gray; line-height: 1.45; }
-    .ex1-sign { width: 70mm; text-align: center; margin-left: auto; page-break-inside: avoid; }
-    .ex1-sign-role {
-        font-size: 7.5pt;
-        font-weight: bold;
-        letter-spacing: 1.5px;
-        color: $ex1-navy;
+    .r-img-card img { max-width: 100%; max-height: 106mm; display: inline-block; }
+    .r-caption { font-size: 8pt; color: $t1-muted; font-style: italic; margin-top: 7px; }
+
+    .r-bank { margin-top: 12px; padding: 10px 12px; background-color: $t1-panel; border-left: 3pt solid $t1-acc-line; font-size: 9pt; page-break-inside: avoid; }
+    .r-bank .k { font-weight: bold; font-size: 7.5pt; text-transform: uppercase; color: $t1-acc-txt; margin-bottom: 3px; }
+    .r-bank p { margin: 0; }
+
+    // Özellik sayfaları (onaylanan düzen)
+    .r-feat { margin-top: 3mm; }
+    .r-feat h2 { font-size: 15pt; font-weight: bold; color: $t1-main; letter-spacing: 0.5px; text-transform: uppercase; margin: 0; }
+    .r-sec-rule { width: 36px; height: 3pt; background-color: $t1-acc-line; margin-top: 8px; }
+    .r-features { font-size: 10pt; color: $t1-dark; line-height: 1.45; margin-top: 12px; }
+    .r-features ol, .r-features ul { padding-left: 20px; margin: 0; }
+    .r-features li { padding: 6px 0; margin-bottom: 0; border-bottom: 0.5pt solid $t1-border; }
+    .r-features li:last-child { border-bottom: none; }
+    .r-features p { margin: 0; }
+
+    // Fiyat tablosu (gruplu zebra + Odoo para birimli temiz fiyatlar)
+    .r-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 9.5pt; }
+    .r-table thead tr { background-color: $t1-main; }
+    .r-table thead th {
+        background-color: transparent !important;
+        color: $t1-on-dark;
+        font-size: 8.2pt; font-weight: bold; letter-spacing: 0.4px;
         text-transform: uppercase;
+        padding: 10px 8px;
+        border: none;
+        border-bottom: 2.5pt solid $t1-acc-line !important;
+        border-radius: 0 !important;
+        text-align: right; vertical-align: middle;
     }
-    .ex1-sign-img { max-height: 110px; margin-top: 6px; }
-    .ex1-sign-line { border-top: 0.8pt solid $ex1-navy; margin: 34px 6px 5px 6px; }
-    .ex1-sign-who { font-size: 8pt; color: $ex1-gray; }
+    .r-table thead th:first-child { text-align: left; }
+
+    .r-table tr.row-a { background-color: $t1-panel; }
+    .r-table tr.row-b { background-color: $t1-stripe; }
+    .r-table td { padding: 9px 8px; border: none; vertical-align: top; text-align: right; color: $t1-dark; }
+
+    .r-table tr.r-item td { border-top: 0.7pt solid $t1-border; padding-top: 10px; }
+    .r-table tr.r-note td {
+        font-size: 8.5pt; font-style: italic; color: $t1-muted;
+        padding: 4px 8px 4px 18px; text-align: left; border: none;
+    }
+
+    .uom-conv { font-size: 7.5pt; font-weight: normal; color: $t1-muted; margin-top: 3px; }
+    .r-table tr.r-subsec td { background-color: $t1-panel !important; font-weight: bold; color: $t1-main; }
+    .d-name { font-size: 10pt; font-weight: bold; color: $t1-dark; line-height: 1.3; }
+    .c-qty { font-size: 10pt; font-weight: bold; color: $t1-dark; white-space: nowrap; }
+    .uom-txt { font-size: 8pt; font-weight: normal; color: $t1-muted; margin-left: 3px; }
+    .c-mid { font-size: 9pt; color: $t1-muted; }
+    .price-cell { font-size: 10.5pt; font-weight: bold; color: $t1-dark; white-space: nowrap; }
+    .c-amt { font-size: 10.8pt; color: $t1-main; }
+
+    .r-table tbody tr:last-child td { border-bottom: 0.8pt solid $t1-main; }
+    .r-table tr.r-note:last-child td { border-bottom: 0.8pt solid $t1-main; }
+    .r-sec td { background-color: $t1-sec-bg !important; color: $t1-main !important; font-weight: bold; font-size: 9pt; text-transform: uppercase; padding: 8px; }
+
+    // Toplam bandı
+    .r-totals-wrap { display: flex; justify-content: flex-end; margin-top: 14px; page-break-inside: avoid; }
+    .r-totals { width: 90mm; }
+    .r-totals .o_total_table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9.5pt; margin: 0; }
+    .r-totals .o_total_table td { padding: 5px 8px; text-align: right; color: $t1-muted; border: none; background-color: transparent; }
+    .r-totals .o_total_table td:first-child { text-align: left; }
+    .r-totals .o_total_table tr.o_total { background-color: $t1-main; }
+    .r-totals .o_total_table tr.o_total td {
+        background-color: transparent !important;
+        color: $t1-on-dark !important;
+        font-weight: bold; font-size: 12pt;
+        padding: 11px 8px; border: none;
+        border-top: 2.5pt solid $t1-acc-line !important;
+        border-radius: 0 !important;
+    }
+    .r-totals .o_total_table tr.o_total td .oe_currency_value { color: $t1-on-dark; font-size: 13.5pt; }
+    .r-totals .o_total_table tr.o_total td strong { color: $t1-on-dark !important; }
+
+    .r-sub-h { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; color: $t1-acc-txt; margin-bottom: 6px; }
+    .r-terms { margin-top: 16px; }
+    .r-terms-body { font-size: 8.7pt; line-height: 1.52; color: $t1-dark; }
+    .r-terms-body p { margin: 0 0 4px 0; }
+
+    // QR + imza
+    .r-bottom { display: flex; margin-top: 14px; page-break-inside: avoid; justify-content: space-between; align-items: flex-start; }
+    .r-qr { display: flex; width: 95mm; background-color: $t1-panel; border: 1px solid $t1-border; border-left: 3pt solid $t1-acc-line; border-radius: 4px; padding: 10px; }
+    .r-qr img { width: 18mm; height: 18mm; margin-right: 10px; flex-shrink: 0; border-radius: 2px; }
+    .r-qr .q-t { font-size: 8.5pt; font-weight: bold; color: $t1-main; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .r-qr .q-d { font-size: 7.6pt; color: $t1-muted; line-height: 1.45; }
+    .r-sign { width: 65mm; text-align: center; }
+    .r-sign .s-img { max-height: 110px; max-width: 100%; margin-top: 6px; }
+    .r-sign .s-role { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: $t1-muted; }
+    .r-sign .s-line { border-top: 0.8pt solid $t1-main; margin: 30px 4px 6px 4px; }
+    .r-sign .s-who { font-size: 8pt; color: $t1-dark; font-weight: bold; }
 }
