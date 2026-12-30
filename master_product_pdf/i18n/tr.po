@@ -2,7 +2,6 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
-"Report-Msgid-Bugs-To: \n"
 "Language: tr_TR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -64,6 +63,7 @@ msgid "<span class=\"page\"/> / <span class=\"topage\"/>"
 msgstr ""
 
 #. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "<span>1.00 Units</span>"
@@ -485,6 +485,7 @@ msgstr ""
 "sayılır ve “ALICI”, “SATICI” dan hiçbir hak ve alacak talep edemez"
 
 #. module: master_product_pdf
+#: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v1_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v2_document
 #: model_terms:ir.ui.view,arch_db:master_product_pdf.master_v3_document
 msgid "x"

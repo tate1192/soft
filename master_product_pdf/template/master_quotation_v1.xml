@@ -127,40 +127,153 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <t t-set="current_section" t-value="None"/>
+                        <t t-set="current_subsection" t-value="None"/>
                         <t t-set="collapse_prices" t-value="False"/>
+                        <t t-set="hide_taxes_details" t-value="False"/>
+                        <t t-set="price_field" t-value="'price_total' if hide_taxes_details else 'price_subtotal'"/>
                         <t t-set="zebra_idx" t-value="0"/>
+
                         <t t-foreach="lines_to_report" t-as="line">
                             <t t-set="zebra_idx" t-value="zebra_idx + (0 if line.display_type else 1)"/>
-                            <t t-if="line.display_type == 'line_section'">
+                            <t t-set="is_note" t-value="line.display_type == 'line_note'"/>
+                            <t t-set="is_section" t-value="line.display_type == 'line_section'"/>
+                            <t t-set="is_subsection" t-value="line.display_type == 'line_subsection'"/>
+                            <t t-set="is_combo" t-value="line.product_type == 'combo'"/>
+                            <t t-set="zclass" t-value="'row-b' if zebra_idx % 2 == 0 else 'row-a'"/>
+
+                            <t t-if="is_section">
+                                <t t-set="current_section" t-value="line"/>
+                                <t t-set="current_subsection" t-value="None"/>
+                                <t t-set="line_padding" t-value="0"/>
                                 <t t-set="collapse_prices" t-value="line.collapse_prices"/>
-                                <tr class="r-sec"><td t-att-colspan="t_cols"><span t-field="line.name"/></td></tr>
                             </t>
-                            <t t-elif="line.display_type == 'line_note'">
-                                <tr t-att-class="'r-note ' + ('row-b' if zebra_idx % 2 == 0 else 'row-a')"><td t-att-colspan="t_cols"><span t-field="line.name"/></td></tr>
+                            <t t-elif="is_subsection">
+                                <t t-set="current_subsection" t-value="line"/>
+                                <t t-set="line_padding" t-value="2"/>
+                                <t t-set="collapse_prices" t-value="collapse_prices or line.collapse_prices"/>
                             </t>
-                            <t t-elif="not line.collapse_composition">
-                                <tr t-att-class="'r-item ' + ('row-b' if zebra_idx % 2 == 0 else 'row-a')">
-                                    <td class="c-desc">
+                            <t t-else="">
+                                <t t-set="line_padding"
+                                   t-value="2 if current_subsection else (1 if current_section else 0)"/>
+                            </t>
+
+                            <t t-if="line.combo_item_id">
+                                <t t-set="line_padding" t-value="line_padding + 1"/>
+                            </t>
+
+                            <t t-set="indent_style" t-value="line_padding and ('padding-left: %spx' % (8 + line_padding * 10)) or ''"/>
+                            <t t-set="show_section_total"
+                               t-value="is_section or not line.parent_id.collapse_prices"/>
+
+                            <t t-if="not line.collapse_composition">
+                                <tr t-if="is_section or is_subsection"
+                                    name="tr_section"
+                                    t-att-class="('r-sec ' if is_section else 'r-subsec ') + zclass">
+                                    <t t-set="show_section_total"
+                                       t-value="(is_section or not line.parent_id.collapse_prices) and not line.is_downpayment"/>
+                                    <t t-set="section_name_colspan"
+                                       t-value="3 + (1 if display_discount else 0) + (1 if display_taxes else 0)"/>
+                                    <t t-if="not show_section_total">
+                                        <t t-set="section_name_colspan" t-value="t_cols"/>
+                                    </t>
+                                    <td name="td_section_name"
+                                        t-att-colspan="section_name_colspan"
+                                        t-att-style="indent_style">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                    <td t-if="show_section_total" name="td_section_price"
+                                        class="price-cell c-amt text-end">
+                                        <span name="price_subtotal_section"
+                                              t-out="line._get_section_totals(price_field)"
+                                              t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                </tr>
+                                <tr t-elif="is_note" name="tr_note"
+                                    t-att-class="'r-note ' + zclass">
+                                    <td name="td_note_name" t-att-colspan="t_cols" t-att-style="indent_style">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                </tr>
+                                <tr t-elif="is_combo" name="tr_combo" t-att-class="'r-subsec ' + zclass">
+                                    <td name="td_combo_name"
+                                        t-att-colspan="3 + (1 if display_discount else 0) + (1 if display_taxes else 0)"
+                                        t-att-style="indent_style">
+                                        <span t-field="line.name"/> x <span t-field="line.product_uom_qty" t-options="{'widget': 'integer'}"/>
+                                    </td>
+                                    <td name="td_combo_price" class="price-cell c-amt text-end">
+                                        <span t-if="not collapse_prices"
+                                              name="price_subtotal_combo"
+                                              t-out="line._get_combo_totals(price_field)"
+                                              t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                </tr>
+                                <tr t-else="" name="tr_product" t-att-class="'r-item ' + zclass">
+                                    <td name="td_product_name" class="c-desc" t-att-style="indent_style">
                                         <div class="d-name" t-field="line.name"/>
                                     </td>
-                                    <td class="text-end c-qty">
+                                    <td name="td_product_quantity" class="c-qty text-end">
                                         <span t-field="line.product_uom_qty" t-options='{"widget": "float", "decimal_precision": "Product Unit of Measure"}'/>
                                         <span class="uom-txt" t-field="line.product_uom_id" groups="uom.group_uom"/>
+                                        <div class="uom-conv" t-if="line.product_uom_id != line.product_id.uom_id">
+                                            <t t-set="quantity_in_product_uom"
+                                               t-value="line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id)"/>
+                                            <span t-out="quantity_in_product_uom"
+                                                  t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/>
+                                            <span t-field="line.product_id.uom_id"/>
+                                        </div>
                                     </td>
-                                    <td class="price-cell text-end">
+                                    <td name="td_product_priceunit" class="price-cell c-amt text-end">
+                                        <span t-if="not collapse_prices and line.discount &lt; 0"
+                                              t-out="(1 - line.discount / 100.0) * line.price_unit"
+                                              t-options='{"widget": "monetary", "display_currency": line.currency_id}'/>
+                                        <span t-elif="not collapse_prices" t-field="line.price_unit"
+                                              t-options='{"widget": "monetary", "display_currency": line.currency_id}'/>
+                                    </td>
+                                    <td t-if="display_discount" name="td_product_discount" class="c-mid text-end">
                                         <t t-if="not collapse_prices">
-                                            <span t-out="(1 - line.discount / 100.0) * line.price_unit if line.discount &lt; 0 else line.price_unit" t-options='{"widget": "monetary", "display_currency": line.currency_id}'/>
+                                            <span t-if="line.discount &gt; 0" t-field="line.discount"/><span t-else="">—</span>
                                         </t>
                                     </td>
-                                    <td t-if="display_discount" class="text-end c-mid">
-                                        <t t-if="not collapse_prices"><span t-if="line.discount &gt; 0" t-field="line.discount"/><span t-else="">—</span></t>
+                                    <t t-set="taxes"
+                                       t-value="', '.join(tax.tax_label for tax in line.tax_ids if tax.tax_label)"/>
+                                    <td t-if="display_taxes" name="td_product_taxes"
+                                        t-att-class="'c-mid text-end ' + ('text-nowrap' if len(taxes) &lt; 10 else '')">
+                                        <span t-out="taxes"/>
                                     </td>
-                                    <t t-set="taxes" t-value="', '.join(tax.tax_label for tax in line.tax_ids if tax.tax_label)"/>
-                                    <td t-if="display_taxes" class="text-end c-mid"><span t-out="taxes"/></td>
-                                    <td class="price-cell text-end c-amt">
+                                    <td name="td_product_subtotal" class="price-cell c-amt text-end">
                                         <t t-if="not line.is_downpayment and not collapse_prices">
-                                            <span t-field="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": line.currency_id}'/>
+                                            <span t-if="price_field == 'price_subtotal'" t-field="line.price_subtotal"/>
+                                            <span t-else="" t-field="line.price_total"/>
                                         </t>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <tr t-foreach="line._get_grouped_section_summary(display_taxes)"
+                                    t-as="section_line" name="tr_section_group" t-att-class="'r-sec ' + zclass">
+                                    <td name="td_section_group_name" t-att-style="indent_style">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                    <td name="td_section_group_quantity" class="text-end text-nowrap">
+                                        <span>1.00 Units</span>
+                                    </td>
+                                    <td name="td_section_group_priceunit" class="text-end">
+                                        <span t-if="show_section_total"
+                                              t-out="section_line['price_subtotal']"
+                                              t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                    <td t-if="display_discount" name="td_section_group_discount" class="c-mid text-end">
+                                        <t t-set="aggregated_discount" t-value="section_line.get('discount', 0)"/>
+                                        <span t-if="aggregated_discount" t-out="aggregated_discount"/>
+                                    </td>
+                                    <td t-if="display_taxes" name="td_section_group_taxes" class="c-mid text-end">
+                                        <span t-out="', '.join(section_line['tax_labels'])"/>
+                                    </td>
+                                    <td name="td_section_group_total" class="price-cell c-amt text-end">
+                                        <span t-if="show_section_total"
+                                              t-out="section_line[price_field]"
+                                              t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
                                     </td>
                                 </tr>
                             </t>

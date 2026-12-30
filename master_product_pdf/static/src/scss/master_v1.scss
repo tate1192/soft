@@ -137,9 +137,11 @@ $t1-on-dark-acc: #F6E29B;
     .r-table tr.r-item td { border-top: 0.7pt solid $t1-border; padding-top: 10px; }
     .r-table tr.r-note td {
         font-size: 8.5pt; font-style: italic; color: $t1-muted;
-        padding: 4px 8px 4px 22px; text-align: left; border: none;
+        padding: 4px 8px 4px 18px; text-align: left; border: none;
     }
 
+    .uom-conv { font-size: 7.5pt; font-weight: normal; color: $t1-muted; margin-top: 3px; }
+    .r-table tr.r-subsec td { background-color: $t1-panel !important; font-weight: bold; color: $t1-main; }
     .d-name { font-size: 10pt; font-weight: bold; color: $t1-dark; line-height: 1.3; }
     .c-qty { font-size: 10pt; font-weight: bold; color: $t1-dark; white-space: nowrap; }
     .uom-txt { font-size: 8pt; font-weight: normal; color: $t1-muted; margin-left: 3px; }
@@ -181,6 +183,7 @@ $t1-on-dark-acc: #F6E29B;
     .r-qr .q-t { font-size: 8.5pt; font-weight: bold; color: $t1-main; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
     .r-qr .q-d { font-size: 7.6pt; color: $t1-muted; line-height: 1.45; }
     .r-sign { width: 65mm; text-align: center; }
+    .r-sign .s-img { max-height: 110px; max-width: 100%; margin-top: 6px; }
     .r-sign .s-role { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: $t1-muted; }
     .r-sign .s-line { border-top: 0.8pt solid $t1-main; margin: 30px 4px 6px 4px; }
     .r-sign .s-who { font-size: 8pt; color: $t1-dark; font-weight: bold; }
