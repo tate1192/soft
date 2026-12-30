@@ -23,10 +23,10 @@
         <field name="page_height">0</field>
         <field name="page_width">0</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">28</field>
-        <field name="margin_bottom">20</field>
-        <field name="margin_left">10</field>
-        <field name="margin_right">5</field>
+        <field name="margin_top">23</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">10</field>
         <field name="dpi">96</field>
