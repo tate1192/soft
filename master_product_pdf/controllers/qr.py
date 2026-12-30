@@ -10,9 +10,13 @@ rely on it instead.
 import io
 
 import qrcode
+import qrcode.exceptions
+from werkzeug.exceptions import BadRequest
 
 from odoo import http
 from odoo.http import request
+
+QR_BORDER_MODULES = 4  # ISO/IEC 18004 quiet zone: at least 4 modules per side
 
 
 class QrController(http.Controller):
@@ -23,15 +27,26 @@ class QrController(http.Controller):
             return request.not_found()
         try:
             size = min(max(int(size or 128), 32), 512)
-        except ValueError:
+        except (TypeError, ValueError):
             size = 128
-        image = qrcode.make(value, box_size=max(1, size // 40), border=2)
+
+        qr = qrcode.QRCode(border=QR_BORDER_MODULES)
+        try:
+            qr.add_data(value)
+            qr.make(fit=True)
+        except (qrcode.exceptions.DataOverflowError, ValueError):
+            raise BadRequest('QR value exceeds maximum capacity')
+
+        total_modules = qr.modules_count + 2 * QR_BORDER_MODULES
+        qr.box_size = max(2, round(size / total_modules))
+
+        image = qr.make_image(fill_color='black', back_color='white')
         buffer = io.BytesIO()
         image.save(buffer, format='PNG')
         return request.make_response(
             buffer.getvalue(),
             headers=[
                 ('Content-Type', 'image/png'),
-                ('Cache-Control', 'public, max-age=28800'),
+                ('Cache-Control', 'private, max-age=28800'),
             ],
         )

@@ -26,8 +26,8 @@
         'template/master_quotation_v1.xml',
         'template/master_quotation_v2.xml',
         'template/master_quotation_v3.xml',
-        'template/sale_agreement.xml',
-        'template/sale_proforma.xml',
+        'template/master_agreement.xml',
+        'template/master_proforma.xml',
 
         'views/res_company.xml',
         'views/pdf_menu.xml',

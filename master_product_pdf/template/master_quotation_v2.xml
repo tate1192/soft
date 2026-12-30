@@ -92,7 +92,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 2 — Standard features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_standard_features">
+            <t t-if="doc.product_standard_features and not is_html_empty(doc.product_standard_features)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ms-sec">
@@ -106,7 +106,7 @@
             <!-- ════════════════════════════════════════════════════════
                  PAGE 3 — Technical features
                  ════════════════════════════════════════════════════════ -->
-            <t t-if="doc.product_capacity_information">
+            <t t-if="doc.product_capacity_information and not is_html_empty(doc.product_capacity_information)">
                 <div class="page-break"/>
                 <div class="page">
                     <div class="ms-sec">
@@ -132,10 +132,10 @@
                      honours them there, while it ignores widths set on <th>. -->
                 <t t-set="ms_w"
                    t-value="{
-                       True: {True: ('68mm', '18mm', '28mm', '12mm', '12mm', '28mm'),
-                              False: ('80mm', '20mm', '28mm', '14mm', '24mm')},
-                       False: {True: ('80mm', '20mm', '28mm', '14mm', '24mm'),
-                               False: ('88mm', '24mm', '32mm', '22mm')},
+                       True: {True: ('40%', '11%', '17%', '8%', '8%', '16%'),
+                              False: ('48%', '11%', '17%', '8%', '16%')},
+                       False: {True: ('48%', '11%', '17%', '8%', '16%'),
+                               False: ('56%', '12%', '16%', '16%')},
                    }[display_discount][display_taxes]"/>
                 <!-- PlutoPrint derives the table grid from the largest colspan;
                      a 99-column span would reshape every column, so the full

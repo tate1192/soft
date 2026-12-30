@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="master_sale_prof_document">
+    <template id="master_proforma_layout">
         <t t-call="web.external_layout">
             <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
             <div class="page" style="font-family:'Roboto'; font-size:14px !important;">
                 <div class="oe_structure"/>
-                <div class="d-flex flex-row" style="font-family:'Roboto'; font-size:16px;">
+                <div class="d-flex flex-row mb-2" style="font-size: 16px;">
                     <div class="col-7">
                         <ul class="list-unstyled">
                             <li t-if="doc.partner_invoice_id.name">
@@ -17,12 +17,8 @@
                             <li t-if="doc.partner_invoice_id.street2">
                                 <span t-out="doc.partner_invoice_id.street2"/>
                             </li>
-                            <li t-if="doc.partner_invoice_id.city and doc.partner_invoice_id.state_id and doc.partner_invoice_id.country_id">
-                                <span t-out="doc.partner_invoice_id.city"/>
-                                /
-                                <span class="pl-1" t-out="doc.partner_invoice_id.state_id.name"/>
-                                /
-                                <span class="pl-1" t-out="doc.partner_invoice_id.country_id.name"/>
+                            <li t-if="doc.partner_invoice_id.zip or doc.partner_invoice_id.city or doc.partner_invoice_id.state_id or doc.partner_invoice_id.country_id">
+                                <t t-if="doc.partner_invoice_id.zip"><span t-field="doc.partner_invoice_id.zip"/> </t><t t-if="doc.partner_invoice_id.city"><span t-field="doc.partner_invoice_id.city"/></t><t t-if="doc.partner_invoice_id.state_id"> / <span t-field="doc.partner_invoice_id.state_id.name"/></t><t t-if="doc.partner_invoice_id.country_id"> / <span t-field="doc.partner_invoice_id.country_id.name"/></t>
                             </li>
                             <li t-if="doc.partner_invoice_id.phone">
                                 <span t-out="doc.partner_invoice_id.phone"/>
@@ -38,7 +34,7 @@
                 </div>
                 <br/>
                 <div class="row text-end mt-3">
-                    <ul class="list-unstyled" style="font-size: 16px; ">
+                    <ul class="list-unstyled" style="font-size: 16px;">
                         <li>
                             <strong>Pro Forma No:</strong>
                             <span t-field="doc.name"/>
@@ -50,12 +46,12 @@
                     </ul>
                 </div>
                 <br/>
-                <div class="align-items-start row mt-4">
-                    <strong class=" " style="font-size: 30px;">Pro Forma Invoice:</strong>
+                <div class="mt-4 mb-2">
+                    <strong style="font-size: 30px;">Pro Forma Invoice:</strong>
                 </div>
                 <br/>
                 <div class="oe_structure"/>
-                 <table class="o_has_total_table table o_main_table table-borderless mb-0 w-100" style="font-size: 14px !important; width: 100%;" name="invoice_line_table">
+                <table class="o_has_total_table table o_main_table table-borderless mb-0 w-100" style="font-size: 14px !important; width: 100%;" name="invoice_line_table">
                     <colgroup>
                         <col style="width: 46%;"/>
                         <col style="width: 10%;"/>
@@ -72,7 +68,7 @@
                             <th name="th_gtip" class="text-center" style="text-align:center;"><span>HS Code</span></th>
                         </tr>
                     </thead>
-                    <tbody class="invoice_tbody" >
+                    <tbody class="invoice_tbody">
                         <t t-set="report_lines" t-value="doc.order_line.filtered(lambda l: not l.display_type and (l.product_id == doc.master_product_id if doc.master_product_id else l.product_id.product_tmpl_id.product_kind == 'machine'))"/>
                         <tr t-foreach="report_lines" t-as="line">
                             <td class="text-start">
@@ -95,14 +91,14 @@
                     </tbody>
                 </table>
                 <br/>
-                <div class="align-items-start" style=" ">
+                <div class="mb-2">
                     <t t-set="sellers" t-value="doc.master_product_id.seller_ids"/>
                     <ul class="list-unstyled">
                         <li>
                             <strong>Total:</strong>
                             <span t-field="doc.amount_untaxed" t-options='{"widget": "monetary"}'/>
                         </li>
-                        <t t-foreach="sellers.filtered(lambda x: x.delay == 0)" t-as="s">
+                        <t t-foreach="sellers" t-as="s">
                             <li>
                                 <strong>Manufacturer:</strong>
                                 <span t-out="s.partner_id.name"/>
@@ -124,25 +120,22 @@
                             <strong>Product Model:</strong>
                             <span t-field="doc.master_product_id.product_model"/>
                         </li>
-                        <li t-if="doc.sale_proforma">
-                            <span t-out="doc.sale_proforma"/>
+                        <li t-if="doc.sale_proforma and not is_html_empty(doc.sale_proforma)">
+                            <div t-field="doc.sale_proforma"/>
                         </li>
                     </ul>
                 </div>
                 <br/>
-                <div class="align-items-start">
-                    <t t-if="doc.sale_bank_id">
-                        <span t-out="doc.sale_bank_id.bank"/>
-                    </t>
+                <div class="mb-2" t-if="doc.sale_bank_id and not is_html_empty(doc.sale_bank_id.bank)">
+                    <div t-field="doc.sale_bank_id.bank"/>
                 </div>
                 <div class="row">
                     <div class="col-2">
-                        <!--                        <strong>Alıcı Firma Kaşe ve İmza</strong>-->
                     </div>
                     <div class="col-6">
                         <strong>Seller Company Stamp and Signature</strong>
                         <div>
-                            <img class=" " t-if="doc.company_id.pdf_signature"
+                            <img t-if="doc.company_id.pdf_signature"
                                  t-att-src="image_data_uri(doc.company_id.pdf_signature)" style="max-height:110px;"/>
                         </div>
                     </div>
@@ -151,10 +144,10 @@
         </t>
     </template>
 
-    <template id="sale_proforma_pdf">
+    <template id="master_proforma_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="master_product_pdf.master_sale_prof_document" t-lang="doc.partner_id.lang"/>
+                <t t-call="master_product_pdf.master_proforma_layout" t-lang="doc.partner_id.lang"/>
             </t>
         </t>
     </template>

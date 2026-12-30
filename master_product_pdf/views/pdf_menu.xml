@@ -28,7 +28,7 @@
     </record>
 
     <record id="master_v3_menu" model="ir.actions.report">
-        <field name="name">Master v3 - Modern Quotation</field>
+        <field name="name">Master v3 - Quotation</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">master_product_pdf.master_v3_quotation</field>
@@ -39,27 +39,27 @@
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
-
-    <record id="sale_agreement_menu" model="ir.actions.report">
-        <field name="name">Sales Agreement</field>
+	
+	<record id="master_proforma_menu" model="ir.actions.report">
+        <field name="name">Master Proforma</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">master_product_pdf.sale_agreement_layout</field>
-        <field name="report_file">master_product_pdf.sale_agreement_layout</field>
+        <field name="report_name">master_product_pdf.master_proforma_document</field>
+        <field name="report_file">master_product_pdf.master_proforma_document</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">'Agreement - %s' % (object.name)</field>
+        <field name="print_report_name">'Pro Forma - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
 
-    <record id="sale_proforma_menu" model="ir.actions.report">
-        <field name="name">Pro Forma Invoice</field>
+    <record id="master_agreement_menu" model="ir.actions.report">
+        <field name="name">Master Agreement</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">master_product_pdf.sale_proforma_pdf</field>
-        <field name="report_file">master_product_pdf.sale_proforma_pdf</field>
+        <field name="report_name">master_product_pdf.master_agreement_document</field>
+        <field name="report_file">master_product_pdf.master_agreement_document</field>
         <field name="paperformat_id" ref="master_product_pdf.a4_paper_pdf"/>
-        <field name="print_report_name">'Pro Forma - %s' % (object.name)</field>
+        <field name="print_report_name">'Agreement - %s' % (object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
