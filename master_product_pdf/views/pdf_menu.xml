@@ -39,8 +39,8 @@
         <field name="binding_model_id" ref="sale.model_sale_order"/>
         <field name="binding_type">report</field>
     </record>
-	
-	<record id="master_proforma_menu" model="ir.actions.report">
+
+    <record id="master_proforma_menu" model="ir.actions.report">
         <field name="name">Master Proforma</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>

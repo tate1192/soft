@@ -35,7 +35,7 @@ class QrController(http.Controller):
             qr.add_data(value)
             qr.make(fit=True)
         except (qrcode.exceptions.DataOverflowError, ValueError):
-            raise BadRequest('QR value exceeds maximum capacity')
+            raise BadRequest('QR value exceeds maximum capacity') from None
 
         total_modules = qr.modules_count + 2 * QR_BORDER_MODULES
         qr.box_size = max(2, round(size / total_modules))

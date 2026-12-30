@@ -18,12 +18,12 @@
                         <li>
                             <strong>ARTICLE 1 - PARTIES:</strong>
                         </li>
+                        <t t-set="buyer_id" t-value="doc.partner_id.parent_id or doc.partner_id"/>
                         <p>This agreement, between
                             <strong t-field="doc.company_id"/>
                             (hereinafter referred to as the "SELLER"),
                             and
-                            <strong t-if="doc.partner_id.parent_id" t-field="doc.partner_id.parent_id.name"/>
-                            <strong t-else="" t-field="doc.partner_id.name"/>
+                            <strong t-field="buyer_id.name"/>
                             (hereinafter referred to as the "BUYER"), was signed on
                             <strong>
                                 <span t-field="doc.date_order" t-options='{"format": "dd/MM/yyyy"}'/>
@@ -37,12 +37,12 @@
                         </p>
                     </ul>
                     <div class="mb-2" style="font-size: 13px;">
-                        <div t-if="doc.partner_id.street or doc.partner_id.street2 or doc.partner_id.city or doc.partner_id.state_id or doc.partner_id.country_id">
-                            <t t-if="doc.partner_id.street"><span t-field="doc.partner_id.street"/></t><t t-if="doc.partner_id.street2">, <span t-field="doc.partner_id.street2"/></t><t t-if="doc.partner_id.city">, <span t-field="doc.partner_id.city"/></t><t t-if="doc.partner_id.state_id"> / <span t-field="doc.partner_id.state_id.name"/></t><t t-if="doc.partner_id.country_id"> / <span t-field="doc.partner_id.country_id.name"/></t>
+                        <div t-if="buyer_id.street or buyer_id.street2 or buyer_id.city or buyer_id.state_id or buyer_id.country_id">
+                            <t t-if="buyer_id.street"><span t-field="buyer_id.street"/></t><t t-if="buyer_id.street2">, <span t-field="buyer_id.street2"/></t><t t-if="buyer_id.city">, <span t-field="buyer_id.city"/></t><t t-if="buyer_id.state_id"> / <span t-field="buyer_id.state_id.name"/></t><t t-if="buyer_id.country_id"> / <span t-field="buyer_id.country_id.name"/></t>
                         </div>
-                        <div t-if="doc.partner_id.vat">
+                        <div t-if="buyer_id.vat">
                             <t t-if="doc.company_id.account_fiscal_country_id.vat_label" t-out="doc.company_id.account_fiscal_country_id.vat_label"/><t t-else="">Tax ID</t>:
-                            <span t-field="doc.partner_id.vat"/>
+                            <span t-field="buyer_id.vat"/>
                         </div>
                     </div>
                 </div>
