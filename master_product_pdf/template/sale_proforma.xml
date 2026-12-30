@@ -73,7 +73,7 @@
                         </tr>
                     </thead>
                     <tbody class="invoice_tbody" >
-                        <t t-set="report_lines" t-value="doc.order_line.filtered(lambda l: not l.display_type)"/>
+                        <t t-set="report_lines" t-value="doc.order_line.filtered(lambda l: not l.display_type and (l.product_id == doc.master_product_id if doc.master_product_id else l.product_id.product_tmpl_id.product_kind == 'machine'))"/>
                         <tr t-foreach="report_lines" t-as="line">
                             <td class="text-start">
                                 <span t-out="line.product_id.product_tmpl_id.proforma_name or line.product_id.product_tmpl_id.name"/>
