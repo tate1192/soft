@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="56" fill="#C62828"/>
+  <rect x="52" y="58" width="152" height="150" rx="14" fill="#FFFFFF"/>
+  <rect x="52" y="58" width="152" height="34" rx="14" fill="#FFCDD2"/>
+  <rect x="70" y="112" width="116" height="10" rx="5" fill="#E57373"/>
+  <rect x="70" y="136" width="90" height="10" rx="5" fill="#EF9A9A"/>
+  <rect x="70" y="160" width="104" height="10" rx="5" fill="#EF9A9A"/>
+  <circle cx="186" cy="186" r="44" fill="#FFFFFF"/>
+  <circle cx="186" cy="186" r="36" fill="#C62828"/>
+  <text x="186" y="198" text-anchor="middle" font-family="Lato, DejaVu Sans, Arial, sans-serif"
+        font-size="30" font-weight="700" fill="#FFFFFF">VD</text>
+</svg>
