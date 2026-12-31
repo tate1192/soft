@@ -26,7 +26,7 @@
         <field name="margin_top">23</field>
         <field name="margin_bottom">16</field>
         <field name="margin_left">5</field>
-        <field name="margin_right">0</field>
+        <field name="margin_right">3</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">10</field>
         <field name="dpi">96</field>
@@ -43,7 +43,7 @@
         <field name="margin_top">26</field>
         <field name="margin_bottom">20</field>
         <field name="margin_left">5</field>
-        <field name="margin_right">0</field>
+        <field name="margin_right">3</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">10</field>
         <field name="dpi">96</field>
@@ -60,7 +60,7 @@
         <field name="margin_top">28</field>
         <field name="margin_bottom">20</field>
         <field name="margin_left">5</field>
-        <field name="margin_right">0</field>
+        <field name="margin_right">3</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">10</field>
         <field name="dpi">96</field>
