@@ -10,6 +10,7 @@ body.o_body_pdf[data-report-id="master_product_pdf.master_v1_menu"] {
 }
 
 $t1-main: #1E6B54;
+$t1-ground: #E5F0EA;
 $t1-dark: #17382C;
 $t1-panel: #F1F7F3;
 $t1-stripe: #D5E7DC;
@@ -128,10 +129,11 @@ $t1-on-dark-acc: #F6E29B;
         border-radius: 0 !important;
         text-align: right; vertical-align: middle;
     }
-    .r-table thead th:first-child { text-align: left; }
+    .r-table thead th:first-child { text-align: left; padding-left: 0; }
+    .r-table td.c-desc { padding-left: 0; text-align: left; }
 
-    .r-table tr.row-a { background-color: $t1-panel; }
-    .r-table tr.row-b { background-color: $t1-stripe; }
+    .r-table tr.row-a { background-color: $t1-ground; }
+    .r-table tr.row-b { background-color: $t1-ground; }
     .r-table td { padding: 9px 8px; border: none; vertical-align: top; text-align: right; color: $t1-dark; }
 
     .r-table tr.r-item td { border-top: 0.7pt solid $t1-border; padding-top: 10px; }
@@ -141,7 +143,7 @@ $t1-on-dark-acc: #F6E29B;
     }
 
     .uom-conv { font-size: 7.5pt; font-weight: normal; color: $t1-muted; margin-top: 3px; }
-    .r-table tr.r-subsec td { background-color: $t1-panel !important; font-weight: bold; color: $t1-main; }
+    .r-table tr.r-subsec td { background-color: $t1-ground !important; font-weight: bold; color: $t1-main; }
     .d-name { font-size: 10pt; font-weight: bold; color: $t1-dark; line-height: 1.3; }
     .c-qty { font-size: 10pt; font-weight: bold; color: $t1-dark; white-space: nowrap; }
     .uom-txt { font-size: 8pt; font-weight: normal; color: $t1-muted; margin-left: 3px; }
@@ -178,7 +180,7 @@ $t1-on-dark-acc: #F6E29B;
 
     // QR + imza
     .r-bottom { display: flex; margin-top: 14px; page-break-inside: avoid; justify-content: space-between; align-items: flex-start; }
-    .r-qr { display: flex; width: 95mm; background-color: $t1-panel; border: 1px solid $t1-border; border-left: 3pt solid $t1-acc-line; border-radius: 4px; padding: 10px; }
+    .r-qr { display: flex; width: 95mm; background-color: $t1-ground; border: 1px solid $t1-border; border-left: 3pt solid $t1-acc-line; border-radius: 4px; padding: 10px; }
     .r-qr img { width: 18mm; height: 18mm; margin-right: 10px; flex-shrink: 0; border-radius: 2px; }
     .r-qr .q-t { font-size: 8.5pt; font-weight: bold; color: $t1-main; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
     .r-qr .q-d { font-size: 7.6pt; color: $t1-muted; line-height: 1.45; }

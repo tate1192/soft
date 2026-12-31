@@ -209,7 +209,7 @@
                                     </td>
                                 </tr>
                                 <tr t-else="" name="tr_product" t-att-class="'r-item ' + zclass">
-                                    <td name="td_product_name" class="c-desc" t-att-style="indent_style">
+                                    <td name="td_product_name" class="c-desc">
                                         <div class="d-name" t-field="line.name"/>
                                     </td>
                                     <td name="td_product_quantity" class="c-qty text-end">
